@@ -1,5 +1,5 @@
 {
-  "source_sha": "b6c150bd4877bea58c0827b2611e03f67a028bc7",
+  "source_sha": "95b8a5abbe106b686caa1ffbbf255eba9a1594ef",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -192,6 +192,10 @@
     "desktop/ui/tailwind.config.js",
     "desktop/ui/tsconfig.json",
     "desktop/ui/vite.config.ts",
+    "docs/assets/logo.png",
+    "docs/assets/search.png",
+    "docs/progress-log.md",
+    "docs/readme/README.vi.md",
     "LICENSE",
     "package.json",
     "pnpm-lock.yaml",
