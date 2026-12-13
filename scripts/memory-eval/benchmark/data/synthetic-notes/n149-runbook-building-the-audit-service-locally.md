@@ -1,0 +1,3 @@
+# Runbook: Building the audit service locally
+
+Runbook note for anyone rebuilding the audit service on a fresh laptop. The audit service is written in Go, so install the Go toolchain first and confirm it resolves on your PATH before cloning the repository. Priya mentioned during last week's standup that several new joiners lost time hunting for a Python virtualenv that this service never needed. Once Go is installed, run the standard build target, start the binary with the sample config, and check the startup log for the ready message. If the build fails on module downloads, verify your proxy settings, then retry. Escalate to the platform channel only after that retry fails.

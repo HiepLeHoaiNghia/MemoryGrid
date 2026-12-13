@@ -1,0 +1,21 @@
+// plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 52, threshold T146); living-docs-exempt — English texts of data-screen
+export default {
+  'Chọn {key}': 'Select {key}',
+  'Chia trang gọn': 'Compact pagination',
+  'Trang trước (gọn)': 'Previous page (compact)',
+  'Trang sau (gọn)': 'Next page (compact)',
+  'Gom nhóm': 'Grouped',
+  'Xem phẳng': 'Flat view',
+  'Làm mới': 'Refresh',
+  'Lọc': 'Filter',
+  'Chọn tất cả trên trang': 'Select all on this page',
+  'Không có dòng nào khớp với bộ lọc hiện tại.': 'No rows match the current filter.',
+  '{n} ở trang này': '{n} on this page',
+  'Chia trang': 'Pagination',
+  'Không có dòng nào': 'No rows',
+  'Hiện {from} đến {to} trên {total} {unit}': 'Showing {from} to {to} of {total} {unit}',
+  'Trang trước': 'Previous page',
+  'Trang sau': 'Next page',
+  'Mỗi trang': 'Per page',
+  'Số dòng mỗi trang': 'Rows per page',
+} as Record<string, string>;

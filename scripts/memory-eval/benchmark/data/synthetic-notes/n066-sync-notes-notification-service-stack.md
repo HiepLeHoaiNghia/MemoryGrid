@@ -1,0 +1,3 @@
+# Sync Notes: Notification Service Stack
+
+Meeting notes from the Thursday backend sync. Priya raised the question of which language the notification code uses, since two new contractors are joining next sprint and need onboarding material. Confirmed during the discussion: emails is written in TypeScript. Marcus noted this matches the rest of our service layer, which should make code reviews and shared type definitions much easier. Action item for the team: update the onboarding guide so newcomers know the stack before they open the repository. We agreed to revisit tooling questions at the next sync.

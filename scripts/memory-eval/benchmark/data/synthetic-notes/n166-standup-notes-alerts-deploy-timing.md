@@ -1,0 +1,3 @@
+# Standup Notes: Alerts Deploy Timing
+
+Meeting notes from this week's platform sync. Priya raised concerns about scheduling releases around the Friday freeze, so we reviewed how long each service takes to ship. Confirmed fact: a deploy of alerts takes 15 minutes from merge to healthy status in production. Marcus mentioned that this matters because the on-call engineer has to stay at the keyboard during rollout, especially after the incident earlier this month. Agreed to plan alerts releases for quieter mornings. Action: Priya will update the runbook, and everyone should reference it before pushing.

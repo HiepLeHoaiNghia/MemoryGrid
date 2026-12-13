@@ -1,0 +1,16 @@
+{
+  "note": "Fixture B of threshold T28: the 30 notes of recall-b.json and ten long questions in which only two or three words belong to the note. Written BEFORE any deeper search existed and run once on the first pass: it finds all ten, so no deeper search was built. Control and no-answer questions are the ones of recall-b.json.",
+  "base": "b",
+  "chatty": [
+    { "q": "I have been neglecting the jar in the kitchen for days now and it smells a bit sharp, so how often should I be feeding the sourdough starter and with what proportions of flour and water?", "expect": "kitchen/sourdough.md" },
+    { "q": "The seedlings on the balcony look strong and my neighbour keeps telling me to hurry, but when exactly can the tomato plants go outside and how far apart should they stand?", "expect": "garden/tomatoes.md" },
+    { "q": "Our contract with the customer ended last quarter and legal wants a quick answer on how many days we still keep their data, including the backups, before everything is deleted.", "expect": "work/data-retention.md" },
+    { "q": "A developer on the free plan complained that his scripts suddenly broke and I have no idea what the rate limit per minute is or what status code the interface sends back.", "expect": "work/api-rate-limits.md" },
+    { "q": "I was on holiday last week and missed the discussion, so could you remind me how long a pair programming turn lasts before we switch driver and what the navigator is supposed to do?", "expect": "work/pair-programming.md" },
+    { "q": "Finance asked for an update on the contract with the cloud provider, in particular when it renews in spring and how much notice we have to give if we want to leave.", "expect": "work/vendor-contract-cloud.md" },
+    { "q": "The weekend is coming and I want to ship the phone application, so which weekday do we submit to the store and how large is the first phase of the gradual rollout?", "expect": "work/mobile-app-release.md" },
+    { "q": "Before the audit I need the exact wording of the contrast requirement and the rest of the checklist that makes sure every picture and every form field of our product is accessible.", "expect": "work/accessibility-checklist.md" },
+    { "q": "Moving to Lisbon next month and the apartment is half packed, but what do I still have to tell the bank, and for how long should the post be forwarded afterwards?", "expect": "life/moving-checklist.md" },
+    { "q": "Lan called again about reports and I want to prepare for the next call, what exactly did she say about the export screen and when does she usually use the product?", "expect": "work/customer-interview-lan.md" }
+  ]
+}

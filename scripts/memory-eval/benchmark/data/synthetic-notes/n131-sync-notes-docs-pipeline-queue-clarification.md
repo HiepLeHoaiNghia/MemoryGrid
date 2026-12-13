@@ -1,0 +1,3 @@
+# Sync notes: docs pipeline queue clarification
+
+Quick sync on the document processing flow. Priya clarified that docs consumes jobs from SQS, not from the old internal scheduler, which was retired a while back. Marcus had assumed the scheduler still triggered conversions, so the onboarding page was misleading for new hires. We agreed the architecture diagram needs updating before the next planning session. Action: Marcus will revise the diagram and Priya will review the wording. Dana will also check that the alerting runbook mentions the queue, so on-call engineers look in the right place during incidents.

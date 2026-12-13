@@ -1,0 +1,351 @@
+{
+  "features": [
+    {
+      "id": "engine-agent-hooks",
+      "name": "Hook nhắc ghi chú và nhật ký dùng kỹ năng cho Claude Code và omp",
+      "name_en": "Note reminder and skill-use log hooks for Claude Code and omp",
+      "plain": "Hook nhắc trợ lý các ghi chú trùng từ khóa với câu hỏi, hook ghi nhật ký mỗi lần trợ lý dùng một kỹ năng, và bộ cài xem trước, sao lưu, gỡ lại đúng từng byte.",
+      "plain_en": "Hooks for Claude Code and omp: one reminds the agent of notes that match your question, one logs each use of a skill; an installer previews, keeps a copy and removes them byte for byte.",
+      "jobs": [
+        "nhắc trợ lý ghi chú liên quan trước khi trả lời, không bao giờ chặn câu hỏi",
+        "biết kỹ năng nào thật sự được dùng",
+        "bật và tắt hook mà không sợ hỏng tệp cấu hình của trợ lý"
+      ],
+      "jobs_en": [
+        "remind the assistant of related notes before it answers, never blocking the question",
+        "know which skills are really used",
+        "turn the hooks on and off without breaking the assistant's settings file"
+      ],
+      "audience": [
+        "everyone",
+        "developer"
+      ],
+      "status": "draft",
+      "requires": [
+        "memory-core"
+      ]
+    },
+    {
+      "id": "engine-cli",
+      "name": "Dòng lệnh mg tối giản của engine",
+      "name_en": "The small mg command line of the engine",
+      "plain": "Các lệnh mg memory, mg knowledge, mg learned (cùng mã với công cụ MCP) và mg setup, nối trợ lý của bạn bằng một lệnh.",
+      "plain_en": "The mg memory, mg knowledge and mg learned commands (the same code as the MCP tools) and mg setup, which connects your agent in one command.",
+      "jobs": [
+        "tìm hoặc lưu ghi chú bằng dòng lệnh",
+        "tạo và kiểm tra một ghi chú tri thức",
+        "ghi lại một bài học",
+        "cài và nối trợ lý bằng một lệnh",
+        "xem công cụ bộ não đã học và nối các nguồn nó đọc (Backlog, GitHub, một thư mục), kiểm trước khi bật"
+      ],
+      "jobs_en": [
+        "find or save notes from the command line",
+        "create and check a knowledge note",
+        "write down a lesson",
+        "install and connect an assistant with one command",
+        "see the tools the brain has learned and connect the sources it reads (Backlog, GitHub, a folder), checked before turning on"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "status": "draft",
+      "requires": [
+        "engine-safety-libs",
+        "memory-core"
+      ]
+    },
+    {
+      "id": "engine-import",
+      "name": "Nhập ghi chú từ một thư mục",
+      "name_en": "Import notes from a folder",
+      "plain": "Chép các tệp .md và .txt của một thư mục vào kho sau khi cho xem trước; không ghi đè, không đổi thư mục nguồn, loại tệp giống khóa bí mật.",
+      "plain_en": "Copies the .md and .txt files of a folder into your notes after a preview; never overwrites, never changes the source folder, and refuses files that look like secrets.",
+      "jobs": [
+        "đưa ghi chú cũ hoặc bản xuất từ ứng dụng khác vào kho",
+        "xem trước từng tệp trước khi chép"
+      ],
+      "jobs_en": [
+        "bring old notes or an export from another app into the vault",
+        "preview every file before copying"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "status": "draft",
+      "requires": [
+        "engine-safety-libs",
+        "memory-core"
+      ]
+    },
+    {
+      "id": "engine-learn-tool",
+      "name": "Học một công cụ mới (learn-tool) của engine",
+      "name_en": "Learn a new tool (learn-tool)",
+      "plain": "Agent đọc nguồn của một công cụ, hỏi bạn đồng ý, rồi ghi cách dùng thành skill trong vault của bạn.",
+      "plain_en": "An agent reads the source of a tool, asks you to agree, then writes how to use it as a skill in your own vault.",
+      "jobs": [
+        "dạy agent dùng một công cụ mới",
+        "kiểm tra công cụ đã học còn đúng phiên bản"
+      ],
+      "jobs_en": [
+        "teach an agent to use a new tool",
+        "check that a learned tool still matches its version"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "status": "draft",
+      "requires": [
+        "engine-safety-libs"
+      ]
+    },
+    {
+      "id": "engine-presets",
+      "name": "Chức năng và preset, nhập và xuất",
+      "name_en": "Features and presets, import and export",
+      "plain": "Xem các chức năng của engine và của bạn, nạp hoặc tháo một preset có hoàn tác, xuất preset ra thư mục để chia sẻ, nhập preset người khác chia sẻ. Nhập chỉ chép khai báo, không chạy hay cài gì.",
+      "plain_en": "Lists features, loads or removes a preset with undo, exports a preset to share, imports one somebody shared; an import copies declarations only and never runs or installs anything.",
+      "jobs": [
+        "xem engine có những chức năng nào và mỗi cái dùng để làm gì",
+        "nạp một bộ chức năng và tháo ra lại được",
+        "xuất một preset ra thư mục để gửi cho người khác",
+        "nhập một preset từ thư mục người khác chia sẻ, xem trước trước khi chép",
+        "tạo chức năng của riêng mình mà không sửa lõi"
+      ],
+      "jobs_en": [
+        "see what features the engine has and what each one is for",
+        "load a set of features and take it off again",
+        "export a preset to a folder to send to someone",
+        "import a preset from a folder someone shared, previewed before copying",
+        "create a feature of your own without changing the core"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "status": "draft",
+      "requires": [
+        "memory-core"
+      ]
+    },
+    {
+      "id": "engine-safety-libs",
+      "name": "Thư viện an toàn dùng chung của engine",
+      "name_en": "Shared safety libraries of the engine",
+      "plain": "Cổng ghi, quét bí mật và phát hiện thư mục gốc, để mọi ghi chú ghi ra đều qua một cổng.",
+      "plain_en": "A write gate, a secret scan and root-folder detection, so every note that is written goes through one gate.",
+      "jobs": [
+        "chắc rằng ghi chú ghi ra không chứa bí mật",
+        "giữ việc ghi nằm trong thư mục ghi chú"
+      ],
+      "jobs_en": [
+        "make sure the notes that are written hold no secret",
+        "keep writing inside the notes folder"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "status": "draft",
+      "requires": []
+    },
+    {
+      "id": "engine-service",
+      "name": "Dịch vụ MCP chạy nền của engine",
+      "name_en": "Background MCP service of the engine",
+      "plain": "Cài và chạy máy chủ bộ nhớ như một dịch vụ nền, cho nhiều agent dùng chung.",
+      "plain_en": "Installs and runs the memory server as a background service that several agents share.",
+      "jobs": [
+        "chạy máy chủ bộ nhớ nền cho nhiều agent dùng chung"
+      ],
+      "jobs_en": [
+        "run the memory server in the background for several agents to share"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "status": "draft",
+      "requires": [
+        "memory-core"
+      ]
+    },
+    {
+      "id": "engine-skills",
+      "name": "Kỹ năng cơ bản, bảng sức khỏe và đo bằng mô hình của bạn",
+      "name_en": "Basic skills, the health table and measuring with your own model",
+      "plain": "Ba kỹ năng cơ bản cho các công cụ nhớ, bảng sức khỏe từng kỹ năng (số lượt dùng, điểm đo, kém hơn model trần), và lệnh đo một kỹ năng bằng mô hình của chính người dùng.",
+      "plain_en": "Three basic skills for the memory tools, a health table for every skill (uses, eval score, worse than the bare model), and a command that measures a skill with your own model.",
+      "jobs": [
+        "dạy trợ lý dùng đúng các công cụ nhớ (tìm trước khi ghi, không lưu bí mật)",
+        "xem kỹ năng nào đang giúp và kỹ năng nào làm hỏng",
+        "tự đo một kỹ năng bằng mô hình của mình, khóa chỉ nằm trong Keychain",
+        "đo một kỹ năng bằng gói Claude Code hoặc Codex của mình, bằng một lệnh do mình gõ, không cần khóa"
+      ],
+      "jobs_en": [
+        "teach the assistant to use the memory tools properly (search before writing, never save secrets)",
+        "see which skills help and which ones hurt",
+        "measure a skill with your own model, the key kept only in the Keychain",
+        "measure a skill with your own Claude Code or Codex, with a command you type, no key needed"
+      ],
+      "audience": [
+        "everyone",
+        "developer"
+      ],
+      "status": "draft",
+      "requires": [
+        "memory-core"
+      ]
+    },
+    {
+      "id": "engine-vault-advisor",
+      "name": "Cố vấn cấu hình vault của engine",
+      "name_en": "Vault configuration advisor of the engine",
+      "plain": "Giúp cấu hình thư mục vault, sắp xếp ghi chú và tìm lý do ghi chú không tìm thấy.",
+      "plain_en": "Helps configure the vault folder, arrange notes and find out why a note is not found.",
+      "jobs": [
+        "cấu hình thư mục ghi chú",
+        "tìm lý do một ghi chú không tìm thấy"
+      ],
+      "jobs_en": [
+        "set up the notes folder",
+        "find out why a note cannot be found"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "status": "draft",
+      "requires": [
+        "memory-core"
+      ]
+    },
+    {
+      "id": "engine-vault-care",
+      "name": "Vệ sinh và củng cố một kho ghi chú thường",
+      "name_en": "Hygiene and consolidation of an ordinary vault",
+      "plain": "Chỉ ra ghi chú hỏng liên kết, trùng, cũ hay có thể nói khác nhau; nhóm ghi chú gần giống; tìm chủ đề lặp lại và nhờ mô hình của bạn đề xuất bài học. Không ghi gì khi bạn chưa đồng ý.",
+      "plain_en": "Finds broken links, duplicates, old notes and notes that may disagree, groups near-duplicates, finds recurring topics and asks your own model for a lesson; writes nothing without your say.",
+      "jobs": [
+        "biết kho ghi chú đang hỏng ở đâu",
+        "tìm các ghi chú gần như trùng nhau",
+        "xem sự thật nào còn hiệu lực",
+        "thấy những chủ đề cứ quay lại trong ghi chú của mình",
+        "biết ghi chú cũ nào nên xem lại trước",
+        "thấy chỗ ghi chú hoặc sự thật có thể nói khác nhau",
+        "nhờ mô hình của mình đề xuất một bài học",
+        "xem thử mọi tab với một kho mẫu hư cấu, bật và bỏ bằng một lệnh"
+      ],
+      "jobs_en": [
+        "know where the vault is broken",
+        "find notes that are almost the same",
+        "see which facts still hold",
+        "see the topics that keep coming back in your notes",
+        "know which old notes to look at first",
+        "see where notes or facts may disagree",
+        "ask your own model to suggest a lesson",
+        "try every tab with a made-up sample vault, turned on and off with one command"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "status": "draft",
+      "requires": [
+        "memory-core"
+      ]
+    },
+    {
+      "id": "memory-core",
+      "name": "Memory Core — giao diện tìm và lưu ghi chú",
+      "name_en": "Memory Core: search and save notes",
+      "plain": "Lớp nhỏ cho phép chương trình bất kỳ tìm, đọc và lưu ghi chú trong một thư mục Markdown; có sẵn bộ tìm theo từ khóa, không cần cài thêm gì.",
+      "plain_en": "A small layer that lets any program search, read and save notes in a folder of Markdown; keyword search is built in and nothing else needs installing.",
+      "jobs": [
+        "tìm đúng ghi chú theo từ khóa",
+        "lưu ghi chú và sự kiện mới vào thư mục ghi chú",
+        "gắn một cách tìm khác vào mà vẫn kiểm chứng được"
+      ],
+      "jobs_en": [
+        "find the right note by keyword",
+        "save new notes and events in the notes folder",
+        "plug in another way of searching and still be able to verify it"
+      ],
+      "audience": [
+        "everyone",
+        "developer"
+      ],
+      "status": "draft",
+      "requires": [
+        "engine-safety-libs"
+      ]
+    },
+    {
+      "id": "memory-eval",
+      "name": "memory-eval — đo độ chính xác khi tìm ghi chú",
+      "name_en": "memory-eval: measure how well notes are found",
+      "plain": "Đo xem một cách tìm ghi chú có tìm đúng tài liệu cho câu hỏi thật của bạn không, báo mọi số kèm khoảng tin cậy 95% để so sánh công bằng.",
+      "plain_en": "Measures whether a way of searching finds the right document for your real questions, and reports every number with a 95% interval so comparisons are fair.",
+      "jobs": [
+        "so sánh tìm theo từ khóa với tìm theo ngữ nghĩa",
+        "chọn cách tìm tốt nhất cho thư mục ghi chú của mình",
+        "tạo bộ câu hỏi đã chấm điểm từ câu hỏi thật"
+      ],
+      "jobs_en": [
+        "compare keyword search with search by meaning",
+        "choose the best way to search your notes folder",
+        "build a graded question set from real questions"
+      ],
+      "audience": [
+        "developer",
+        "researcher"
+      ],
+      "status": "draft",
+      "requires": [
+        "memory-core"
+      ]
+    },
+    {
+      "id": "neural-brain-view",
+      "name": "Neural Brain View — bản đồ tri thức 3D",
+      "name_en": "Neural Brain View: a map of your knowledge",
+      "plain": "Màn hình trong ứng dụng desktop vẽ kho tri thức thành mạng nơ-ron 3D; bấm hoặc tìm kiếm để zoom tới đúng khu vực và đọc nội dung ở khung bên phải.",
+      "plain_en": "A screen in the desktop app that draws the vault as a map of notes; click or search to zoom in and read the note beside it.",
+      "jobs": [
+        "xem toàn cảnh kho tri thức của mình",
+        "tìm một ghi chú rồi đọc ngay bên cạnh"
+      ],
+      "jobs_en": [
+        "see your whole vault at a glance",
+        "find a note and read it right beside the map"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "status": "draft",
+      "requires": [
+        "standalone-desktop-app"
+      ]
+    },
+    {
+      "id": "standalone-desktop-app",
+      "name": "Ứng dụng desktop MemoryGrid",
+      "name_en": "MemoryGrid desktop app",
+      "plain": "Ứng dụng máy tính độc lập: bấm Cmd+Shift+M để tìm ghi chú tức thì, xem sự thật nào còn hiệu lực, và cho trợ lý AI truy cập kho tri thức.",
+      "plain_en": "A desktop app (macOS, Apple silicon) over the same notes and the same tools: search, facts, hygiene and consolidation of the vault, skills, new notes, and one-click connection of an agent.",
+      "jobs": [
+        "tìm nhanh một ghi chú bằng phím tắt",
+        "xem sự thật nào còn hiệu lực, sự thật nào đã bị thay",
+        "nối trợ lý AI với kho tri thức của mình"
+      ],
+      "jobs_en": [
+        "find a note fast with a keyboard shortcut",
+        "see which facts still hold and which were replaced",
+        "connect an AI assistant to your vault"
+      ],
+      "audience": [
+        "everyone",
+        "developer"
+      ],
+      "status": "draft",
+      "requires": [
+        "memory-core"
+      ]
+    }
+  ]
+}

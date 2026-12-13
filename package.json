@@ -1,0 +1,35 @@
+{
+  "name": "memorygrid",
+  "mcpName": "io.github.HiepLeHoaiNghia/memorygrid",
+  "version": "0.0.0",
+  "description": "MemoryGrid engine: a memory for your AI agents. They search and write your own markdown notes through MCP, on your machine.",
+  "keywords": ["mcp", "model-context-protocol", "memory", "markdown", "notes", "ai-agents", "search", "sqlite", "local-first"],
+  "homepage": "https://github.com/HiepLeHoaiNghia/MemoryGrid#readme",
+  "bugs": { "url": "https://github.com/HiepLeHoaiNghia/MemoryGrid/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/HiepLeHoaiNghia/MemoryGrid.git" },
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22.16.0" },
+  "bin": { "mg": "scripts/mg-cli/mg.mjs", "memorygrid": "scripts/mg-cli/mg.mjs" },
+  "publishConfig": { "access": "public", "provenance": true },
+  "files": [
+    "scripts/",
+    "templates/",
+    ".agents/",
+    "version.txt",
+    "!scripts/**/test/",
+    "!scripts/**/tests/",
+    "!**/*.test.mjs",
+    "!scripts/memory-eval/benchmark/"
+  ],
+  "scripts": {
+    "install:mg": "bash scripts/setup/install-mg-cli-wrapper.sh",
+    "memory:service:install": "bash scripts/setup/install-memory-service.sh",
+    "mcp:connect": "node scripts/mg-cli/mg.mjs memory connect",
+    "test": "node --no-warnings --test tests/mg-cli/*.test.mjs tests/policy-checks/*.test.mjs tests/utils/*.test.mjs scripts/memory-core/test/*.test.mjs scripts/memory-eval/test/*.test.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.4.1"
+  }
+}

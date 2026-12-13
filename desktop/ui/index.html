@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MemoryGrid Cognitive Desktop & MCP Hub</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #0f172a;
+        color: #f8fafc;
+        overflow: hidden;
+        user-select: none;
+      }
+    </style>
+    <script>
+      window.__errors = [];
+      window.addEventListener('error', function(e) {
+        window.__errors.push(e.message + '\n' + (e.error ? e.error.stack : ''));
+        console.error("WINDOW ERROR:", e.error || e.message);
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        window.__errors.push(String(e.reason ? e.reason.stack || e.reason : e));
+        console.error("UNHANDLED REJECTION:", e.reason);
+      });
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

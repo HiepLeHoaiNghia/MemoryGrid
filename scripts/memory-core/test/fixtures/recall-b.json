@@ -1,0 +1,206 @@
+{
+ "notes": [
+  {
+   "path": "kitchen/sourdough.md",
+   "text": "# Sourdough starter care\n\nFeed the starter twice a day with equal parts flour and water. Keep it at room temperature. If it smells of acetone it is hungry, feed it more often.\n"
+  },
+  {
+   "path": "garden/tomatoes.md",
+   "text": "# Tomato planting\n\nPlant tomato seedlings after the last frost, spaced sixty centimetres apart. Stake them early and remove the side shoots every week.\n"
+  },
+  {
+   "path": "finance/budget-2027.md",
+   "text": "# Household budget 2027\n\nRent is forty percent of income. Savings target is fifteen percent. The holiday fund gets two hundred euros a month. Review the budget every quarter.\n"
+  },
+  {
+   "path": "car/service-log.md",
+   "text": "# Car service log\n\nOil change every ten thousand kilometres, brake pads checked in October, winter tyres go on in November. The garage on Elm Street gives a discount to returning customers.\n"
+  },
+  {
+   "path": "study/rust-notes.md",
+   "text": "# Rust ownership notes\n\nEach value has one owner. Borrowing is either many shared references or one mutable reference. Lifetimes describe how long a reference is valid.\n"
+  },
+  {
+   "path": "study/kubernetes-basics.md",
+   "text": "# Kubernetes basics\n\nA pod runs one or more containers. A deployment keeps the desired number of pods. A service gives pods a stable address. Use namespaces to separate teams.\n"
+  },
+  {
+   "path": "work/release-checklist.md",
+   "text": "# Release checklist\n\nFreeze the branch on Thursday, run the full regression suite, update the changelog, tag the release, announce it in the engineering channel.\n"
+  },
+  {
+   "path": "work/customer-interview-lan.md",
+   "text": "# Interview with customer Lan\n\nLan said the export screen is confusing and that she wants scheduled reports by email. She uses the product mostly on Monday mornings.\n"
+  },
+  {
+   "path": "work/data-retention.md",
+   "text": "# Data retention policy\n\nCustomer data is deleted ninety days after contract end. Backups follow the same schedule. Deletion requests are answered within thirty days.\n"
+  },
+  {
+   "path": "work/api-rate-limits.md",
+   "text": "# API rate limits\n\nFree plan gets one hundred requests per minute, team plan one thousand. Exceeding the limit returns status 429 with a retry-after header.\n"
+  },
+  {
+   "path": "work/oncall-rotation.md",
+   "text": "# Rotation schedule\n\nThe rotation changes every Monday at nine. Swaps are agreed in the team channel and recorded in the calendar.\n"
+  },
+  {
+   "path": "life/piano-practice.md",
+   "text": "# Piano practice\n\nTwenty minutes of scales, then the current piece in small sections at half speed. Use the metronome. Record a take every Friday.\n"
+  },
+  {
+   "path": "life/moving-checklist.md",
+   "text": "# Moving checklist\n\nNotify the bank and the insurer, forward the post for six months, photograph the meter readings, return the keys to the landlord.\n"
+  },
+  {
+   "path": "life/camping-gear.md",
+   "text": "# Camping gear list\n\nTent, sleeping bag rated to five degrees, gas stove, headlamp, water filter, first aid kit. Check the weather the night before.\n"
+  },
+  {
+   "path": "work/design-tokens.md",
+   "text": "# Design tokens\n\nColours, spacing and typography live in a single token file. Components never use raw hex values. Dark mode is a second set of the same tokens.\n"
+  },
+  {
+   "path": "work/ab-test-checkout.md",
+   "text": "# Checkout A/B test result\n\nThe single page checkout raised conversion by three percent over two weeks with ninety five percent confidence. We shipped it to everyone.\n"
+  },
+  {
+   "path": "work/pair-programming.md",
+   "text": "# Pair programming rules\n\nSwitch driver every twenty five minutes. The navigator takes notes and does not touch the keyboard. Pair on anything touching billing.\n"
+  },
+  {
+   "path": "health/sleep-notes.md",
+   "text": "# Sleep notes\n\nNo screens one hour before bed, room at eighteen degrees, same wake time on weekends. Caffeine only before noon.\n"
+  },
+  {
+   "path": "work/vendor-contract-cloud.md",
+   "text": "# Cloud vendor contract\n\nThe contract renews in March with a ninety day notice period. Committed spend is two hundred thousand a year. Negotiate egress fees next time.\n"
+  },
+  {
+   "path": "work/postmortem-template.md",
+   "text": "# Postmortem template\n\nSummary, timeline, impact, root cause, what went well, what went badly, action items with owners and dates. Blameless wording only.\n"
+  },
+  {
+   "path": "life/language-spanish.md",
+   "text": "# Learning Spanish\n\nThirty minutes a day with flashcards, one conversation lesson a week, watch a series with subtitles in Spanish. Target level B1 by June.\n"
+  },
+  {
+   "path": "work/search-ranking-notes.md",
+   "text": "# Search ranking experiments\n\nBM25 alone finds identifiers well. Adding embeddings helps paraphrases. Hybrid ranking with reciprocal rank fusion gave the best top ten.\n"
+  },
+  {
+   "path": "work/office-keys.md",
+   "text": "# Office access\n\nBadges are issued by the office manager on the first day. Lost badges are reported the same day and disabled within the hour.\n"
+  },
+  {
+   "path": "work/mobile-app-release.md",
+   "text": "# Mobile app release\n\nSubmit to the app store on Tuesday to leave time for review. Phased rollout starts at ten percent. Keep the previous build available for rollback.\n"
+  },
+  {
+   "path": "life/wine-notes.md",
+   "text": "# Wine notes\n\nThe Douro red from the Lisbon dinner was excellent. Try more Portuguese reds. Keep a list with the vintage and the price.\n"
+  },
+  {
+   "path": "work/cost-cloud-savings.md",
+   "text": "# Cloud savings ideas\n\nTurn off development clusters at night, use reserved instances for the database, delete unattached volumes monthly.\n"
+  },
+  {
+   "path": "work/accessibility-checklist.md",
+   "text": "# Accessibility checklist\n\nEvery image needs alt text, every form field a label, contrast ratio at least four point five to one, everything reachable by keyboard.\n"
+  },
+  {
+   "path": "vi/ghi-chu-hop-dong.md",
+   "text": "# Ghi chú hợp đồng thuê nhà\n\nHợp đồng thuê nhà kéo dài mười hai tháng, đặt cọc hai tháng tiền nhà, chủ nhà chịu tiền sửa chữa lớn. Gia hạn phải báo trước sáu mươi ngày.\n"
+  },
+  {
+   "path": "vi/lich-tap-gym.md",
+   "text": "# Lịch tập gym\n\nThứ hai tập ngực và vai, thứ tư tập lưng, thứ sáu tập chân. Nghỉ chủ nhật. Uống đủ nước và ngủ trước mười một giờ.\n"
+  },
+  {
+   "path": "vi/mon-bun-bo.md",
+   "text": "# Công thức bún bò Huế\n\nNấu nước dùng từ xương heo và bắp bò, thêm sả đập dập và mắm ruốc. Ớt sa tế phi riêng để ăn cùng.\n"
+  }
+ ],
+ "questions": [
+  {
+   "q": "How often do I need to feed the sourdough starter?",
+   "expect": "kitchen/sourdough.md"
+  },
+  {
+   "q": "When should I plant tomato seedlings?",
+   "expect": "garden/tomatoes.md"
+  },
+  {
+   "q": "What is our API rate limit on the team plan?",
+   "expect": "work/api-rate-limits.md"
+  },
+  {
+   "q": "What did the checkout A/B test show about conversion?",
+   "expect": "work/ab-test-checkout.md"
+  },
+  {
+   "q": "How long is the notice period for the cloud vendor contract?",
+   "expect": "work/vendor-contract-cloud.md"
+  },
+  {
+   "q": "What do I need to do before returning the keys when moving out?",
+   "expect": "life/moving-checklist.md"
+  },
+  {
+   "q": "Which ranking worked best in our search experiments?",
+   "expect": "work/search-ranking-notes.md"
+  },
+  {
+   "q": "What should I do the day before a mobile app release?",
+   "expect": "work/mobile-app-release.md"
+  },
+  {
+   "q": "Hợp đồng thuê nhà phải báo trước bao lâu để gia hạn?",
+   "expect": "vi/ghi-chu-hop-dong.md"
+  },
+  {
+   "q": "Thứ sáu tôi tập gì ở phòng gym?",
+   "expect": "vi/lich-tap-gym.md"
+  },
+  {
+   "q": "Write a haiku about the autumn rain.",
+   "expect": null
+  },
+  {
+   "q": "How do I center a div with CSS?",
+   "expect": null
+  },
+  {
+   "q": "What is the difference between a process and a thread?",
+   "expect": null
+  },
+  {
+   "q": "Convert this list of names to uppercase in JavaScript.",
+   "expect": null
+  },
+  {
+   "q": "Summarise the plot of Romeo and Juliet in three lines.",
+   "expect": null
+  },
+  {
+   "q": "Please continue with the previous step.",
+   "expect": null
+  },
+  {
+   "q": "What time is it in Tokyo when it is noon in Paris?",
+   "expect": null
+  },
+  {
+   "q": "Can you explain how recursion works with an example?",
+   "expect": null
+  },
+  {
+   "q": "Tôi nên học ngôn ngữ lập trình nào đầu tiên?",
+   "expect": null
+  },
+  {
+   "q": "Generate a regular expression that matches an email address.",
+   "expect": null
+  }
+ ]
+}

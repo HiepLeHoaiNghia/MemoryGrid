@@ -1,0 +1,3 @@
+# Weekly Sync: Admin-Panel Ownership Clarified
+
+Meeting notes from the Thursday engineering sync. Priya raised confusion about who should review incoming bug reports for the internal dashboard. After a short discussion, the team confirmed that admin-panel is owned by Dung, so all related tickets, deployment questions, and access requests should be routed to him directly. Marcus mentioned that unclear ownership caused delays during last quarter's release scramble. Action item: Priya will update the team wiki so everyone knows where to send requests, and Dung will triage the existing backlog before the next planning session.

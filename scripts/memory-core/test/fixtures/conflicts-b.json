@@ -1,0 +1,60 @@
+{
+  "note": "Fixture B of threshold T27: written BEFORE the code was run on anything and before any tuning on A; run once. Other topics (a school, a clinic, a club, a shop, a farm) and a different style: terse, first person, some bullets. Every text is invented.",
+  "disagree": [
+    ["Parent evenings at the school are held twice a term. Each family gets a slot of 10 minutes with the class teacher, and the sign up sheet goes out on the school website two weeks before the evening.", "We hold parent evenings at the school twice every term. Every family has a slot of 25 minutes with the class teacher; the sign up sheet appears on the school website two weeks before the evening."],
+    ["Clinic opening hours: the reception opens at 8 and closes at 17 from Monday to Friday. Walk in patients are seen until 16 and the nurse triage takes about 20 minutes for most visits.", "The clinic reception opens at 8 and closes at 17 from Monday to Friday. Walk in patients are seen until 16, and the nurse triage usually takes around 45 minutes for a visit."],
+    ["Membership of the rowing club costs 240 per year, paid in January. Members get a locker, free coaching on Saturdays and a discount on the entry fee of every regatta the club takes part in.", "The yearly fee of the rowing club is 480, due in January. Members receive a locker, free coaching on Saturdays and a discount on the entry fee for every regatta the club enters."],
+    ["Shop returns: customers can bring an item back within 14 days with the receipt. The refund goes to the original payment method and takes a few working days to show on the statement.", "Returns in the shop are accepted for 30 days with the receipt. The refund goes back to the original payment method and needs a few working days before it shows on the statement."],
+    ["The farm shop collects eggs every morning from 12 hens' houses, and the eggs are graded by size before they are put on the shelf. Any cracked egg is set aside for the kitchen and never sold.", "Eggs at the farm shop are collected each morning from 30 hens' houses, and they are graded by size before going on the shelf. A cracked egg is set aside for the kitchen and never sold."],
+    ["Choir rehearsals are on Wednesday evening and last 90 minutes. We warm up for the first ten minutes, then rehearse the new pieces and finish with a song everybody already knows well.", "The choir rehearses on Wednesday evening for 2 hours. We warm up for the first ten minutes, rehearse the new pieces and end with a song that everybody already knows well."],
+    ["The library lends books for 21 days and a loan can be renewed once online. Late books cost a small fee for each day, and the fee stops growing after the book has been returned.", "Library loans last 7 days and can be renewed once online. Late books cost a small fee for each day, and the fee stops growing as soon as the book is returned."],
+    ["Our beehives are checked every 10 days in the warm season. We look at the brood pattern, the stores of honey and the queen cells, and we write the findings into the notebook that stays in the shed.", "The beehives get checked every 3 days during the warm season. We look at the brood pattern, the stores of honey and the queen cells, and we write the findings into the notebook that stays in the shed."],
+    ["Allotment rules: each plot is 100 square metres and the water is turned on from April. A plot that is left untended for a whole season is offered to the next person on the waiting list.", "Allotment rules say each plot is 250 square metres, and the water is turned on from April. A plot that stays untended for a whole season is offered to the next person on the waiting list."],
+    ["The swimming lessons for children run for 8 weeks and each class has at most 6 children. The instructor gives a short report to the parents after the last lesson and recommends the next level.", "Children's swimming lessons run for 12 weeks and each class has at most 10 children. The instructor gives a short report to the parents after the last lesson and recommends the next level."]
+  ],
+  "agree": [
+    ["Opening hours of the town museum: Tuesday to Sunday from 10 to 17, closed on Mondays. Entry is free for children under 12 and the last admission is 30 minutes before closing.", "The town museum is open Tuesday to Sunday from 10 to 17 and closed on Mondays. Children under 12 enter for free and the last admission is 30 minutes before closing."],
+    ["The community kitchen serves 80 meals on Fridays. Volunteers arrive at 15 to prepare, the doors open at 18 and everything left over is shared with the neighbourhood fridge the same night.", "On Fridays the community kitchen serves 80 meals. Volunteers come at 15 to prepare, the doors open at 18 and whatever is left over goes to the neighbourhood fridge that same night."],
+    ["Garden waste is collected every 2 weeks on Tuesday and the bin must be at the kerb by 7. Branches have to be tied in bundles shorter than 1 metre, otherwise the crew leaves them behind.", "The collection of garden waste takes place every 2 weeks on Tuesday, with the bin at the kerb by 7. Branches must be tied in bundles shorter than 1 metre or the crew leaves them behind."],
+    ["The chess club meets on Thursday at 19 and plays 2 rounds of rapid games each evening. New players get a free first month and a mentor who sits with them for the first 3 sessions.", "Thursday at 19 the chess club meets and plays 2 rounds of rapid games every evening. New players get the first month free and a mentor who sits with them for their first 3 sessions."],
+    ["Our bakery bakes 4 batches of bread each morning, the first at 5 and the last at 9. Whatever is not sold by closing time is collected by the food bank in the evening.", "The bakery makes 4 batches of bread every morning, the first at 5 and the last at 9. Bread that is not sold by closing time is picked up by the food bank in the evening."],
+    ["The orchard has 40 apple trees and 12 pear trees. Pruning happens in late winter, the harvest starts in September and the surplus fruit is pressed into juice at the neighbours' press.", "In the orchard there are 40 apple trees and 12 pear trees. Pruning is done in late winter, the harvest begins in September and the surplus fruit is pressed into juice at the neighbours' press."],
+    ["Bus line 7 runs every 20 minutes on weekdays and every 40 minutes on Sundays. The first bus leaves the station at 5 and the last one at 23, and tickets can be bought on the bus.", "Bus line 7 comes every 20 minutes on weekdays and every 40 minutes on Sundays. The station sees the first bus at 5 and the last at 23, and you can buy tickets on the bus."],
+    ["The vet recommends vaccinating the dogs every 12 months and checking the teeth twice a year. The booking is done by phone and the reception sends a reminder text the day before the visit.", "Our vet suggests that the dogs be vaccinated every 12 months and have their teeth checked twice a year. Booking is by phone and the reception sends a reminder text the day before the visit."],
+    ["The youth football team trains 3 times a week and plays on Saturday. Parents take turns driving to away games, and the coach sends the plan for the weekend by Thursday night.", "The youth football team has 3 trainings a week and plays on Saturday. Parents take turns to drive to away games, and the coach sends the plan for the weekend by Thursday night."],
+    ["The repair cafe opens on the first Saturday of the month from 10 to 14. Volunteers look at 6 broken things per hour at most, and visitors write their name on the list at the door.", "The repair cafe is open on the first Saturday of every month from 10 to 14. Volunteers can look at 6 broken things per hour at most and visitors put their name on the list at the door."]
+  ],
+  "single": [
+    "Notes on the old radio I found: the dial glows orange, the valves need to warm up for a minute, and I should ask the neighbour about the missing knob before I open the back panel.",
+    "Poem fragments for the wedding speech: something about the first winter in the flat, the broken stove and the neighbour who lent us a kettle, nothing too long and nothing too sweet.",
+    "The sailing weekend needs life jackets for everyone, a thermos, the tide table pinned to the cabin door and a plan for where to anchor if the wind turns to the north in the evening.",
+    "Jam making: use firm plums, add the sugar slowly, skim the foam and test the set on a cold saucer before filling the warm jars that were sterilised in the oven.",
+    "The stargazing list for August: the double cluster, the ring nebula, a few easy double stars and the long bright streaks of the meteor shower after midnight on the clear nights.",
+    "My notes on learning the cello: keep the thumb relaxed, practise the open strings slowly with the bow near the bridge and record a short clip every Sunday to hear the progress.",
+    "The reading corner needs a lamp with a warm bulb, a small shelf for the unread books and a blanket that does not slide off the chair, preferably one that can be washed.",
+    "Trip report from the coast: the cliffs were windy, the little harbour sold fresh bread, and the ferry timetable on the wall was wrong, so ask in the cafe before planning the return.",
+    "To remember for the move: label the boxes by room, keep the tools in the car, photograph the cables behind the television and tell the post office the new address two weeks early.",
+    "The bread knife is dull, the second drawer sticks and the oven runs a little hot, so the first things to fix in the new kitchen are the drawer rails and a better thermometer."
+  ],
+  "kg": {
+    "conflict": [
+      ["Initech", "head office", "Austin", "Denver"],
+      ["Hugo", "coaches", "juniors", "seniors"],
+      ["reading room", "key holder", "Mira", "Noor"],
+      ["ferry line", "daily departures", "6", "9"],
+      ["library", "opening day", "Monday", "Tuesday"]
+    ],
+    "consistent": [
+      ["Olga", "plays", "cello"],
+      ["harbour cafe", "owner", "Pete"],
+      ["Quinn", "lives in", "Oslo"],
+      ["market", "day", "Saturday"],
+      ["Ravi", "teacher of", "geography"]
+    ],
+    "replaced": [
+      ["Tess", "member of", "rowing club", "choir"],
+      ["town hall", "mayor", "Lars", "Maja"],
+      ["recycling truck", "route", "north", "south"]
+    ]
+  }
+}

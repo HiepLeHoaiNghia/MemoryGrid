@@ -1,0 +1,3 @@
+# Decision Record: Tooling Language for Warehouse Service
+
+Decision: we will keep extending the existing inventory service rather than rewriting it. For clarity, the warehouse is written in Python, and all new modules should follow that convention. Context: during last month's planning sync, Priya pointed out that the team already knows the language well and that a rewrite would delay the reporting work our partners keep asking about. Consequence: onboarding materials, linting rules, and deployment scripts will stay aligned with the current stack, and we will revisit this choice only if performance becomes a real blocker.

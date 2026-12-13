@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "tools": {
+    "knowledge_create": {
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "knowledge",
+            "convention",
+            "workflow",
+            "reference",
+            "other"
+          ],
+          "default": "knowledge"
+        }
+      },
+      "required": [
+        "category",
+        "slug"
+      ]
+    },
+    "knowledge_stale": {
+      "properties": {
+        "days": {
+          "type": "integer",
+          "default": 180,
+          "minimum": 0
+        }
+      },
+      "required": []
+    },
+    "knowledge_verify": {
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "memory_capabilities": {
+      "properties": {},
+      "required": []
+    },
+    "memory_capture": {
+      "properties": {
+        "condition": {
+          "type": "string"
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "note",
+            "decision",
+            "fact",
+            "lesson"
+          ],
+          "default": "note"
+        },
+        "source": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "verify": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "memory_get": {
+      "properties": {
+        "max_chars": {
+          "type": "integer",
+          "default": 20000,
+          "minimum": 1,
+          "maximum": 200000
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "memory_kg_add": {
+      "properties": {
+        "confirmed": {
+          "type": "boolean"
+        },
+        "multi": {
+          "type": "boolean"
+        },
+        "object": {
+          "type": "string"
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "valid_from": {
+          "type": "string"
+        },
+        "valid_to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "object",
+        "predicate",
+        "subject"
+      ]
+    },
+    "memory_kg_invalidate": {
+      "properties": {
+        "ended": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "object",
+        "predicate",
+        "subject"
+      ]
+    },
+    "memory_kg_query": {
+      "properties": {
+        "as_of": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity"
+      ]
+    },
+    "memory_reindex": {
+      "properties": {
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": []
+    },
+    "memory_search": {
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 50
+        },
+        "path_prefix": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  }
+}

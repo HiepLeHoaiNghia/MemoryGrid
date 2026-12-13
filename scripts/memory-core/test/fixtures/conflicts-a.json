@@ -1,0 +1,60 @@
+{
+  "note": "Fixture A of threshold T27: written first, then tuned on. Every text is invented. Ten pairs that state different numbers about one thing, ten pairs that agree, ten notes about unrelated things.",
+  "disagree": [
+    ["Deploying the billing service to production takes about 15 minutes from the merge until the green health check. We wait for the canary stage to finish and then promote the build to every region.", "Release of the billing service to production: the whole pipeline from the merge to the green health check takes roughly 40 minutes, because the canary stage waits before we promote the build to every region."],
+    ["Database backups are kept for 30 days in the cold storage bucket. After that the old backup files are deleted automatically by the nightly cleanup job, so restore requests must be made inside that window.", "Our database backups stay in the cold storage bucket for 90 days. The nightly cleanup job removes older backup files automatically afterwards, so a restore request has to be made inside that window."],
+    ["The public API accepts 100 requests per minute for each customer key. Above that limit the gateway answers with a rate limit error and the client should retry after a short pause with growing delays.", "Each customer key may send 600 requests per minute to the public API. When a client goes over that limit the gateway returns a rate limit error and the client should wait and retry with growing delays."],
+    ["Invoices are due 14 days after the issue date. A reminder email goes out on the due date and a second reminder follows when the invoice is a week late, before the account manager calls the customer.", "The payment terms for invoices are 45 days after the issue date. We send a reminder email on the due date and a second one a week after, before the account manager calls the customer about the late invoice."],
+    ["An on-call shift lasts 8 hours and the handover happens at the standup in the morning. The person on call carries the pager, answers the alerts first and writes a short handover note for the next person.", "On-call shifts run for 24 hours with the handover at the morning standup. The person on call carries the pager, answers the alerts first and leaves a short handover note for whoever takes over."],
+    ["The connection pool of the orders database is limited to 20 connections per application instance. Raising it needs a review because the database server only allows a fixed total number of connections for all instances.", "Each application instance may open up to 150 connections to the orders database in its pool. A change needs a review because the database server only allows a fixed total of connections for all application instances."],
+    ["The planning meeting for the mobile team happens 1 time every week on Monday morning. We go through the backlog, pick the stories for the sprint and agree who owns each story before the standup.", "The mobile team holds the planning meeting 4 times every week, on Monday morning and again in the following days. We go through the backlog, pick the stories for the sprint and agree who owns each story."],
+    ["The search cache keeps each result for 60 seconds before it expires. After expiry the next query rebuilds the entry from the index, which is why the first query after a quiet period is always a little slower.", "Search results are cached for 3600 seconds before the entry expires. After expiry the next query rebuilds the entry from the index, so the first query after a quiet period is always somewhat slower."],
+    ["New hires receive their laptop 3 days before the start date. IT ships it to the home address with the standard image installed, and the manager sends the first week schedule together with the welcome email.", "A new hire gets the laptop 10 days before the start date. IT ships it to the home address with the standard image installed, and the manager sends the first week schedule along with the welcome email."],
+    ["The staging environment is reset every Sunday at 2 in the morning and the sample customers are restored from the seed script. Anything a tester created during the week disappears after the reset finishes.", "Staging is reset every Sunday at 5 in the morning and the sample customers are restored from the seed script. Everything a tester created during the week disappears once the reset has finished."]
+  ],
+  "agree": [
+    ["The standup starts at 9 in the morning and lasts 15 minutes. Each person says what they finished, what they will do next and whether something blocks them, and longer discussions move to a separate chat afterwards.", "Our standup begins at 9 in the morning and takes 15 minutes. Everyone shares what they finished, what comes next and whether anything blocks them; longer discussions are moved to a separate chat later."],
+    ["Release branches are cut every 2 weeks on Thursday. The release manager freezes the branch, runs the full regression suite and writes the release notes before the build goes to the store review.", "Every 2 weeks on Thursday we cut a release branch. The release manager freezes it, runs the full regression suite and writes the release notes before the build is sent to the store review."],
+    ["Passwords must have at least 12 characters and a hardware key is required for the admin console. Shared accounts are not allowed and every access request is approved by the owner of the system.", "A password needs at least 12 characters, and the admin console requires a hardware key. Shared accounts are forbidden and the owner of the system approves every access request."],
+    ["The warehouse ships orders in 2 batches per day, one at 10 and one at 16 in the afternoon. Orders paid after the last batch leave the next morning with the first batch of the following day.", "Orders leave the warehouse in 2 batches each day, at 10 and at 16. An order paid after the last batch is shipped the next morning together with the first batch of the following day."],
+    ["The code review rule is simple: every change needs 2 approvals and green checks before it can be merged. Small documentation fixes may be merged with a single approval from any maintainer of the repository.", "Under the code review rule every change needs 2 approvals and green checks before the merge. A small documentation fix can be merged with one approval from any maintainer of the repository."],
+    ["Support answers the first message within 4 hours on working days. Urgent incidents are routed to the on call engineer, and the support lead reviews every ticket that stays open longer than 3 days.", "On working days support replies to the first message within 4 hours. Urgent incidents go to the on call engineer, and the support lead reviews each ticket that remains open longer than 3 days."],
+    ["The data export contains 7 files, one for each table of the reporting schema. The files are compressed together and the checksum of the archive is written to the export log for the audit.", "A data export consists of 7 files, one per table of the reporting schema. The files are compressed together and the checksum of the archive is recorded in the export log for the audit."],
+    ["The office closes at 18 on weekdays and the last person out arms the alarm. Visitors must be registered at the front desk and wear a badge, and the desk keeps the badge list for 1 year.", "On weekdays the office closes at 18 and the last person to leave arms the alarm. Visitors register at the front desk and wear a badge; the desk keeps the badge list for 1 year."],
+    ["Monitoring checks the payment endpoint every 30 seconds from 3 regions. An alert fires after 2 failed checks in a row and goes to the on call channel with a link to the runbook for the endpoint.", "The payment endpoint is checked every 30 seconds from 3 regions. After 2 failed checks in a row an alert fires and is sent to the on call channel with a link to the runbook for the endpoint."],
+    ["Travel expenses are reimbursed within 10 days after the report is approved. Receipts above 25 must be attached to the report, and the finance team rejects reports that arrive more than 60 days late.", "Reimbursement of travel expenses happens within 10 days after the approval of the report. Receipts above 25 must be attached, and the finance team rejects any report that comes in more than 60 days late."]
+  ],
+  "single": [
+    "The garden notes say the tomatoes need staking when they reach 40 centimetres and that the basil should be planted after the last frost, which here is usually in the second half of May.",
+    "Book club list for the autumn: a novel about lighthouse keepers, a collection of essays on cities, and a thin history of the postal service that everyone agreed to read in one weekend.",
+    "Recipe for the sourdough starter: feed it equal weights of flour and water every day, keep it on the kitchen shelf, and use it when it doubles within 6 hours after feeding.",
+    "The bike maintenance checklist covers the chain, the brake pads, the tyre pressure at 4 bar and the quick release levers, and it should be repeated before every long ride in spring.",
+    "Notes from the pottery class: the glaze is applied after the first firing, the kiln reaches its top temperature slowly overnight and the pieces must cool for a full day before opening.",
+    "Ideas for the winter holiday: a cabin near the lake, a train journey through the mountains with 3 stops, and a quiet week where nobody checks email or answers the phone.",
+    "The language learning plan is 20 minutes of listening every morning, one short conversation with a tutor each weekend and a notebook for new words sorted by the situation they were heard in.",
+    "Meeting notes with the landlord: the heating system will be replaced in summer, the new tenants agreement is signed, and the shared courtyard gets a bench and two planters.",
+    "Photography notes: shoot in the early hours for soft light, keep the aperture wide for portraits and remember to back up the cards to two separate drives after each trip.",
+    "The running log records easy runs on most days, one long run on Sunday and a short interval session on Wednesday, with the distance of each run written down afterwards."
+  ],
+  "kg": {
+    "conflict": [
+      ["Acme", "office city", "Paris", "Berlin"],
+      ["Bob", "leads team", "Payments", "Search"],
+      ["checkout service", "owner", "Alice", "Carol"],
+      ["public api", "rate limit", "100", "600"],
+      ["orders database", "version", "14", "15"]
+    ],
+    "consistent": [
+      ["Erin", "role", "designer"],
+      ["billing service", "language", "Go"],
+      ["Frank", "lives in", "Lisbon"],
+      ["reporting job", "schedule", "nightly"],
+      ["Gita", "manager", "Hana"]
+    ],
+    "replaced": [
+      ["Dana", "works at", "Initech", "Globex"],
+      ["label printer", "location", "first floor", "second floor"],
+      ["support lead", "name", "Ivan", "Jun"]
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+# Decision: Keep inventory replica count in production
+
+Decision: we will keep the current production topology unchanged for now. For the record, inventory runs 4 replicas in production, and that is the baseline all capacity discussions should reference. Priya raised the question during last week's sync after a brief latency spike, but the traces showed the spike came from a slow upstream dependency rather than from replica pressure. Scaling up would add cost without fixing the cause, so we are deferring any change until the next quarterly capacity review, where we will revisit this with fresh load data.

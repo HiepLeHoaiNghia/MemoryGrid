@@ -1,0 +1,38 @@
+# Tests of the engine repository (plan ms-261201-engine-public-ready in MemoryGrid, Phase 4).
+# This file is shipped from MemoryGrid by `mg engine sync`; edit it there, not here.
+#
+# Node 22.16.0 is the oldest Node the engine supports (22.13 to 22.15 have a SQLite without FTS5, older ones no node:sqlite), so it runs here next to the
+# newest 22 and 24. Windows is not supported and not tested.
+name: Test
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}, Node ${{ matrix.node }}
+    # CI_RUNNER=local (a repository variable): only the macOS rows run, on the owner's Mac runner (the ubuntu row would run on the same Mac and prove nothing); unset, every row runs on its own GitHub-hosted system (plan ms-261204-engine-app Phase 33). It counts only in a PRIVATE repository (`github.event.repository.private`): a public repository never sends a job to a person's machine, because the pull request of a fork would run there (plan 261212-engine-oss-launch Phase 4).
+    runs-on: ${{ vars.CI_RUNNER == 'local' && github.event.repository.private && fromJSON('["self-hosted","macOS","ARM64"]') || matrix.os }}
+    # A row that hangs would hold the only self-hosted runner and every job queued behind it (one hung http-server test held it 37 minutes, 2026-12-07). The slowest row measured is about 8 minutes (plan ms-261204-engine-app Phase 38).
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(vars.CI_RUNNER == 'local' && github.event.repository.private && '["macos-latest"]' || '["ubuntu-latest","macos-latest"]') }}
+        node: ['22.16.0', '22', '24']
+    steps:
+      # Each action is pinned by commit so that a moved tag cannot change what runs here. The tag is in the comment.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (reads the pnpm version from package.json)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test

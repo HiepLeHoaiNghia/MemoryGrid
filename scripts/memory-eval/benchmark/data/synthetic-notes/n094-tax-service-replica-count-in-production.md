@@ -1,0 +1,3 @@
+# Tax service replica count in production
+
+Runbook note: tax runs 2 replicas in production. Keep this in mind before any maintenance window, because draining one pod leaves the service with a single instance and no spare capacity. Priya mentioned this during last month's capacity review, noting that the team chose the smaller footprint to keep costs down while traffic stayed predictable. If you plan a rolling restart, announce it in the platform channel first, watch the readiness probes closely, and pause the rollout if error rates climb. Revisit the setting whenever load patterns change noticeably.

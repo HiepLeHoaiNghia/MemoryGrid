@@ -1,0 +1,7 @@
+node_modules/
+target/
+src-tauri/target/
+dist/
+dist-engine/
+src-tauri/resources/
+*.log

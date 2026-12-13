@@ -1,0 +1,52 @@
+[package]
+name = "memorygrid-desktop"
+version = "0.1.0"
+description = "MemoryGrid Standalone Desktop App (Tauri v2 + Rust) & MCP Hub"
+edition = "2021"
+publish = false
+
+[lib]
+name = "memorygrid_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+axum = "0.7"
+tower-http = { version = "0.5", features = ["cors"] }
+libc = "0.2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+futures-util = "0.3"
+
+# plan-exempt — plans/261124-source-adapters/plan.md (Phase 5b)
+# The key store of the connections tab (service "memorygrid-connections"). Only on systems whose native store was compile-checked: with no
+# backend feature keyring falls back to an in-memory mock that would "save" a key and lose it, so no other target may depend on it.
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", default-features = false, features = ["apple-native"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+panic_in_result_fn = "warn"
+dbg_macro = "warn"
+todo = "warn"
+string_add = "warn"
+wildcard_imports = "allow"

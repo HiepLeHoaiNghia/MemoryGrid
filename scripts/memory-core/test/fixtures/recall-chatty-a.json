@@ -1,0 +1,16 @@
+{
+  "note": "Fixture A of threshold T28: the 30 notes of recall-a.json and ten long, chatty questions in which only two or three words belong to the note. Written to see whether a deeper search (word by word) was needed; the first pass already finds all ten, so it was not built. Control and no-answer questions are the ones of recall-a.json.",
+  "base": "a",
+  "chatty": [
+    { "q": "We are about to launch on a quiet Friday afternoon and honestly I am a bit nervous, so how does the zebra service get promoted from staging to production again?", "expect": "work/deploy-zebra.md" },
+    { "q": "My manager keeps asking me something about nightly dumps of the postgres database, but I cannot remember when it runs or how many weeks we keep the compressed files around.", "expect": "work/postgres-backup.md" },
+    { "q": "A supplier sent a big invoice this morning, eight thousand euros I think, and before I forward it to anyone I want to be sure who must sign off on invoices like that.", "expect": "work/invoice-approval.md" },
+    { "q": "The new colleague arrives on Monday and I want to prepare everything in advance, starting with the laptop: what comes first on the onboarding checklist for a fresh machine?", "expect": "people/laptop-onboarding.md" },
+    { "q": "Somebody complained that their test records vanished over the weekend, which reminds me that I never wrote down when exactly the staging database is wiped and reloaded.", "expect": "work/staging-reset.md" },
+    { "q": "Before the retrospective next week I would like to recall the whole story of the payments outage in October, why it took so long and which certificate caused it.", "expect": "work/incident-2026-oct.md" },
+    { "q": "I will be on the pager over the holidays and keep wondering how fast I have to acknowledge an alert and who to call when I cannot fix it myself during the night.", "expect": "work/oncall-handbook.md" },
+    { "q": "A customer shouted about an urgent ticket yesterday evening and I forgot how quickly we promised a first reply for urgent tickets compared with the normal ones.", "expect": "work/customer-support-sla.md" },
+    { "q": "In the planning meeting someone proposed shipping the new checkout behind a switch and then forgetting about it, but how long do we keep a feature flag around after the full rollout?", "expect": "work/feature-flags.md" },
+    { "q": "Our newest team member asked in the chat which browsers we still have to test the web application in, and whether anyone cares about the old internet explorer.", "expect": "work/browser-support.md" }
+  ]
+}

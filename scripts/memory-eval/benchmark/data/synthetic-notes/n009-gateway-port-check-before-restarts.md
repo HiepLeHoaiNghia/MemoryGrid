@@ -1,0 +1,3 @@
+# Gateway port check before restarts
+
+Runbook snippet: when verifying the staging environment after a deploy, remember that the gateway listens on port 4000. Confirm this first, before you investigate downstream services or touch any load balancer rules. Priya mentioned during last week's handover that two people lost an afternoon chasing phantom timeouts because they probed the old default port instead. If the health check fails, run a quick curl against the gateway on 4000 from the bastion host, then check the process logs before restarting anything. Record the outcome in the incident channel.

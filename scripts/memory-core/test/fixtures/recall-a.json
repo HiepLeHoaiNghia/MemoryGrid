@@ -1,0 +1,206 @@
+{
+ "notes": [
+  {
+   "path": "work/deploy-zebra.md",
+   "text": "# Deploying the zebra service\n\nThe zebra service goes to staging first through the release pipeline. Wait for the health check to turn green, run the smoke tests, and only then promote the build to production. Rollback is one command.\n"
+  },
+  {
+   "path": "work/postgres-backup.md",
+   "text": "# Postgres backup schedule\n\nA cron job runs pg_dump every night at two in the morning, compresses the dump and uploads it to the offsite bucket. Dumps older than thirty days are deleted by the retention rule.\n"
+  },
+  {
+   "path": "work/invoice-approval.md",
+   "text": "# Invoice approval rules\n\nInvoices above five thousand euros need approval from the finance director. Smaller invoices are approved by the team lead and paid in the monthly payment cycle.\n"
+  },
+  {
+   "path": "people/laptop-onboarding.md",
+   "text": "# Laptop onboarding checklist\n\nNew hires get a laptop with disk encryption enabled first, then the password manager, then the office wifi. The office manager grants access to the shared drive.\n"
+  },
+  {
+   "path": "work/staging-reset.md",
+   "text": "# Staging database reset\n\nThe staging database is wiped and reloaded from the anonymised snapshot every Sunday night. Anything tested there on Sunday afternoon disappears.\n"
+  },
+  {
+   "path": "work/code-review-rules.md",
+   "text": "# Code review rules\n\nEvery pull request needs one approval from a teammate who did not write it. Reviews should happen within one working day. Large changes are split before review.\n"
+  },
+  {
+   "path": "work/incident-2026-oct.md",
+   "text": "# Incident of October payments outage\n\nThe payments outage lasted forty minutes because a certificate expired. We added an expiry alert thirty days ahead and a runbook for renewing the certificate.\n"
+  },
+  {
+   "path": "life/lisbon-trip.md",
+   "text": "# Lisbon trip planning\n\nFlights to Lisbon in April, a small hotel near the river, a day trip to Sintra by train. Book the tram tickets in advance. Budget about nine hundred euros.\n"
+  },
+  {
+   "path": "life/recipes-pasta.md",
+   "text": "# Pasta carbonara recipe\n\nGuanciale, eggs, pecorino and black pepper. Never add cream. Cook the pasta in salted water and mix off the heat so the eggs do not scramble.\n"
+  },
+  {
+   "path": "work/hiring-process.md",
+   "text": "# Hiring process\n\nPhone screen, take-home exercise, panel interview, reference check, offer. The panel includes one engineer from another team. Decisions are written down within two days.\n"
+  },
+  {
+   "path": "work/okr-q4.md",
+   "text": "# OKRs for Q4\n\nObjective one is to reduce checkout latency below two hundred milliseconds. Objective two is to onboard five enterprise customers. Objective three is to cut cloud spend by ten percent.\n"
+  },
+  {
+   "path": "work/vpn-setup.md",
+   "text": "# VPN setup\n\nInstall the wireguard client, import the profile from the infrastructure repository, and connect before opening the internal dashboards. Keys rotate every ninety days.\n"
+  },
+  {
+   "path": "work/meeting-weekly.md",
+   "text": "# Weekly meeting format\n\nMonday at ten. Each person gives a two minute update, then we review blockers. Notes go in the shared folder. No slides.\n"
+  },
+  {
+   "path": "health/running-plan.md",
+   "text": "# Running plan for the half marathon\n\nThree runs a week, a long run on Sunday, increase the long run by one kilometre each week, rest the week before the race.\n"
+  },
+  {
+   "path": "work/security-passwords.md",
+   "text": "# Password and secrets policy\n\nPasswords live in the password manager only. API keys are stored in the secrets vault and rotated every quarter. Never paste a key into a chat or a note.\n"
+  },
+  {
+   "path": "work/customer-support-sla.md",
+   "text": "# Support response times\n\nUrgent tickets get a first reply within one hour, normal tickets within one working day. Weekend coverage rotates between the two support engineers.\n"
+  },
+  {
+   "path": "work/database-migrations.md",
+   "text": "# Database migration rules\n\nMigrations are applied by the release pipeline, never by hand. Each migration must be reversible and tested against a copy of production data.\n"
+  },
+  {
+   "path": "life/tax-2026.md",
+   "text": "# Tax return checklist\n\nCollect the salary statements, the donation receipts and the rental income summary. The deadline for filing is the end of July. Ask the accountant about the home office deduction.\n"
+  },
+  {
+   "path": "work/architecture-events.md",
+   "text": "# Event architecture notes\n\nServices publish domain events to the message queue. Consumers must be idempotent. Dead letters go to a separate queue that is checked every morning.\n"
+  },
+  {
+   "path": "people/team-birthdays.md",
+   "text": "# Team birthdays\n\nMarta in March, Joao in June, Lan in September. We buy a cake and sign a card. The office manager keeps the list.\n"
+  },
+  {
+   "path": "work/logging-guidelines.md",
+   "text": "# Logging guidelines\n\nLog in structured JSON. Never log personal data or tokens. Use the request identifier in every line so a request can be followed across services.\n"
+  },
+  {
+   "path": "life/home-wifi.md",
+   "text": "# Home network\n\nThe router is in the hallway, the mesh node upstairs. The guest network has its own password and is isolated from the printer.\n"
+  },
+  {
+   "path": "work/feature-flags.md",
+   "text": "# Feature flag policy\n\nNew features ship behind a flag. Flags are removed within two weeks after full rollout. The flag owner is named in the pull request.\n"
+  },
+  {
+   "path": "work/oncall-handbook.md",
+   "text": "# On-call handbook\n\nThe on-call engineer acknowledges a page within fifteen minutes. Escalate to the team lead after thirty minutes without progress. Write the incident summary the next morning.\n"
+  },
+  {
+   "path": "life/books-to-read.md",
+   "text": "# Books to read\n\nDesigning Data-Intensive Applications, The Pragmatic Programmer, A Philosophy of Software Design. Finish one book per month.\n"
+  },
+  {
+   "path": "work/pricing-model.md",
+   "text": "# Pricing model draft\n\nThree tiers: starter, team and enterprise. Enterprise includes single sign-on and a dedicated support contact. Annual billing gets two months free.\n"
+  },
+  {
+   "path": "work/browser-support.md",
+   "text": "# Browser support\n\nWe support the last two versions of Chrome, Firefox and Safari. Internet Explorer is not supported. Test on a real iPhone before each release.\n"
+  },
+  {
+   "path": "vi/ke-hoach-di-da-lat.md",
+   "text": "# Kế hoạch đi Đà Lạt\n\nĐi Đà Lạt vào tháng mười hai, thuê xe máy ở trung tâm, đặt homestay gần hồ Xuân Hương. Mang áo ấm vì buổi tối rất lạnh.\n"
+  },
+  {
+   "path": "vi/quy-trinh-duyet-chi.md",
+   "text": "# Quy trình duyệt chi\n\nKhoản chi trên mười triệu đồng cần giám đốc tài chính duyệt. Khoản nhỏ hơn do trưởng nhóm duyệt và thanh toán theo chu kỳ cuối tháng.\n"
+  },
+  {
+   "path": "vi/cong-thuc-pho.md",
+   "text": "# Công thức nấu phở\n\nHầm xương bò sáu tiếng, nướng hành và gừng, thêm quế hồi thảo quả. Bánh phở trụng nước sôi trước khi chan nước dùng.\n"
+  }
+ ],
+ "questions": [
+  {
+   "q": "What did we decide about how to deploy the zebra service to production?",
+   "expect": "work/deploy-zebra.md"
+  },
+  {
+   "q": "When does the nightly postgres backup run and how long do we keep the dumps?",
+   "expect": "work/postgres-backup.md"
+  },
+  {
+   "q": "Who has to approve an invoice of eight thousand euros?",
+   "expect": "work/invoice-approval.md"
+  },
+  {
+   "q": "What should I set up first on a new hire laptop?",
+   "expect": "people/laptop-onboarding.md"
+  },
+  {
+   "q": "When is the staging database reset?",
+   "expect": "work/staging-reset.md"
+  },
+  {
+   "q": "What caused the payments outage in October and what did we change after it?",
+   "expect": "work/incident-2026-oct.md"
+  },
+  {
+   "q": "How do I connect to the VPN to reach the internal dashboards?",
+   "expect": "work/vpn-setup.md"
+  },
+  {
+   "q": "How quickly must the on-call engineer acknowledge a page?",
+   "expect": "work/oncall-handbook.md"
+  },
+  {
+   "q": "Khoản chi mười lăm triệu đồng thì ai duyệt?",
+   "expect": "vi/quy-trinh-duyet-chi.md"
+  },
+  {
+   "q": "Nên mang gì khi đi Đà Lạt vào tháng mười hai?",
+   "expect": "vi/ke-hoach-di-da-lat.md"
+  },
+  {
+   "q": "Write a Python function that reverses a string.",
+   "expect": null
+  },
+  {
+   "q": "What is the capital of Australia?",
+   "expect": null
+  },
+  {
+   "q": "Explain in two sentences what a mutex is.",
+   "expect": null
+  },
+  {
+   "q": "Rename the variable tmp to buffer in the file I have open.",
+   "expect": null
+  },
+  {
+   "q": "Can you help me draft a polite email declining a meeting invitation?",
+   "expect": null
+  },
+  {
+   "q": "Search the web for the latest release of Node.js.",
+   "expect": null
+  },
+  {
+   "q": "Fix the typo on line three of the README and run the formatter.",
+   "expect": null
+  },
+  {
+   "q": "Thanks, that works now.",
+   "expect": null
+  },
+  {
+   "q": "Giải thích giúp tôi sự khác nhau giữa TCP và UDP.",
+   "expect": null
+  },
+  {
+   "q": "Write a SQL query that counts orders per customer for last month.",
+   "expect": null
+  }
+ ]
+}

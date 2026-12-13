@@ -1,0 +1,23 @@
+# developer — the layout the project owner uses for his own notes. One suggestion; nothing here is required.
+# `mg memory init --preset developer --into <folder>` creates these folders and writes a vaults.yaml you can read and edit. Delete what you do
+# not want, add what you do, or write your own preset in this same format and pass it with `--preset-file`.
+#
+# One vault on purpose: folders inside a vault are enough to organise topics and cost nothing. Add a second vault when notes live in a different
+# place on disk, need a different permission (mode: read), or should skip vector search (semantic: off). All vaults share one search index, so
+# splitting does not change how notes rank; it only changes what each vault may be written into and which folders are searched.
+name: developer
+description: One vault with the folders the mg commands write into (knowledge, learning, retro-log) and the usual places for plans, decisions and project notes.
+folders:
+  - knowledge
+  - plans
+  - docs/decisions
+  - docs/features
+  - projects
+  - learning
+  - retro-log
+search:
+  mode: hybrid
+vaults:
+  - name: notes
+    path: .
+    mode: read-write

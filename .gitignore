@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+# the search index, if someone points MG_MEMORY_DATA at the repo
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+# files that running the engine's tests inside the mirror writes
+logs/

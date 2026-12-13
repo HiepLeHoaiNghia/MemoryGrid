@@ -1,0 +1,66 @@
+# Release channel of the engine repository (plan ms-261123-engine-release-channel in MemoryGrid, blueprint release-please-semver-pipeline, Variant A).
+# This file is shipped from MemoryGrid by `mg engine sync`; edit it there, not here (the mirror refuses to sync over hand edits).
+#
+# Flow: every sync lands on `develop`. The owner promotes develop -> main with a MERGE COMMIT (never squash: release-please reads the individual
+# commits). A push to main makes release-please open or update ONE Release PR; merging that PR tags vX.Y.Z and publishes the GitHub Release.
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    # CI_RUNNER=local (a repository variable) sends the job to the owner's Mac runner, but ONLY in a private repository (`github.event.repository.private`): a public repository must never route a job to a person's machine, because the pull request of a fork would run there. Unset, or anything else, keeps GitHub-hosted (blueprint macos-self-hosted-github-runner, plan ms-261204-engine-app Phase 33; plan 261212-engine-oss-launch Phase 4).
+    runs-on: ${{ vars.CI_RUNNER == 'local' && github.event.repository.private && fromJSON('["self-hosted","macOS","ARM64"]') || 'ubuntu-latest' }}
+    # The job takes 24 to 38 seconds; one that hangs would hold the only self-hosted runner and every job queued behind it. The `app` job below calls app.yml and cannot carry a timeout itself: its timeout is in app.yml (plan ms-261204-engine-app Phase 40).
+    timeout-minutes: 10
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      # v5.0.0 (Node 24), pinned by commit so a moved tag cannot change what runs here. Upgrade: see tests/policy-checks/engine-export.test.mjs.
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          target-branch: main
+
+  # A release made with GITHUB_TOKEN does not start other workflows by itself, so the app build is called from here, with the tag of the release just made.
+  app:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    uses: ./.github/workflows/app.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+    permissions:
+      contents: write
+
+  # Publish to npm with provenance, from the tag just made, on a GitHub-hosted runner (never the owner's Mac), and only when release-please made a release. NPM_TOKEN is a repository secret (an automation token of the account that owns the package name).
+  # It is a job of this workflow and not a called workflow, so that the provenance statement names this workflow.
+  npm:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' && github.repository == 'HiepLeHoaiNghia/MemoryGrid' && github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

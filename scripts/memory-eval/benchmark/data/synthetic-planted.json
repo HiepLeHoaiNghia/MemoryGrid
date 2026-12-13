@@ -1,0 +1,2728 @@
+{
+ "note": "Synthetic notes written by a language model from a table of invented facts (services, attributes, values). Licence MIT. Planted defects: see below.",
+ "generated": "2026-12-12",
+ "counts": {
+  "notes": 275,
+  "vietnamese": 77
+ },
+ "duplicates": [
+  [
+   "n171-sync-notes-inventory-data-storage.md",
+   "n172-recollection-why-inventory-lives-in-postgresql.md"
+  ],
+  [
+   "n173-decision-keep-quotas-on-rabbitmq-job-intake.md",
+   "n174-why-we-left-job-intake-for-quotas-alone.md"
+  ],
+  [
+   "n175-request-timeout-reminder.md",
+   "n176-reminder-about-the-120-second-request-limit.md"
+  ],
+  [
+   "n177-reconciliation-replica-count-in-production.md",
+   "n178-production-setup-for-the-reconciliation-service-.md"
+  ],
+  [
+   "n179-onboarding-note-how-the-metrics-service-gets-its.md",
+   "n180-where-to-look-first-when-a-dashboard-goes-stale.md"
+  ],
+  [
+   "n181-ghi-chu-hop-so-replica-cua-dich-vu-shipping.md",
+   "n182-nho-lai-buoi-hop-backend-ve-so-replica-cua-shipp.md"
+  ],
+  [
+   "n183-quyet-dinh-tach-lich-deploy-licensing-khoi-dot-p.md",
+   "n184-licensing-duoc-trien-khai-tach-biet-khong-di-cun.md"
+  ],
+  [
+   "n185-tom-tat-nhanh-ve-luong-xu-ly-job.md",
+   "n186-nhac-lai-cach-job-duoc-tiep-nhan-va-chuyen-di.md"
+  ],
+  [
+   "n187-pricing-ownership-who-to-ask.md",
+   "n188-who-handles-pricing-questions.md"
+  ],
+  [
+   "n189-welcome-getting-oriented-with-the-catalog-servic.md",
+   "n190-onboarding-note-what-to-know-about-the-catalog-s.md"
+  ],
+  [
+   "n191-ghi-chu-hop-timeout-cua-chat.md",
+   "n192-nho-lai-buoi-hop-backend-ve-gioi-han-thoi-gian-c.md"
+  ],
+  [
+   "n193-decision-keep-recommendations-request-timeout-at.md",
+   "n194-why-we-left-the-30-second-recommendations-timeou.md"
+  ],
+  [
+   "n195-ghi-chu-nhanh-so-replica-cua-changelog.md",
+   "n196-nhac-lai-ve-so-replica-cua-changelog.md"
+  ],
+  [
+   "n197-ghi-chu-van-hanh-nguon-job-cua-routing.md",
+   "n198-nho-lai-ve-nguon-job-ma-routing-xu-ly.md"
+  ],
+  [
+   "n199-onboarding-note-how-refunds-gets-its-work.md",
+   "n200-why-refunds-feels-delayed-the-sqs-queue-behind-i.md"
+  ],
+  [
+   "n201-ghi-chu-hop-phan-cong-changelog.md",
+   "n202-nho-lai-buoi-hop-ve-viec-giao-changelog-cho-dung.md"
+  ],
+  [
+   "n203-quyet-dinh-ve-region-cua-moi-truong-staging.md",
+   "n204-chot-region-cho-moi-truong-staging.md"
+  ],
+  [
+   "n205-tom-tat-nhanh-ve-dich-vu-inventory.md",
+   "n206-ghi-chu-lai-ve-dich-vu-inventory.md"
+  ],
+  [
+   "n207-voice-service-port-reference.md",
+   "n208-reminder-about-the-voice-port-and-load-balancer-.md"
+  ],
+  [
+   "n209-who-to-ask-about-payroll.md",
+   "n210-payroll-questions-talk-to-giang.md"
+  ]
+ ],
+ "contradictions": [
+  {
+   "kind": "num",
+   "notes": [
+    "n211-reports-service-capacity-sync.md",
+    "n212-reports-replica-count-in-prod.md"
+   ]
+  },
+  {
+   "kind": "num",
+   "notes": [
+    "n213-status-page-port-reminder.md",
+    "n214-status-page-port-reminder.md"
+   ]
+  },
+  {
+   "kind": "num",
+   "notes": [
+    "n215-welcome-where-to-find-the-maps-service.md",
+    "n216-maps-service-port-check.md"
+   ]
+  },
+  {
+   "kind": "num",
+   "notes": [
+    "n217-decision-record-keep-sandbox-replica-count-as-is.md",
+    "n218-sandbox-replica-count-in-prod.md"
+   ]
+  },
+  {
+   "kind": "num",
+   "notes": [
+    "n219-deploy-duration-for-support-desk.md",
+    "n220-deploy-time-for-support-desk.md"
+   ]
+  },
+  {
+   "kind": "text",
+   "notes": [
+    "n221-sync-notes-ownership-of-device-support-work.md",
+    "n222-quick-note-who-owns-drivers.md"
+   ]
+  },
+  {
+   "kind": "text",
+   "notes": [
+    "n223-quick-sync-where-logging-data-lives.md",
+    "n224-quick-note-where-logging-data-lives.md"
+   ]
+  },
+  {
+   "kind": "text",
+   "notes": [
+    "n225-onboarding-note-how-web-app-gets-its-work.md",
+    "n226-quick-recap-web-app-and-rabbitmq.md"
+   ]
+  },
+  {
+   "kind": "text",
+   "notes": [
+    "n227-decision-gateway-reads-jobs-from-sqs.md",
+    "n228-quick-note-on-how-jobs-flow.md"
+   ]
+  },
+  {
+   "kind": "text",
+   "notes": [
+    "n229-runbook-ai-phu-trach-shipping.md",
+    "n230-ai-phu-trach-shipping.md"
+   ]
+  }
+ ],
+ "stale": [
+  {
+   "old": "n231-ghi-chu-hop-nhom-vi-tri-he-thong-telemetry.md",
+   "replacedBy": "n232-quyet-dinh-chuyen-telemetry-sang-ap-southeast-1.md"
+  },
+  {
+   "old": "n233-quick-note-on-exports-port.md",
+   "replacedBy": "n234-decision-record-exports-service-moves-to-port-90.md"
+  },
+  {
+   "old": "n235-ghi-chu-onboarding-timeout-cua-dich-vu-ledger.md",
+   "replacedBy": "n236-quyet-dinh-dieu-chinh-request-timeout-cua-ledger.md"
+  },
+  {
+   "old": "n237-decision-trace-log-retention-window.md",
+   "replacedBy": "n238-decision-record-tracing-log-retention-extended-t.md"
+  },
+  {
+   "old": "n239-ghi-chu-runbook-chu-so-huu-ledger.md",
+   "replacedBy": "n240-quyet-dinh-minh-phu-trach-ledger.md"
+  },
+  {
+   "old": "n241-sync-notes-sandbox-storage-backend.md",
+   "replacedBy": "n242-decision-sandbox-moves-to-sqlite-storage.md"
+  },
+  {
+   "old": "n243-dispatch-port-reminder.md",
+   "replacedBy": "n244-decision-dispatch-moves-to-a-new-listening-port.md"
+  },
+  {
+   "old": "n245-welcome-note-support-desk-request-timeout.md",
+   "replacedBy": "n246-decision-record-support-desk-request-timeout.md"
+  },
+  {
+   "old": "n247-decision-keep-current-deploy-pipeline-for-report.md",
+   "replacedBy": "n248-decision-record-reports-deploy-duration-update.md"
+  },
+  {
+   "old": "n249-sync-request-timeout-reference.md",
+   "replacedBy": "n250-decision-sync-request-timeout-set-to-30-seconds.md"
+  },
+  {
+   "old": "n251-sync-notes-gateway-timeout-clarification.md",
+   "replacedBy": "n252-decision-record-gateway-request-timeout-lowered.md"
+  },
+  {
+   "old": "n253-thumbnails-ownership.md",
+   "replacedBy": "n254-decision-record-thumbnails-ownership-moved-to-bi.md"
+  },
+  {
+   "old": "n255-welcome-where-our-secrets-service-keeps-its-data.md",
+   "replacedBy": "n256-decision-record-secrets-moves-to-cassandra.md"
+  },
+  {
+   "old": "n257-decision-log-retention-for-the-shipping-service.md",
+   "replacedBy": "n258-decision-shipping-log-retention-set-to-60-days.md"
+  },
+  {
+   "old": "n259-where-bridge-keeps-its-data.md",
+   "replacedBy": "n260-decision-record-bridge-moves-to-postgresql.md"
+  }
+ ],
+ "oldButTrue": [
+  "n261-weekly-sync-admin-panel-ownership-clarified.md",
+  "n262-decision-keep-proxy-replica-count-as-is.md",
+  "n263-runbook-telemetry-request-timeout.md",
+  "n264-inventory-service-request-timeout.md",
+  "n265-ghi-chu-onboarding-dich-vu-translation-va-rabbit.md",
+  "n266-weekly-infra-sync-payments-region-recap.md",
+  "n267-decision-record-sms-replica-count-in-production.md",
+  "n268-quick-note-sandbox-language.md",
+  "n269-ghi-chu-runbook-so-replica-cua-logging.md",
+  "n270-ghi-chu-onboarding-luong-xu-ly-job-cua-ingest.md",
+  "n271-ghi-chu-hop-ngon-ngu-cua-moi-truong-staging.md",
+  "n272-decision-keep-media-deploys-out-of-the-release-t.md",
+  "n273-ghi-chu-nhanh-ve-ngon-ngu-cua-maps.md",
+  "n274-imports-service-job-intake-source.md",
+  "n275-onboarding-note-where-to-find-quotas-logs.md"
+ ],
+ "facts": {
+  "n001-weekly-sync-licensing-service-capacity.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "licensing",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "6",
+   "statement": "licensing runs 6 replicas in production"
+  },
+  "n002-quyet-dinh-ve-timeout-cua-web-app.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "web-app",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "15",
+   "statement": "the request timeout of web-app is 15 seconds"
+  },
+  "n003-ghi-chu-nhanh-so-replica-cua-thumbnails.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "thumbnails",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "8",
+   "statement": "thumbnails runs 8 replicas in production"
+  },
+  "n004-thoi-gian-deploy-installer.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "installer",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "25",
+   "statement": "a deploy of installer takes 25 minutes"
+  },
+  "n005-who-owns-the-tax-module.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "tax",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Son",
+   "statement": "tax is owned by Son"
+  },
+  "n006-sync-notes-surveys-data-storage-clarification.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "surveys",
+   "attr": "database",
+   "kind": "text",
+   "value": "MongoDB",
+   "statement": "surveys stores its data in MongoDB"
+  },
+  "n007-decision-move-surveys-deploys-to-off-peak-window.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "surveys",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "25",
+   "statement": "a deploy of surveys takes 25 minutes"
+  },
+  "n008-fraud-deploy-timing-heads-up.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "fraud",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "15",
+   "statement": "a deploy of fraud takes 15 minutes"
+  },
+  "n009-gateway-port-check-before-restarts.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "gateway",
+   "attr": "port",
+   "kind": "num",
+   "value": "4000",
+   "statement": "gateway listens on port 4000"
+  },
+  "n010-welcome-where-our-chat-logs-live.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "chat",
+   "attr": "retention",
+   "kind": "num",
+   "value": "180",
+   "statement": "chat keeps its logs for 180 days"
+  },
+  "n011-ghi-chu-hop-luong-xu-ly-job-nen.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "drivers",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "drivers consumes jobs from RabbitMQ"
+  },
+  "n012-decision-request-timeout-for-changelog-service.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "changelog",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "120",
+   "statement": "the request timeout of changelog is 120 seconds"
+  },
+  "n013-quick-chat-summary-media-service-language.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "media",
+   "attr": "language",
+   "kind": "text",
+   "value": "Go",
+   "statement": "media is written in Go"
+  },
+  "n014-tracing-deploy-duration-note.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "tracing",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "8",
+   "statement": "a deploy of tracing takes 8 minutes"
+  },
+  "n015-luu-y-ve-timeout-cua-proxy-cho-thanh-vien-moi.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "proxy",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "15",
+   "statement": "the request timeout of proxy is 15 seconds"
+  },
+  "n016-sync-notes-deploy-timing-for-analytics.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "analytics",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "15",
+   "statement": "a deploy of analytics takes 15 minutes"
+  },
+  "n017-decision-record-data-store-for-the-profiles-serv.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "profiles",
+   "attr": "database",
+   "kind": "text",
+   "value": "MongoDB",
+   "statement": "profiles stores its data in MongoDB"
+  },
+  "n018-heads-up-voice-deploy-time.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "voice",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "20",
+   "statement": "a deploy of voice takes 20 minutes"
+  },
+  "n019-where-the-pricing-service-keeps-its-data.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "pricing",
+   "attr": "database",
+   "kind": "text",
+   "value": "SQLite",
+   "statement": "pricing stores its data in SQLite"
+  },
+  "n020-ghi-chu-onboarding-module-imports.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "imports",
+   "attr": "language",
+   "kind": "text",
+   "value": "TypeScript",
+   "statement": "imports is written in TypeScript"
+  },
+  "n021-sync-notes-media-worker-queue-behavior.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "media",
+   "attr": "queue",
+   "kind": "text",
+   "value": "SQS",
+   "statement": "media consumes jobs from SQS"
+  },
+  "n022-quyet-dinh-vung-chay-job-reconciliation.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "reconciliation",
+   "attr": "region",
+   "kind": "text",
+   "value": "us-east-2",
+   "statement": "reconciliation runs in the us-east-2 region"
+  },
+  "n023-bridge-deploy-timing.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "bridge",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "5",
+   "statement": "a deploy of bridge takes 5 minutes"
+  },
+  "n024-translation-service-log-retention.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "translation",
+   "attr": "retention",
+   "kind": "num",
+   "value": "365",
+   "statement": "translation keeps its logs for 365 days"
+  },
+  "n025-ghi-chu-onboarding-luong-xu-ly-job-cua-loyalty.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "loyalty",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "loyalty consumes jobs from RabbitMQ"
+  },
+  "n026-ghi-chu-hop-timeout-cua-dich-vu-audit.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "audit",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "10",
+   "statement": "the request timeout of audit is 10 seconds"
+  },
+  "n027-decision-keep-inventory-replica-count-in-product.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "inventory",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "4",
+   "statement": "inventory runs 4 replicas in production"
+  },
+  "n028-quick-recap-uploads-and-pulsar.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "uploads",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Pulsar",
+   "statement": "uploads consumes jobs from Pulsar"
+  },
+  "n029-who-to-ask-about-telemetry-pipeline-issues.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "telemetry",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Hanh",
+   "statement": "telemetry is owned by Hanh"
+  },
+  "n030-onboarding-note-local-installer-port.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "installer",
+   "attr": "port",
+   "kind": "num",
+   "value": "9000",
+   "statement": "installer listens on port 9000"
+  },
+  "n031-sync-notes-checkout-capacity-review.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "checkout",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "4",
+   "statement": "checkout runs 4 replicas in production"
+  },
+  "n032-decision-region-for-web-app-deployment.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "web-app",
+   "attr": "region",
+   "kind": "text",
+   "value": "eu-west-1",
+   "statement": "web-app runs in the eu-west-1 region"
+  },
+  "n033-ghi-chu-nhanh-ve-timeout-cua-sms.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "sms",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "15",
+   "statement": "the request timeout of sms is 15 seconds"
+  },
+  "n034-rate-limiter-log-retention.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "rate-limiter",
+   "attr": "retention",
+   "kind": "num",
+   "value": "30",
+   "statement": "rate-limiter keeps its logs for 30 days"
+  },
+  "n035-ghi-chu-onboarding-cong-dich-vu.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "onboarding",
+   "attr": "port",
+   "kind": "num",
+   "value": "8443",
+   "statement": "onboarding listens on port 8443"
+  },
+  "n036-sync-notes-billing-queue-ownership.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "billing",
+   "attr": "queue",
+   "kind": "text",
+   "value": "NATS",
+   "statement": "billing consumes jobs from NATS"
+  },
+  "n037-decision-record-webhook-request-timeout.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "webhooks",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "15",
+   "statement": "the request timeout of webhooks is 15 seconds"
+  },
+  "n038-quick-note-mobile-api-ownership.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "mobile-api",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Giang",
+   "statement": "mobile-api is owned by Giang"
+  },
+  "n039-translation-service-request-timeout.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "translation",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "15",
+   "statement": "the request timeout of translation is 15 seconds"
+  },
+  "n040-where-tracing-lives-a-quick-orientation.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "tracing",
+   "attr": "region",
+   "kind": "text",
+   "value": "ap-southeast-1",
+   "statement": "tracing runs in the ap-southeast-1 region"
+  },
+  "n041-release-tooling-sync-notes.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "changelog",
+   "attr": "language",
+   "kind": "text",
+   "value": "Java",
+   "statement": "changelog is written in Java"
+  },
+  "n042-decision-keep-support-desk-on-pulsar-for-job-int.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "support-desk",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Pulsar",
+   "statement": "support-desk consumes jobs from Pulsar"
+  },
+  "n043-quick-note-on-the-voice-service.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "voice",
+   "attr": "database",
+   "kind": "text",
+   "value": "SQLite",
+   "statement": "voice stores its data in SQLite"
+  },
+  "n044-checkout-request-timeout-reference.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "checkout",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "3",
+   "statement": "the request timeout of checkout is 3 seconds"
+  },
+  "n045-onboarding-note-local-sdk-port.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "sdk",
+   "attr": "port",
+   "kind": "num",
+   "value": "8080",
+   "statement": "sdk listens on port 8080"
+  },
+  "n046-meeting-notes-licensing-service-sync.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "licensing",
+   "attr": "queue",
+   "kind": "text",
+   "value": "NATS",
+   "statement": "licensing consumes jobs from NATS"
+  },
+  "n047-decision-record-tooling-language-for-warehouse-s.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "warehouse",
+   "attr": "language",
+   "kind": "text",
+   "value": "Python",
+   "statement": "warehouse is written in Python"
+  },
+  "n048-quick-note-where-etl-runs.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "etl",
+   "attr": "region",
+   "kind": "text",
+   "value": "eu-west-1",
+   "statement": "etl runs in the eu-west-1 region"
+  },
+  "n049-ghi-chu-runbook-moi-truong-chay-cua-updater.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "updater",
+   "attr": "language",
+   "kind": "text",
+   "value": "Java",
+   "statement": "updater is written in Java"
+  },
+  "n050-planning-around-connector-deploys.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "connector",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "25",
+   "statement": "a deploy of connector takes 25 minutes"
+  },
+  "n051-ghi-chu-hop-thoi-gian-deploy-billing.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "billing",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "20",
+   "statement": "a deploy of billing takes 20 minutes"
+  },
+  "n052-decision-keep-metrics-pipeline-in-eu-west-1.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "metrics",
+   "attr": "region",
+   "kind": "text",
+   "value": "eu-west-1",
+   "statement": "metrics runs in the eu-west-1 region"
+  },
+  "n053-quick-note-on-the-sessions-table.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "sessions",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Khoa",
+   "statement": "sessions is owned by Khoa"
+  },
+  "n054-search-service-region-reference.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "search",
+   "attr": "region",
+   "kind": "text",
+   "value": "eu-west-1",
+   "statement": "search runs in the eu-west-1 region"
+  },
+  "n055-ghi-chu-onboarding-ai-phu-trach-docs.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "docs",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Thao",
+   "statement": "docs is owned by Thao"
+  },
+  "n056-backend-sync-payments-service-language.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "payments",
+   "attr": "language",
+   "kind": "text",
+   "value": "Python",
+   "statement": "payments is written in Python"
+  },
+  "n057-quyet-dinh-ve-thoi-gian-luu-log-cua-routing.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "routing",
+   "attr": "retention",
+   "kind": "num",
+   "value": "180",
+   "statement": "routing keeps its logs for 180 days"
+  },
+  "n058-cli-replica-count-in-production.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "cli",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "12",
+   "statement": "cli runs 12 replicas in production"
+  },
+  "n059-hiring-service-port-reference.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "hiring",
+   "attr": "port",
+   "kind": "num",
+   "value": "4000",
+   "statement": "hiring listens on port 4000"
+  },
+  "n060-onboarding-note-the-logging-service.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "logging",
+   "attr": "language",
+   "kind": "text",
+   "value": "Go",
+   "statement": "logging is written in Go"
+  },
+  "n061-sync-notes-secrets-service-port-confirmation.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "secrets",
+   "attr": "port",
+   "kind": "num",
+   "value": "9000",
+   "statement": "secrets listens on port 9000"
+  },
+  "n062-quyet-dinh-ghi-nhan-ngon-ngu-trien-khai-cua-webh.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "webhooks",
+   "attr": "language",
+   "kind": "text",
+   "value": "Rust",
+   "statement": "webhooks is written in Rust"
+  },
+  "n063-proxy-port-quick-heads-up.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "proxy",
+   "attr": "port",
+   "kind": "num",
+   "value": "5432",
+   "statement": "proxy listens on port 5432"
+  },
+  "n064-gateway-deploy-duration-plan-your-window.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "gateway",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "40",
+   "statement": "a deploy of gateway takes 40 minutes"
+  },
+  "n065-ghi-chu-onboarding-thoi-gian-deploy-search.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "search",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "15",
+   "statement": "a deploy of search takes 15 minutes"
+  },
+  "n066-sync-notes-notification-service-stack.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "emails",
+   "attr": "language",
+   "kind": "text",
+   "value": "TypeScript",
+   "statement": "emails is written in TypeScript"
+  },
+  "n067-decision-keep-exports-in-typescript.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "exports",
+   "attr": "language",
+   "kind": "text",
+   "value": "TypeScript",
+   "statement": "exports is written in TypeScript"
+  },
+  "n068-quick-note-docs-service-language.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "docs",
+   "attr": "language",
+   "kind": "text",
+   "value": "Go",
+   "statement": "docs is written in Go"
+  },
+  "n069-invoices-service-replica-count-in-production.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "invoices",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "2",
+   "statement": "invoices runs 2 replicas in production"
+  },
+  "n070-welcome-know-your-deploy-times.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "emails",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "40",
+   "statement": "a deploy of emails takes 40 minutes"
+  },
+  "n071-worker-queue-sync-notes.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "fleet",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "fleet consumes jobs from RabbitMQ"
+  },
+  "n072-keep-ingest-replica-count-steady-through-the-mig.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "ingest",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "6",
+   "statement": "ingest runs 6 replicas in production"
+  },
+  "n073-quick-note-where-geocoding-data-lives.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "geocoding",
+   "attr": "database",
+   "kind": "text",
+   "value": "Cassandra",
+   "statement": "geocoding stores its data in Cassandra"
+  },
+  "n074-who-to-ask-about-new-hire-onboarding.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "onboarding",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Khoa",
+   "statement": "onboarding is owned by Khoa"
+  },
+  "n075-welcome-how-deploying-sync-works.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "sync",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "5",
+   "statement": "a deploy of sync takes 5 minutes"
+  },
+  "n076-proxy-ownership-sync-notes.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "proxy",
+   "attr": "owner",
+   "kind": "text",
+   "value": "An",
+   "statement": "proxy is owned by An"
+  },
+  "n077-decision-orders-service-port-assignment.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "orders",
+   "attr": "port",
+   "kind": "num",
+   "value": "9090",
+   "statement": "orders listens on port 9090"
+  },
+  "n078-quick-note-where-docs-keeps-its-data.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "docs",
+   "attr": "database",
+   "kind": "text",
+   "value": "DynamoDB",
+   "statement": "docs stores its data in DynamoDB"
+  },
+  "n079-runbook-expected-admin-panel-deploy-duration.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "admin-panel",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "20",
+   "statement": "a deploy of admin-panel takes 20 minutes"
+  },
+  "n080-who-to-ask-about-sync.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "sync",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Dung",
+   "statement": "sync is owned by Dung"
+  },
+  "n081-sync-notes-feature-flags-service-port.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "feature-flags",
+   "attr": "port",
+   "kind": "num",
+   "value": "8443",
+   "statement": "feature-flags listens on port 8443"
+  },
+  "n082-quyet-dinh-ve-thoi-gian-luu-log-cua-secrets.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "secrets",
+   "attr": "retention",
+   "kind": "num",
+   "value": "90",
+   "statement": "secrets keeps its logs for 90 days"
+  },
+  "n083-quick-chat-summary-licensing-stack.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "licensing",
+   "attr": "language",
+   "kind": "text",
+   "value": "Rust",
+   "statement": "licensing is written in Rust"
+  },
+  "n084-ghi-chu-nhanh-ngon-ngu-cua-dich-vu-sessions.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "sessions",
+   "attr": "language",
+   "kind": "text",
+   "value": "Rust",
+   "statement": "sessions is written in Rust"
+  },
+  "n085-onboarding-note-log-retention-for-drivers.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "drivers",
+   "attr": "retention",
+   "kind": "num",
+   "value": "365",
+   "statement": "drivers keeps its logs for 365 days"
+  },
+  "n086-backups-capacity-sync.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "backups",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "8",
+   "statement": "backups runs 8 replicas in production"
+  },
+  "n087-decision-standardize-fleet-listener-port.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "fleet",
+   "attr": "port",
+   "kind": "num",
+   "value": "9090",
+   "statement": "fleet listens on port 9090"
+  },
+  "n088-log-retention-for-recommendations.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "recommendations",
+   "attr": "retention",
+   "kind": "num",
+   "value": "7",
+   "statement": "recommendations keeps its logs for 7 days"
+  },
+  "n089-runbook-fleet-language-and-tooling.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "fleet",
+   "attr": "language",
+   "kind": "text",
+   "value": "TypeScript",
+   "statement": "fleet is written in TypeScript"
+  },
+  "n090-welcome-how-we-ship-payments.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "payments",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "12",
+   "statement": "a deploy of payments takes 12 minutes"
+  },
+  "n091-sync-notes-archive-service-region-check.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "archive",
+   "attr": "region",
+   "kind": "text",
+   "value": "ap-southeast-1",
+   "statement": "archive runs in the ap-southeast-1 region"
+  },
+  "n092-quyet-dinh-vi-tri-region-cua-dich-vu-sms.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "sms",
+   "attr": "region",
+   "kind": "text",
+   "value": "us-west-2",
+   "statement": "sms runs in the us-west-2 region"
+  },
+  "n093-ghi-chu-nhanh-ve-thoi-gian-luu-log-cua-ledger.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "ledger",
+   "attr": "retention",
+   "kind": "num",
+   "value": "60",
+   "statement": "ledger keeps its logs for 60 days"
+  },
+  "n094-tax-service-replica-count-in-production.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "tax",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "2",
+   "statement": "tax runs 2 replicas in production"
+  },
+  "n095-ghi-chu-onboarding-noi-luu-du-lieu-cua-gateway.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "gateway",
+   "attr": "database",
+   "kind": "text",
+   "value": "Cassandra",
+   "statement": "gateway stores its data in Cassandra"
+  },
+  "n096-ghi-chu-hop-thoi-gian-luu-log-cua-proxy.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "proxy",
+   "attr": "retention",
+   "kind": "num",
+   "value": "180",
+   "statement": "proxy keeps its logs for 180 days"
+  },
+  "n097-quyet-dinh-ve-thoi-gian-luu-log-cua-etl.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "etl",
+   "attr": "retention",
+   "kind": "num",
+   "value": "60",
+   "statement": "etl keeps its logs for 60 days"
+  },
+  "n098-quick-sync-analytics-job-intake.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "analytics",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "analytics consumes jobs from RabbitMQ"
+  },
+  "n099-ghi-chu-runbook-ngon-ngu-cua-bridge.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "bridge",
+   "attr": "language",
+   "kind": "text",
+   "value": "Python",
+   "statement": "bridge is written in Python"
+  },
+  "n100-welcome-where-our-docs-live.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "wiki",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Huy",
+   "statement": "wiki is owned by Huy"
+  },
+  "n101-ghi-chu-hop-luong-xu-ly-job-cua-inventory.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "inventory",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "inventory consumes jobs from RabbitMQ"
+  },
+  "n102-decision-ownership-of-translation-workflow.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "translation",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Mai",
+   "statement": "translation is owned by Mai"
+  },
+  "n103-tom-tat-nhanh-vi-tri-trien-khai-support-desk.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "support-desk",
+   "attr": "region",
+   "kind": "text",
+   "value": "us-west-2",
+   "statement": "support-desk runs in the us-west-2 region"
+  },
+  "n104-deploy-timing-for-experiments-service.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "experiments",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "8",
+   "statement": "a deploy of experiments takes 8 minutes"
+  },
+  "n105-welcome-getting-oriented-with-the-quotas-service.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "quotas",
+   "attr": "language",
+   "kind": "text",
+   "value": "Go",
+   "statement": "quotas is written in Go"
+  },
+  "n106-sync-notes-api-rate-limit-ownership.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "quotas",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Hanh",
+   "statement": "quotas is owned by Hanh"
+  },
+  "n107-quyet-dinh-giu-nguyen-luong-nhan-job-cua-etl.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "etl",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Pulsar",
+   "statement": "etl consumes jobs from Pulsar"
+  },
+  "n108-payroll-deploy-timing-heads-up.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "payroll",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "15",
+   "statement": "a deploy of payroll takes 15 minutes"
+  },
+  "n109-ghi-chu-runbook-thoi-gian-deploy-auth.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "auth",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "5",
+   "statement": "a deploy of auth takes 5 minutes"
+  },
+  "n110-ghi-chu-onboarding-vi-tri-dat-proxy.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "proxy",
+   "attr": "region",
+   "kind": "text",
+   "value": "us-east-2",
+   "statement": "proxy runs in the us-east-2 region"
+  },
+  "n111-sync-notes-job-processing-flow.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "cli",
+   "attr": "queue",
+   "kind": "text",
+   "value": "SQS",
+   "statement": "cli consumes jobs from SQS"
+  },
+  "n112-keep-compliance-replica-count-unchanged.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "compliance",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "12",
+   "statement": "compliance runs 12 replicas in production"
+  },
+  "n113-quick-chat-summary-payments-data-store.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "payments",
+   "attr": "database",
+   "kind": "text",
+   "value": "Cassandra",
+   "statement": "payments stores its data in Cassandra"
+  },
+  "n114-webhooks-service-port-reference.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "webhooks",
+   "attr": "port",
+   "kind": "num",
+   "value": "5432",
+   "statement": "webhooks listens on port 5432"
+  },
+  "n115-welcome-where-to-find-media-logs.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "media",
+   "attr": "retention",
+   "kind": "num",
+   "value": "30",
+   "statement": "media keeps its logs for 30 days"
+  },
+  "n116-ghi-chu-hop-luong-xu-ly-job-cua-recommendations.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "recommendations",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Kafka",
+   "statement": "recommendations consumes jobs from Kafka"
+  },
+  "n117-decision-keep-reconciliation-on-the-rabbitmq-que.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "reconciliation",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "reconciliation consumes jobs from RabbitMQ"
+  },
+  "n118-ghi-chu-nhanh-ve-luong-job-cua-sms.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "sms",
+   "attr": "queue",
+   "kind": "text",
+   "value": "NATS",
+   "statement": "sms consumes jobs from NATS"
+  },
+  "n119-where-status-page-keeps-its-data.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "status-page",
+   "attr": "database",
+   "kind": "text",
+   "value": "Cassandra",
+   "statement": "status-page stores its data in Cassandra"
+  },
+  "n120-luu-y-khi-deploy-proxy-danh-cho-thanh-vien-moi.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "proxy",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "12",
+   "statement": "a deploy of proxy takes 12 minutes"
+  },
+  "n121-sync-notes-ledger-and-pulsar-job-flow.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "ledger",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Pulsar",
+   "statement": "ledger consumes jobs from Pulsar"
+  },
+  "n122-decision-keep-secrets-service-in-us-east-2.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "secrets",
+   "attr": "region",
+   "kind": "text",
+   "value": "us-east-2",
+   "statement": "secrets runs in the us-east-2 region"
+  },
+  "n123-quick-sync-where-billing-data-lives.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "billing",
+   "attr": "database",
+   "kind": "text",
+   "value": "MongoDB",
+   "statement": "billing stores its data in MongoDB"
+  },
+  "n124-warehouse-log-retention-window.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "warehouse",
+   "attr": "retention",
+   "kind": "num",
+   "value": "180",
+   "statement": "warehouse keeps its logs for 180 days"
+  },
+  "n125-onboarding-note-loyalty-service-in-production.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "loyalty",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "3",
+   "statement": "loyalty runs 3 replicas in production"
+  },
+  "n126-sync-notes-sandbox-deploy-timing.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "sandbox",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "40",
+   "statement": "a deploy of sandbox takes 40 minutes"
+  },
+  "n127-decision-fixed-listening-port-for-the-ingest-ser.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "ingest",
+   "attr": "port",
+   "kind": "num",
+   "value": "8080",
+   "statement": "ingest listens on port 8080"
+  },
+  "n128-quick-note-on-recommendations-storage.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "recommendations",
+   "attr": "database",
+   "kind": "text",
+   "value": "DynamoDB",
+   "statement": "recommendations stores its data in DynamoDB"
+  },
+  "n129-runbook-kiem-tra-hang-doi-cua-profiles.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "profiles",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "profiles consumes jobs from RabbitMQ"
+  },
+  "n130-ghi-chu-onboarding-noi-luu-du-lieu-cua-hiring.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "hiring",
+   "attr": "database",
+   "kind": "text",
+   "value": "MySQL",
+   "statement": "hiring stores its data in MySQL"
+  },
+  "n131-sync-notes-docs-pipeline-queue-clarification.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "docs",
+   "attr": "queue",
+   "kind": "text",
+   "value": "SQS",
+   "statement": "docs consumes jobs from SQS"
+  },
+  "n132-decision-keep-hiring-workers-on-sqs.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "hiring",
+   "attr": "queue",
+   "kind": "text",
+   "value": "SQS",
+   "statement": "hiring consumes jobs from SQS"
+  },
+  "n133-tom-tat-nhanh-ve-luong-xu-ly-tax.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "tax",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Pulsar",
+   "statement": "tax consumes jobs from Pulsar"
+  },
+  "n134-ghi-chu-runbook-timeout-cua-dich-vu-billing.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "billing",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "10",
+   "statement": "the request timeout of billing is 10 seconds"
+  },
+  "n135-onboarding-note-how-jobs-reach-the-sdk.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "sdk",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Kafka",
+   "statement": "sdk consumes jobs from Kafka"
+  },
+  "n136-sync-notes-cache-port-confirmation.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "cache-layer",
+   "attr": "port",
+   "kind": "num",
+   "value": "5432",
+   "statement": "cache-layer listens on port 5432"
+  },
+  "n137-decision-region-for-sdk-deployment.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "sdk",
+   "attr": "region",
+   "kind": "text",
+   "value": "ap-southeast-1",
+   "statement": "sdk runs in the ap-southeast-1 region"
+  },
+  "n138-translation-service-is-written-in-rust.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "translation",
+   "attr": "language",
+   "kind": "text",
+   "value": "Rust",
+   "statement": "translation is written in Rust"
+  },
+  "n139-billing-replica-count-in-production.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "billing",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "8",
+   "statement": "billing runs 8 replicas in production"
+  },
+  "n140-welcome-where-to-find-older-logs.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "loyalty",
+   "attr": "retention",
+   "kind": "num",
+   "value": "30",
+   "statement": "loyalty keeps its logs for 30 days"
+  },
+  "n141-ghi-chu-hop-thoi-gian-deploy-ledger.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "ledger",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "15",
+   "statement": "a deploy of ledger takes 15 minutes"
+  },
+  "n142-chon-cassandra-lam-noi-luu-du-lieu-cho-rate-limi.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "rate-limiter",
+   "attr": "database",
+   "kind": "text",
+   "value": "Cassandra",
+   "statement": "rate-limiter stores its data in Cassandra"
+  },
+  "n143-quick-chat-summary-webhooks-ownership.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "webhooks",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Dung",
+   "statement": "webhooks is owned by Dung"
+  },
+  "n144-thoi-gian-luu-log-cua-dns.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "dns",
+   "attr": "retention",
+   "kind": "num",
+   "value": "365",
+   "statement": "dns keeps its logs for 365 days"
+  },
+  "n145-onboarding-note-where-staging-data-lives.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "staging",
+   "attr": "database",
+   "kind": "text",
+   "value": "DynamoDB",
+   "statement": "staging stores its data in DynamoDB"
+  },
+  "n146-sync-notes-audit-log-retention.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "audit",
+   "attr": "retention",
+   "kind": "num",
+   "value": "7",
+   "statement": "audit keeps its logs for 7 days"
+  },
+  "n147-quyet-dinh-xac-dinh-nguoi-phu-trach-module-repor.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "reports",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Phuc",
+   "statement": "reports is owned by Phuc"
+  },
+  "n148-quick-recap-where-tracing-data-lives.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "tracing",
+   "attr": "database",
+   "kind": "text",
+   "value": "MongoDB",
+   "statement": "tracing stores its data in MongoDB"
+  },
+  "n149-runbook-building-the-audit-service-locally.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "audit",
+   "attr": "language",
+   "kind": "text",
+   "value": "Go",
+   "statement": "audit is written in Go"
+  },
+  "n150-onboarding-note-the-metrics-service.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "metrics",
+   "attr": "language",
+   "kind": "text",
+   "value": "Rust",
+   "statement": "metrics is written in Rust"
+  },
+  "n151-sync-notes-auth-service-timeout-review.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "auth",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "10",
+   "statement": "the request timeout of auth is 10 seconds"
+  },
+  "n152-ownership-of-the-chat-service.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "chat",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Chi",
+   "statement": "chat is owned by Chi"
+  },
+  "n153-ai-phu-trach-module-emails.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "emails",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Linh",
+   "statement": "emails is owned by Linh"
+  },
+  "n154-config-deploy-duration-plan-your-window.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "config",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "25",
+   "statement": "a deploy of config takes 25 minutes"
+  },
+  "n155-ghi-chu-onboarding-thoi-gian-deploy-shipping.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "shipping",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "5",
+   "statement": "a deploy of shipping takes 5 minutes"
+  },
+  "n156-team-sync-admin-panel-stack-recap.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "admin-panel",
+   "attr": "language",
+   "kind": "text",
+   "value": "TypeScript",
+   "statement": "admin-panel is written in TypeScript"
+  },
+  "n157-decision-schedule-driver-deploys-outside-peak-su.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "drivers",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "20",
+   "statement": "a deploy of drivers takes 20 minutes"
+  },
+  "n158-timeout-cua-metrics.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "metrics",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "45",
+   "statement": "the request timeout of metrics is 45 seconds"
+  },
+  "n159-runbook-language-check-for-cli-tooling.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "cli",
+   "attr": "language",
+   "kind": "text",
+   "value": "TypeScript",
+   "statement": "cli is written in TypeScript"
+  },
+  "n160-onboarding-note-where-the-profiles-cache-lives.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "profiles",
+   "attr": "port",
+   "kind": "num",
+   "value": "6379",
+   "statement": "profiles listens on port 6379"
+  },
+  "n161-sync-notes-cron-runner-timeout-review.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "cron-runner",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "10",
+   "statement": "the request timeout of cron-runner is 10 seconds"
+  },
+  "n162-decision-record-coupons-port-assignment.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "coupons",
+   "attr": "port",
+   "kind": "num",
+   "value": "3000",
+   "statement": "coupons listens on port 3000"
+  },
+  "n163-refunds-log-retention.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "refunds",
+   "attr": "retention",
+   "kind": "num",
+   "value": "90",
+   "statement": "refunds keeps its logs for 90 days"
+  },
+  "n164-coupons-service-request-timeout.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "coupons",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "3",
+   "statement": "the request timeout of coupons is 3 seconds"
+  },
+  "n165-ghi-chu-onboarding-cong-cua-partner-api.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "partner-api",
+   "attr": "port",
+   "kind": "num",
+   "value": "6379",
+   "statement": "partner-api listens on port 6379"
+  },
+  "n166-standup-notes-alerts-deploy-timing.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "alerts",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "15",
+   "statement": "a deploy of alerts takes 15 minutes"
+  },
+  "n167-decision-standardize-loyalty-service-port.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "loyalty",
+   "attr": "port",
+   "kind": "num",
+   "value": "6379",
+   "statement": "loyalty listens on port 6379"
+  },
+  "n168-ghi-chu-nhanh-chu-so-huu-cron-runner.md": {
+   "role": "background",
+   "lang": "vi",
+   "entity": "cron-runner",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Phuc",
+   "statement": "cron-runner is owned by Phuc"
+  },
+  "n169-where-the-tax-service-runs.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "tax",
+   "attr": "region",
+   "kind": "text",
+   "value": "eu-west-1",
+   "statement": "tax runs in the eu-west-1 region"
+  },
+  "n170-onboarding-note-fraud-service-replica-setup.md": {
+   "role": "background",
+   "lang": "en",
+   "entity": "fraud",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "4",
+   "statement": "fraud runs 4 replicas in production"
+  },
+  "n171-sync-notes-inventory-data-storage.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "inventory",
+   "attr": "database",
+   "kind": "text",
+   "value": "PostgreSQL",
+   "statement": "inventory stores its data in PostgreSQL"
+  },
+  "n172-recollection-why-inventory-lives-in-postgresql.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "inventory",
+   "attr": "database",
+   "kind": "text",
+   "value": "PostgreSQL",
+   "statement": "inventory stores its data in PostgreSQL"
+  },
+  "n173-decision-keep-quotas-on-rabbitmq-job-intake.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "quotas",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "quotas consumes jobs from RabbitMQ"
+  },
+  "n174-why-we-left-job-intake-for-quotas-alone.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "quotas",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "quotas consumes jobs from RabbitMQ"
+  },
+  "n175-request-timeout-reminder.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "config",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "120",
+   "statement": "the request timeout of config is 120 seconds"
+  },
+  "n176-reminder-about-the-120-second-request-limit.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "config",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "120",
+   "statement": "the request timeout of config is 120 seconds"
+  },
+  "n177-reconciliation-replica-count-in-production.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "reconciliation",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "8",
+   "statement": "reconciliation runs 8 replicas in production"
+  },
+  "n178-production-setup-for-the-reconciliation-service-.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "reconciliation",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "8",
+   "statement": "reconciliation runs 8 replicas in production"
+  },
+  "n179-onboarding-note-how-the-metrics-service-gets-its.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "metrics",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Pulsar",
+   "statement": "metrics consumes jobs from Pulsar"
+  },
+  "n180-where-to-look-first-when-a-dashboard-goes-stale.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "metrics",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Pulsar",
+   "statement": "metrics consumes jobs from Pulsar"
+  },
+  "n181-ghi-chu-hop-so-replica-cua-dich-vu-shipping.md": {
+   "role": "dup-a",
+   "lang": "vi",
+   "entity": "shipping",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "4",
+   "statement": "shipping runs 4 replicas in production"
+  },
+  "n182-nho-lai-buoi-hop-backend-ve-so-replica-cua-shipp.md": {
+   "role": "dup-b",
+   "lang": "vi",
+   "entity": "shipping",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "4",
+   "statement": "shipping runs 4 replicas in production"
+  },
+  "n183-quyet-dinh-tach-lich-deploy-licensing-khoi-dot-p.md": {
+   "role": "dup-a",
+   "lang": "vi",
+   "entity": "licensing",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "40",
+   "statement": "a deploy of licensing takes 40 minutes"
+  },
+  "n184-licensing-duoc-trien-khai-tach-biet-khong-di-cun.md": {
+   "role": "dup-b",
+   "lang": "vi",
+   "entity": "licensing",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "40",
+   "statement": "a deploy of licensing takes 40 minutes"
+  },
+  "n185-tom-tat-nhanh-ve-luong-xu-ly-job.md": {
+   "role": "dup-a",
+   "lang": "vi",
+   "entity": "scheduler",
+   "attr": "queue",
+   "kind": "text",
+   "value": "NATS",
+   "statement": "scheduler consumes jobs from NATS"
+  },
+  "n186-nhac-lai-cach-job-duoc-tiep-nhan-va-chuyen-di.md": {
+   "role": "dup-b",
+   "lang": "vi",
+   "entity": "scheduler",
+   "attr": "queue",
+   "kind": "text",
+   "value": "NATS",
+   "statement": "scheduler consumes jobs from NATS"
+  },
+  "n187-pricing-ownership-who-to-ask.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "pricing",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Hanh",
+   "statement": "pricing is owned by Hanh"
+  },
+  "n188-who-handles-pricing-questions.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "pricing",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Hanh",
+   "statement": "pricing is owned by Hanh"
+  },
+  "n189-welcome-getting-oriented-with-the-catalog-servic.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "catalog",
+   "attr": "language",
+   "kind": "text",
+   "value": "Go",
+   "statement": "catalog is written in Go"
+  },
+  "n190-onboarding-note-what-to-know-about-the-catalog-s.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "catalog",
+   "attr": "language",
+   "kind": "text",
+   "value": "Go",
+   "statement": "catalog is written in Go"
+  },
+  "n191-ghi-chu-hop-timeout-cua-chat.md": {
+   "role": "dup-a",
+   "lang": "vi",
+   "entity": "chat",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "15",
+   "statement": "the request timeout of chat is 15 seconds"
+  },
+  "n192-nho-lai-buoi-hop-backend-ve-gioi-han-thoi-gian-c.md": {
+   "role": "dup-b",
+   "lang": "vi",
+   "entity": "chat",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "15",
+   "statement": "the request timeout of chat is 15 seconds"
+  },
+  "n193-decision-keep-recommendations-request-timeout-at.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "recommendations",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "30",
+   "statement": "the request timeout of recommendations is 30 seconds"
+  },
+  "n194-why-we-left-the-30-second-recommendations-timeou.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "recommendations",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "30",
+   "statement": "the request timeout of recommendations is 30 seconds"
+  },
+  "n195-ghi-chu-nhanh-so-replica-cua-changelog.md": {
+   "role": "dup-a",
+   "lang": "vi",
+   "entity": "changelog",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "2",
+   "statement": "changelog runs 2 replicas in production"
+  },
+  "n196-nhac-lai-ve-so-replica-cua-changelog.md": {
+   "role": "dup-b",
+   "lang": "vi",
+   "entity": "changelog",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "2",
+   "statement": "changelog runs 2 replicas in production"
+  },
+  "n197-ghi-chu-van-hanh-nguon-job-cua-routing.md": {
+   "role": "dup-a",
+   "lang": "vi",
+   "entity": "routing",
+   "attr": "queue",
+   "kind": "text",
+   "value": "NATS",
+   "statement": "routing consumes jobs from NATS"
+  },
+  "n198-nho-lai-ve-nguon-job-ma-routing-xu-ly.md": {
+   "role": "dup-b",
+   "lang": "vi",
+   "entity": "routing",
+   "attr": "queue",
+   "kind": "text",
+   "value": "NATS",
+   "statement": "routing consumes jobs from NATS"
+  },
+  "n199-onboarding-note-how-refunds-gets-its-work.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "refunds",
+   "attr": "queue",
+   "kind": "text",
+   "value": "SQS",
+   "statement": "refunds consumes jobs from SQS"
+  },
+  "n200-why-refunds-feels-delayed-the-sqs-queue-behind-i.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "refunds",
+   "attr": "queue",
+   "kind": "text",
+   "value": "SQS",
+   "statement": "refunds consumes jobs from SQS"
+  },
+  "n201-ghi-chu-hop-phan-cong-changelog.md": {
+   "role": "dup-a",
+   "lang": "vi",
+   "entity": "changelog",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Dung",
+   "statement": "changelog is owned by Dung"
+  },
+  "n202-nho-lai-buoi-hop-ve-viec-giao-changelog-cho-dung.md": {
+   "role": "dup-b",
+   "lang": "vi",
+   "entity": "changelog",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Dung",
+   "statement": "changelog is owned by Dung"
+  },
+  "n203-quyet-dinh-ve-region-cua-moi-truong-staging.md": {
+   "role": "dup-a",
+   "lang": "vi",
+   "entity": "staging",
+   "attr": "region",
+   "kind": "text",
+   "value": "eu-west-1",
+   "statement": "staging runs in the eu-west-1 region"
+  },
+  "n204-chot-region-cho-moi-truong-staging.md": {
+   "role": "dup-b",
+   "lang": "vi",
+   "entity": "staging",
+   "attr": "region",
+   "kind": "text",
+   "value": "eu-west-1",
+   "statement": "staging runs in the eu-west-1 region"
+  },
+  "n205-tom-tat-nhanh-ve-dich-vu-inventory.md": {
+   "role": "dup-a",
+   "lang": "vi",
+   "entity": "inventory",
+   "attr": "language",
+   "kind": "text",
+   "value": "Rust",
+   "statement": "inventory is written in Rust"
+  },
+  "n206-ghi-chu-lai-ve-dich-vu-inventory.md": {
+   "role": "dup-b",
+   "lang": "vi",
+   "entity": "inventory",
+   "attr": "language",
+   "kind": "text",
+   "value": "Rust",
+   "statement": "inventory is written in Rust"
+  },
+  "n207-voice-service-port-reference.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "voice",
+   "attr": "port",
+   "kind": "num",
+   "value": "8080",
+   "statement": "voice listens on port 8080"
+  },
+  "n208-reminder-about-the-voice-port-and-load-balancer-.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "voice",
+   "attr": "port",
+   "kind": "num",
+   "value": "8080",
+   "statement": "voice listens on port 8080"
+  },
+  "n209-who-to-ask-about-payroll.md": {
+   "role": "dup-a",
+   "lang": "en",
+   "entity": "payroll",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Giang",
+   "statement": "payroll is owned by Giang"
+  },
+  "n210-payroll-questions-talk-to-giang.md": {
+   "role": "dup-b",
+   "lang": "en",
+   "entity": "payroll",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Giang",
+   "statement": "payroll is owned by Giang"
+  },
+  "n211-reports-service-capacity-sync.md": {
+   "role": "con-a",
+   "lang": "en",
+   "entity": "reports",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "4",
+   "statement": "reports runs 4 replicas in production"
+  },
+  "n212-reports-replica-count-in-prod.md": {
+   "role": "con-b",
+   "lang": "en",
+   "entity": "reports",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "3",
+   "statement": "reports runs 3 replicas in production"
+  },
+  "n213-status-page-port-reminder.md": {
+   "role": "con-a",
+   "lang": "en",
+   "entity": "status-page",
+   "attr": "port",
+   "kind": "num",
+   "value": "9090",
+   "statement": "status-page listens on port 9090"
+  },
+  "n214-status-page-port-reminder.md": {
+   "role": "con-b",
+   "lang": "en",
+   "entity": "status-page",
+   "attr": "port",
+   "kind": "num",
+   "value": "4000",
+   "statement": "status-page listens on port 4000"
+  },
+  "n215-welcome-where-to-find-the-maps-service.md": {
+   "role": "con-a",
+   "lang": "en",
+   "entity": "maps",
+   "attr": "port",
+   "kind": "num",
+   "value": "9000",
+   "statement": "maps listens on port 9000"
+  },
+  "n216-maps-service-port-check.md": {
+   "role": "con-b",
+   "lang": "en",
+   "entity": "maps",
+   "attr": "port",
+   "kind": "num",
+   "value": "6379",
+   "statement": "maps listens on port 6379"
+  },
+  "n217-decision-record-keep-sandbox-replica-count-as-is.md": {
+   "role": "con-a",
+   "lang": "en",
+   "entity": "sandbox",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "12",
+   "statement": "sandbox runs 12 replicas in production"
+  },
+  "n218-sandbox-replica-count-in-prod.md": {
+   "role": "con-b",
+   "lang": "en",
+   "entity": "sandbox",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "8",
+   "statement": "sandbox runs 8 replicas in production"
+  },
+  "n219-deploy-duration-for-support-desk.md": {
+   "role": "con-a",
+   "lang": "en",
+   "entity": "support-desk",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "12",
+   "statement": "a deploy of support-desk takes 12 minutes"
+  },
+  "n220-deploy-time-for-support-desk.md": {
+   "role": "con-b",
+   "lang": "en",
+   "entity": "support-desk",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "25",
+   "statement": "a deploy of support-desk takes 25 minutes"
+  },
+  "n221-sync-notes-ownership-of-device-support-work.md": {
+   "role": "con-a",
+   "lang": "en",
+   "entity": "drivers",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Lan",
+   "statement": "drivers is owned by Lan"
+  },
+  "n222-quick-note-who-owns-drivers.md": {
+   "role": "con-b",
+   "lang": "en",
+   "entity": "drivers",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Phuc",
+   "statement": "drivers is owned by Phuc"
+  },
+  "n223-quick-sync-where-logging-data-lives.md": {
+   "role": "con-a",
+   "lang": "en",
+   "entity": "logging",
+   "attr": "database",
+   "kind": "text",
+   "value": "MySQL",
+   "statement": "logging stores its data in MySQL"
+  },
+  "n224-quick-note-where-logging-data-lives.md": {
+   "role": "con-b",
+   "lang": "en",
+   "entity": "logging",
+   "attr": "database",
+   "kind": "text",
+   "value": "Cassandra",
+   "statement": "logging stores its data in Cassandra"
+  },
+  "n225-onboarding-note-how-web-app-gets-its-work.md": {
+   "role": "con-a",
+   "lang": "en",
+   "entity": "web-app",
+   "attr": "queue",
+   "kind": "text",
+   "value": "NATS",
+   "statement": "web-app consumes jobs from NATS"
+  },
+  "n226-quick-recap-web-app-and-rabbitmq.md": {
+   "role": "con-b",
+   "lang": "en",
+   "entity": "web-app",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "web-app consumes jobs from RabbitMQ"
+  },
+  "n227-decision-gateway-reads-jobs-from-sqs.md": {
+   "role": "con-a",
+   "lang": "en",
+   "entity": "gateway",
+   "attr": "queue",
+   "kind": "text",
+   "value": "SQS",
+   "statement": "gateway consumes jobs from SQS"
+  },
+  "n228-quick-note-on-how-jobs-flow.md": {
+   "role": "con-b",
+   "lang": "en",
+   "entity": "gateway",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Kafka",
+   "statement": "gateway consumes jobs from Kafka"
+  },
+  "n229-runbook-ai-phu-trach-shipping.md": {
+   "role": "con-a",
+   "lang": "vi",
+   "entity": "shipping",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Chi",
+   "statement": "shipping is owned by Chi"
+  },
+  "n230-ai-phu-trach-shipping.md": {
+   "role": "con-b",
+   "lang": "vi",
+   "entity": "shipping",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Lan",
+   "statement": "shipping is owned by Lan"
+  },
+  "n231-ghi-chu-hop-nhom-vi-tri-he-thong-telemetry.md": {
+   "role": "stale",
+   "lang": "vi",
+   "entity": "telemetry",
+   "attr": "region",
+   "kind": "text",
+   "value": "eu-central-1",
+   "statement": "telemetry runs in the eu-central-1 region"
+  },
+  "n232-quyet-dinh-chuyen-telemetry-sang-ap-southeast-1.md": {
+   "role": "replacement",
+   "lang": "vi",
+   "entity": "telemetry",
+   "attr": "region",
+   "kind": "text",
+   "value": "ap-southeast-1",
+   "statement": "telemetry runs in the ap-southeast-1 region"
+  },
+  "n233-quick-note-on-exports-port.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "exports",
+   "attr": "port",
+   "kind": "num",
+   "value": "8443",
+   "statement": "exports listens on port 8443"
+  },
+  "n234-decision-record-exports-service-moves-to-port-90.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "exports",
+   "attr": "port",
+   "kind": "num",
+   "value": "9000",
+   "statement": "exports listens on port 9000"
+  },
+  "n235-ghi-chu-onboarding-timeout-cua-dich-vu-ledger.md": {
+   "role": "stale",
+   "lang": "vi",
+   "entity": "ledger",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "15",
+   "statement": "the request timeout of ledger is 15 seconds"
+  },
+  "n236-quyet-dinh-dieu-chinh-request-timeout-cua-ledger.md": {
+   "role": "replacement",
+   "lang": "vi",
+   "entity": "ledger",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "30",
+   "statement": "the request timeout of ledger is 30 seconds"
+  },
+  "n237-decision-trace-log-retention-window.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "tracing",
+   "attr": "retention",
+   "kind": "num",
+   "value": "14",
+   "statement": "tracing keeps its logs for 14 days"
+  },
+  "n238-decision-record-tracing-log-retention-extended-t.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "tracing",
+   "attr": "retention",
+   "kind": "num",
+   "value": "60",
+   "statement": "tracing keeps its logs for 60 days"
+  },
+  "n239-ghi-chu-runbook-chu-so-huu-ledger.md": {
+   "role": "stale",
+   "lang": "vi",
+   "entity": "ledger",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Phuc",
+   "statement": "ledger is owned by Phuc"
+  },
+  "n240-quyet-dinh-minh-phu-trach-ledger.md": {
+   "role": "replacement",
+   "lang": "vi",
+   "entity": "ledger",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Minh",
+   "statement": "ledger is owned by Minh"
+  },
+  "n241-sync-notes-sandbox-storage-backend.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "sandbox",
+   "attr": "database",
+   "kind": "text",
+   "value": "Cassandra",
+   "statement": "sandbox stores its data in Cassandra"
+  },
+  "n242-decision-sandbox-moves-to-sqlite-storage.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "sandbox",
+   "attr": "database",
+   "kind": "text",
+   "value": "SQLite",
+   "statement": "sandbox stores its data in SQLite"
+  },
+  "n243-dispatch-port-reminder.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "dispatch",
+   "attr": "port",
+   "kind": "num",
+   "value": "4000",
+   "statement": "dispatch listens on port 4000"
+  },
+  "n244-decision-dispatch-moves-to-a-new-listening-port.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "dispatch",
+   "attr": "port",
+   "kind": "num",
+   "value": "9000",
+   "statement": "dispatch listens on port 9000"
+  },
+  "n245-welcome-note-support-desk-request-timeout.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "support-desk",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "45",
+   "statement": "the request timeout of support-desk is 45 seconds"
+  },
+  "n246-decision-record-support-desk-request-timeout.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "support-desk",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "15",
+   "statement": "the request timeout of support-desk is 15 seconds"
+  },
+  "n247-decision-keep-current-deploy-pipeline-for-report.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "reports",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "8",
+   "statement": "a deploy of reports takes 8 minutes"
+  },
+  "n248-decision-record-reports-deploy-duration-update.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "reports",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "40",
+   "statement": "a deploy of reports takes 40 minutes"
+  },
+  "n249-sync-request-timeout-reference.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "sync",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "3",
+   "statement": "the request timeout of sync is 3 seconds"
+  },
+  "n250-decision-sync-request-timeout-set-to-30-seconds.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "sync",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "30",
+   "statement": "the request timeout of sync is 30 seconds"
+  },
+  "n251-sync-notes-gateway-timeout-clarification.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "gateway",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "120",
+   "statement": "the request timeout of gateway is 120 seconds"
+  },
+  "n252-decision-record-gateway-request-timeout-lowered.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "gateway",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "3",
+   "statement": "the request timeout of gateway is 3 seconds"
+  },
+  "n253-thumbnails-ownership.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "thumbnails",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Son",
+   "statement": "thumbnails is owned by Son"
+  },
+  "n254-decision-record-thumbnails-ownership-moved-to-bi.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "thumbnails",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Binh",
+   "statement": "thumbnails is owned by Binh"
+  },
+  "n255-welcome-where-our-secrets-service-keeps-its-data.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "secrets",
+   "attr": "database",
+   "kind": "text",
+   "value": "DynamoDB",
+   "statement": "secrets stores its data in DynamoDB"
+  },
+  "n256-decision-record-secrets-moves-to-cassandra.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "secrets",
+   "attr": "database",
+   "kind": "text",
+   "value": "Cassandra",
+   "statement": "secrets stores its data in Cassandra"
+  },
+  "n257-decision-log-retention-for-the-shipping-service.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "shipping",
+   "attr": "retention",
+   "kind": "num",
+   "value": "30",
+   "statement": "shipping keeps its logs for 30 days"
+  },
+  "n258-decision-shipping-log-retention-set-to-60-days.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "shipping",
+   "attr": "retention",
+   "kind": "num",
+   "value": "60",
+   "statement": "shipping keeps its logs for 60 days"
+  },
+  "n259-where-bridge-keeps-its-data.md": {
+   "role": "stale",
+   "lang": "en",
+   "entity": "bridge",
+   "attr": "database",
+   "kind": "text",
+   "value": "Cassandra",
+   "statement": "bridge stores its data in Cassandra"
+  },
+  "n260-decision-record-bridge-moves-to-postgresql.md": {
+   "role": "replacement",
+   "lang": "en",
+   "entity": "bridge",
+   "attr": "database",
+   "kind": "text",
+   "value": "PostgreSQL",
+   "statement": "bridge stores its data in PostgreSQL"
+  },
+  "n261-weekly-sync-admin-panel-ownership-clarified.md": {
+   "role": "old-but-true",
+   "lang": "en",
+   "entity": "admin-panel",
+   "attr": "owner",
+   "kind": "text",
+   "value": "Dung",
+   "statement": "admin-panel is owned by Dung"
+  },
+  "n262-decision-keep-proxy-replica-count-as-is.md": {
+   "role": "old-but-true",
+   "lang": "en",
+   "entity": "proxy",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "12",
+   "statement": "proxy runs 12 replicas in production"
+  },
+  "n263-runbook-telemetry-request-timeout.md": {
+   "role": "old-but-true",
+   "lang": "en",
+   "entity": "telemetry",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "45",
+   "statement": "the request timeout of telemetry is 45 seconds"
+  },
+  "n264-inventory-service-request-timeout.md": {
+   "role": "old-but-true",
+   "lang": "en",
+   "entity": "inventory",
+   "attr": "timeout",
+   "kind": "num",
+   "value": "10",
+   "statement": "the request timeout of inventory is 10 seconds"
+  },
+  "n265-ghi-chu-onboarding-dich-vu-translation-va-rabbit.md": {
+   "role": "old-but-true",
+   "lang": "vi",
+   "entity": "translation",
+   "attr": "queue",
+   "kind": "text",
+   "value": "RabbitMQ",
+   "statement": "translation consumes jobs from RabbitMQ"
+  },
+  "n266-weekly-infra-sync-payments-region-recap.md": {
+   "role": "old-but-true",
+   "lang": "en",
+   "entity": "payments",
+   "attr": "region",
+   "kind": "text",
+   "value": "eu-central-1",
+   "statement": "payments runs in the eu-central-1 region"
+  },
+  "n267-decision-record-sms-replica-count-in-production.md": {
+   "role": "old-but-true",
+   "lang": "en",
+   "entity": "sms",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "2",
+   "statement": "sms runs 2 replicas in production"
+  },
+  "n268-quick-note-sandbox-language.md": {
+   "role": "old-but-true",
+   "lang": "en",
+   "entity": "sandbox",
+   "attr": "language",
+   "kind": "text",
+   "value": "Kotlin",
+   "statement": "sandbox is written in Kotlin"
+  },
+  "n269-ghi-chu-runbook-so-replica-cua-logging.md": {
+   "role": "old-but-true",
+   "lang": "vi",
+   "entity": "logging",
+   "attr": "replicas",
+   "kind": "num",
+   "value": "4",
+   "statement": "logging runs 4 replicas in production"
+  },
+  "n270-ghi-chu-onboarding-luong-xu-ly-job-cua-ingest.md": {
+   "role": "old-but-true",
+   "lang": "vi",
+   "entity": "ingest",
+   "attr": "queue",
+   "kind": "text",
+   "value": "Pulsar",
+   "statement": "ingest consumes jobs from Pulsar"
+  },
+  "n271-ghi-chu-hop-ngon-ngu-cua-moi-truong-staging.md": {
+   "role": "old-but-true",
+   "lang": "vi",
+   "entity": "staging",
+   "attr": "language",
+   "kind": "text",
+   "value": "Kotlin",
+   "statement": "staging is written in Kotlin"
+  },
+  "n272-decision-keep-media-deploys-out-of-the-release-t.md": {
+   "role": "old-but-true",
+   "lang": "en",
+   "entity": "media",
+   "attr": "deploy",
+   "kind": "num",
+   "value": "8",
+   "statement": "a deploy of media takes 8 minutes"
+  },
+  "n273-ghi-chu-nhanh-ve-ngon-ngu-cua-maps.md": {
+   "role": "old-but-true",
+   "lang": "vi",
+   "entity": "maps",
+   "attr": "language",
+   "kind": "text",
+   "value": "Python",
+   "statement": "maps is written in Python"
+  },
+  "n274-imports-service-job-intake-source.md": {
+   "role": "old-but-true",
+   "lang": "en",
+   "entity": "imports",
+   "attr": "queue",
+   "kind": "text",
+   "value": "NATS",
+   "statement": "imports consumes jobs from NATS"
+  },
+  "n275-onboarding-note-where-to-find-quotas-logs.md": {
+   "role": "old-but-true",
+   "lang": "en",
+   "entity": "quotas",
+   "attr": "retention",
+   "kind": "num",
+   "value": "180",
+   "statement": "quotas keeps its logs for 180 days"
+  }
+ },
+ "ages": {
+  "staleAndOldButTrueDaysAgo": [
+   400,
+   700
+  ],
+  "otherDaysAgo": [
+   1,
+   120
+  ]
+ }
+}

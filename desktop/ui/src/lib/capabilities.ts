@@ -1,0 +1,50 @@
+// plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 3, threshold T4; Phase 24, threshold T57); living-docs-exempt — see the plan
+import { API_BASE } from './base';
+
+/** Every tab the window can show, in the order it shows them. `recent`, `new` and `connect` are served by both apps now; `connect` only by the engine app. */
+export const ALL_TABS = ['brain', 'search', 'facts', 'hygiene', 'consolidation', 'skills', 'connections', 'tools', 'features', 'recent', 'new', 'import', 'connect', 'assistants', 'progress', 'status'] as const; // plan-exempt — plans/261210-progress-screen/plan.md (Phase 2, T301 f): without this the page drops the tab the server serves
+export type TabId = (typeof ALL_TABS)[number];
+
+/** The parts of a screen that one app has and the other does not (`PRIVATE_PARTS` and `ENGINE_PARTS` of engine_edition.rs). The page asks `has(...)` and never asks which app it is. */
+export const ALL_PARTS = ['knowledge-audit', 'model-consolidation', 'jev', 'scopes', 'measure', 'open-external', 'preset-share', 'setup'] as const;
+export type PartId = (typeof ALL_PARTS)[number];
+
+/** What `GET /api/capabilities` answers: which app this is (its name on the screen), the tabs it can serve and the parts it has. */
+export interface Capabilities {
+  edition: 'private' | 'engine';
+  /** The name of the app on the screen. */
+  name: string;
+  tabs: TabId[];
+  parts: PartId[];
+}
+
+/** The tabs of the private app. Used when the server does not say (an older build without the route). */
+export const PRIVATE_TABS: TabId[] = ['brain', 'search', 'facts', 'hygiene', 'skills', 'tools', 'connections', 'assistants', 'features', 'recent', 'new', 'import', 'status'];
+/** The parts of the private app, for the same case. */
+export const PRIVATE_PARTS: PartId[] = ['knowledge-audit', 'model-consolidation', 'jev', 'scopes', 'measure', 'open-external', 'preset-share'];
+
+/** The tab ids of an answer, in window order, and only ids this page knows how to draw. */
+export function orderedTabs(tabs: readonly string[]): TabId[] {
+  return ALL_TABS.filter((id) => tabs.includes(id));
+}
+
+/** The part ids of an answer, and only ids this page knows how to draw. */
+export function knownParts(parts: readonly string[]): PartId[] {
+  return ALL_PARTS.filter((id) => parts.includes(id));
+}
+
+/** The server's list of tabs and parts, or null when it does not answer or answers something else (the page then shows the private app, as before). */
+export async function loadCapabilities(): Promise<Capabilities | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/capabilities`);
+    if (!res.ok) return null;
+    const data: unknown = await res.json();
+    if (typeof data !== 'object' || data === null) return null;
+    const { edition, tabs, parts, name } = data as { edition?: unknown; tabs?: unknown; parts?: unknown; name?: unknown };
+    if ((edition !== 'private' && edition !== 'engine') || !Array.isArray(tabs)) return null;
+    const strings = (list: unknown[]) => list.filter((t): t is string => typeof t === 'string');
+    return { edition, name: typeof name === 'string' && name ? name : 'MemoryGrid', tabs: orderedTabs(strings(tabs)), parts: Array.isArray(parts) ? knownParts(strings(parts)) : [] };
+  } catch {
+    return null;
+  }
+}

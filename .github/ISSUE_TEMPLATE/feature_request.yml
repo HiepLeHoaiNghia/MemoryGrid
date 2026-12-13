@@ -1,0 +1,28 @@
+name: Feature request
+description: Something you need that the engine does not do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Maintenance is best-effort, and the engine is deliberately small and local. Requests for accounts, cloud services, automatic capture of everything an agent does,
+        or anything for teams will most likely be declined. A request that starts from a problem you have, with an example, has the best chance.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you have?
+      description: What were you trying to do, what happened, and why does it matter to you?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: A concrete example
+      description: "For instance: a question you asked your agent, the note you expected it to find, and what it found instead. No real note text if it is private."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to happen?
+      description: Optional. A sentence is enough.

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.HiepLeHoaiNghia/memorygrid",
+  "title": "MemoryGrid",
+  "description": "Local MCP memory for coding agents: plain markdown notes, dated facts, search on your machine.",
+  "repository": {
+    "url": "https://github.com/HiepLeHoaiNghia/MemoryGrid",
+    "source": "github"
+  },
+  "version": "0.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "memorygrid",
+      "version": "0.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        { "type": "positional", "value": "memory" },
+        { "type": "positional", "value": "serve" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# Decision record: support-desk request timeout
+
+Decision: the request timeout of support-desk is 15 seconds now. This replaces the previous, shorter limit and applies to all outbound calls from the service. Context: during last week's incident review, Maria from the platform team pointed out that slow upstream responses were causing avoidable failures for agents, and we agreed that a more generous limit would reduce those errors without hurting the user experience. Please update any dashboards, alerts, or client configuration that still assume the old value, and tell the team if you notice unexpected behavior.
