@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // plan-exempt — plans/ms-261201-engine-public-ready/plan.md (Phase 3, D1): this is the engine's `mg`, shipped as scripts/mg-cli/mg.mjs. The private repository keeps a
 // 300-line entry point with the usage text of 40 command groups; the engine has three, and each prints only its own usage.
+import '../memory-core/quiet-sqlite-warning.mjs'; // plan 261212-engine-oss-launch (Phase 6): first, so it is in place before node:sqlite loads
 import { GROUPS, helpText, loadGroup, usageText } from './commands/registry.mjs';
 import { MIN_NODE_TEXT, nodeTooOld } from '../memory-core/node-min.mjs'; // plan-exempt — plans/ms-261201-engine-public-ready/plan.md (Phase 4): no SQLite import in it, so it can run on an old Node
 

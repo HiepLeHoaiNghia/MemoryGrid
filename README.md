@@ -29,9 +29,9 @@
 
 Works with **Claude Code** and **omp** (`mg memory connect` was checked against each host's own documentation). For Codex, Cursor, Cline, VS Code and Gemini CLI it prints the common `mcpServers` shape, which is **not checked** against those hosts; any host that runs a stdio command can use it.
 
-![mg memory search over a made-up bakery vault in Vietnamese, keywords only: the top result is the note about the flour supplier](docs/assets/search.png)
+![Terminal demo: mg memory sample --use, a Vietnamese search that finds the flour supplier, then a fact that changes from MySQL to PostgreSQL and is asked as of March and as of September](docs/assets/demo.gif)
 
-<sub>Made with `mg memory sample --use` and `mg memory search "bột mì nhà cung cấp"`: a made-up bakery vault of 46 notes in Vietnamese, keyword search only (no Ollama).</sub>
+<sub>Real output of `mg memory sample --use`, `mg memory search "bột mì nhà cung cấp"` (3 of 10 results shown), and `mg memory kg add` and `mg memory kg query --as-of=…`; the typing is replayed. A made-up bakery vault of 46 notes in Vietnamese, keyword search only (no Ollama).</sub>
 
 > **Why I built this:** the memory tools I tried wrote things I had never asked for, and when a fact changed the old one stayed next to the new one. One public audit of another memory tool found that [97.8% of 10,134 stored entries were junk](https://github.com/mem0ai/mem0/issues/4573) (one user, one tool; I do not generalise it). So this one writes only when asked, keeps the history of a fact, and can take back what it saved in passing. I make it and I measured it against Basic Memory; [the benchmark](#benchmark) says where it ties and where it loses.
 

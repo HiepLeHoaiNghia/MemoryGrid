@@ -1,5 +1,5 @@
 {
-  "source_sha": "95b8a5abbe106b686caa1ffbbf255eba9a1594ef",
+  "source_sha": "f2d6ac4a14917cdaa9143cfd14376da790e08e24",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -192,8 +192,8 @@
     "desktop/ui/tailwind.config.js",
     "desktop/ui/tsconfig.json",
     "desktop/ui/vite.config.ts",
+    "docs/assets/demo.gif",
     "docs/assets/logo.png",
-    "docs/assets/search.png",
     "docs/progress-log.md",
     "docs/readme/README.vi.md",
     "LICENSE",
@@ -251,6 +251,7 @@
     "scripts/memory-core/presets.mjs",
     "scripts/memory-core/presets/developer.yaml",
     "scripts/memory-core/progress.mjs",
+    "scripts/memory-core/quiet-sqlite-warning.mjs",
     "scripts/memory-core/read-memory.mjs",
     "scripts/memory-core/recall-hook.mjs",
     "scripts/memory-core/recall.mjs",
