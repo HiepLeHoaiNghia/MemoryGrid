@@ -1,8 +1,9 @@
 // routing-override: skipped — user approved direct redesign build in current session
 // plan-exempt — plans/261110-integrate-neural-brain-view
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Copy, Check, BookOpen, Code2, Tag, Calendar, Info, CheckSquare, Square, ChevronRight } from 'lucide-react';
 import { t } from '../../lib/i18n/core.ts';
+import { cleanBody, isMostlyHtml } from '../../lib/markdown-html.ts'; // plan-exempt — plans/261216-rich-view-html/plan.md (Phase 1)
 
 interface RichMarkdownReaderProps {
   content: string;
@@ -70,16 +71,20 @@ function renderInlineFormatting(text: string): React.ReactNode {
 }
 
 export function RichMarkdownReader({ content, className = '' }: RichMarkdownReaderProps) {
-  const [viewMode, setViewMode] = useState<'rich' | 'raw'>('rich');
+  const [viewMode, setViewMode] = useState<'rich' | 'raw'>(() => (isMostlyHtml(parseFrontmatterAndBody(content).body) ? 'raw' : 'rich'));
   const [copiedCodeIdx, setCopiedCodeIdx] = useState<number | null>(null);
 
   const { frontmatter, body } = useMemo(() => {
     return parseFrontmatterAndBody(content);
   }, [content]);
 
+  // A note that is mostly HTML reads better as Raw; a new note starts again from its own kind (plans/261216-rich-view-html, T3)
+  const htmlNote = useMemo(() => isMostlyHtml(body), [body]);
+  useEffect(() => { setViewMode(htmlNote ? 'raw' : 'rich'); }, [htmlNote, body]);
+
   // Parse body into structured blocks
   const blocks = useMemo(() => {
-    const lines = body.split('\n');
+    const lines = cleanBody(body).split('\n'); // HTML tags are taken out, never drawn (plans/261216-rich-view-html)
     const parsed: Array<{
       type: 'h1' | 'h2' | 'h3' | 'blockquote' | 'todo' | 'bullet' | 'code' | 'table' | 'paragraph';
       text?: string;
@@ -201,6 +206,9 @@ export function RichMarkdownReader({ content, className = '' }: RichMarkdownRead
         </div>
       </div>
 
+      {viewMode === 'raw' && htmlNote && (
+        <div className="text-[11px] text-amber-200/90">{t('Ghi chú này chủ yếu là HTML nên đang hiện dạng Raw; bấm "Rich view" để thử xem dạng đọc.')}</div>
+      )}
       {viewMode === 'raw' ? (
         /* Raw Monospace View */
         <pre className="p-3.5 rounded-lg bg-black/60 border border-white/[0.08] text-[11px] font-mono text-slate-300 leading-relaxed whitespace-pre-wrap overflow-x-auto select-text">

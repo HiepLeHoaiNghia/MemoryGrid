@@ -50,6 +50,8 @@ export interface NeuralBrainViewProps {
   onSelectSearchResult?: (note: SearchResult) => void;
   searchQuery?: string;
   onSearchQueryChange?: (q: string) => void;
+  /** The server has the model consolidation (the private app): only then the page asks for the dreaming status. */
+  dreaming?: boolean;
 }
 
 
@@ -62,7 +64,8 @@ export function NeuralBrainView({
   onOpenExternal,
   onSelectSearchResult,
   searchQuery = '',
-  onSearchQueryChange
+  onSearchQueryChange,
+  dreaming = false
 }: NeuralBrainViewProps) {
   const [selectedDoc, setSelectedDoc] = useState<FlowDocItem | null>(() => ({
     id: 'root-guide-index',
@@ -103,10 +106,14 @@ export function NeuralBrainView({
         if (data.own_vault) setSelectedDoc(null);
       })
       .catch((err: unknown) => setBrainError(err instanceof Error ? err.message : String(err)));
+  }, []);
+  // plan-exempt — plans/261214-engine-app-small-fixes/plan.md (F8c): the engine app has no dreaming route, so it is asked only when the server said it has the part
+  useEffect(() => {
+    if (!dreaming) return;
     callApi<{ status?: string }>('/api/dreaming/status')
       .then((d) => setDreamingStatus(d.status ?? null))
       .catch(() => setDreamingStatus(null));
-  }, []);
+  }, [dreaming]);
   const problems = brain?.stats.problems;
   const hygieneStats = brain?.stats.hygiene ?? null;
 

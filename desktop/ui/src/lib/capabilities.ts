@@ -6,7 +6,7 @@ export const ALL_TABS = ['brain', 'search', 'facts', 'hygiene', 'consolidation',
 export type TabId = (typeof ALL_TABS)[number];
 
 /** The parts of a screen that one app has and the other does not (`PRIVATE_PARTS` and `ENGINE_PARTS` of engine_edition.rs). The page asks `has(...)` and never asks which app it is. */
-export const ALL_PARTS = ['knowledge-audit', 'model-consolidation', 'jev', 'scopes', 'measure', 'open-external', 'preset-share', 'setup'] as const;
+export const ALL_PARTS = ['knowledge-audit', 'model-consolidation', 'jev', 'scopes', 'measure', 'open-external', 'preset-share', 'setup', 'usage'] as const; // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: graph-map removed). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
 export type PartId = (typeof ALL_PARTS)[number];
 
 /** What `GET /api/capabilities` answers: which app this is (its name on the screen), the tabs it can serve and the parts it has. */
@@ -21,7 +21,7 @@ export interface Capabilities {
 /** The tabs of the private app. Used when the server does not say (an older build without the route). */
 export const PRIVATE_TABS: TabId[] = ['brain', 'search', 'facts', 'hygiene', 'skills', 'tools', 'connections', 'assistants', 'features', 'recent', 'new', 'import', 'status'];
 /** The parts of the private app, for the same case. */
-export const PRIVATE_PARTS: PartId[] = ['knowledge-audit', 'model-consolidation', 'jev', 'scopes', 'measure', 'open-external', 'preset-share'];
+export const PRIVATE_PARTS: PartId[] = ['knowledge-audit', 'model-consolidation', 'jev', 'scopes', 'measure', 'open-external', 'preset-share', 'usage'];
 
 /** The tab ids of an answer, in window order, and only ids this page knows how to draw. */
 export function orderedTabs(tabs: readonly string[]): TabId[] {

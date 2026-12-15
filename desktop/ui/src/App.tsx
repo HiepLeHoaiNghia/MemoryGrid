@@ -16,6 +16,7 @@ import { ToolsView } from './views/ToolsView'; // plan-exempt — plans/ms-26112
 import { FeaturesView } from './views/FeaturesView'; // plan-exempt — plans/ms-261203-brain-presets/plan.md (Phase 5, approved: APPROVE: build ms-261203-brain-presets)
 import { callApi } from './lib/api'; // plan-exempt — plans/261125-mg-intake-recall-polish (stream C3b)
 import { loadCapabilities, PRIVATE_PARTS, PRIVATE_TABS, type Capabilities, type PartId, type TabId } from './lib/capabilities'; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 3; Phase 24, threshold T57)
+import { servesPart } from './lib/serves-part';
 import { tabForShortcut } from './lib/nav'; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 21, threshold T43; Phase 24)
 import { StatusView } from './views/StatusView';
 import { SetupView } from './views/SetupView';
@@ -81,9 +82,11 @@ export default function App() {
   };
 
   // plan-exempt — plans/261125-mg-intake-recall-polish (stream C2). Counts which tab is opened (the name only); a failure here is ignored on purpose, counting must never disturb the app.
+  // plan-exempt — plans/261214-engine-app-small-fixes/plan.md (F8c): only when the server said it has the `usage` part; the engine app has no such route.
   useEffect(() => {
+    if (!servesPart(caps, 'usage')) return;
     callApi('/api/usage', { method: 'POST', body: { tab } }).catch(() => {});
-  }, [tab]);
+  }, [tab, caps]);
 
   // 0. Ask the server which app this is (the engine app has two tabs, the private app nine). The server may still be starting: ask again for a few seconds,
   // then fall back to the private app's tabs, which is what this page showed before the route existed.
@@ -384,7 +387,7 @@ export default function App() {
       onOpenExternal={has('open-external') ? handleOpenExternal : undefined}
     />
   );
-  const mapView = (
+  const mapView = ( // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: the graph is removed, the Notes screen keeps the list). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
     <NeuralBrainView
       searchResults={results}
       facts={facts}
@@ -395,6 +398,7 @@ export default function App() {
       onSelectSearchResult={(note) => setSelectedNote(note)}
       searchQuery={query}
       onSearchQueryChange={setQuery}
+      dreaming={servesPart(caps, 'model-consolidation')}
     />
   );
 
