@@ -1,5 +1,5 @@
 {
-  "source_sha": "be4f58d9a8d7d4f8325aba95bff3fd9b20f8d3e5",
+  "source_sha": "72a4f5586796d5ea0e1fea0587cca8244c28a9aa",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -200,6 +200,7 @@
     "docs/assets/logo.png",
     "docs/progress-log.md",
     "docs/readme/README.vi.md",
+    "docs/reference.md",
     "LICENSE",
     "package.json",
     "pnpm-lock.yaml",

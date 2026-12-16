@@ -42,8 +42,8 @@ test('in the repository the list is exactly what the declarations give; a change
   assert.notEqual(altered, generateAll(ROOT)[ENGINE_FEATURES_JSON]);
 });
 
-test('in the repository the README table names the same features as the list', () => {
-  const readme = path.join(ROOT, 'scripts', 'engine-export', 'README.engine.md');
+test('in the repository the reference table names the same features as the list', () => { // plan-exempt — plans/261216-readme-restructure/plan.md (Phase 1, T7): the table moved from the README to docs/reference.md
+  const readme = path.join(ROOT, 'scripts', 'engine-export', 'engine-release', 'readme', 'reference.md');
   if (!fs.existsSync(readme)) return;
   const table = fs.readFileSync(readme, 'utf8').split('<!-- features:begin')[1]?.split('<!-- features:end -->')[0] ?? '';
   const fromReadme = [...table.matchAll(/^\| `([a-z0-9-]+)` \|/gm)].map((m) => m[1]);
