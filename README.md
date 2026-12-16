@@ -1,19 +1,17 @@
 <!-- living-docs-exempt — README of the exported engine repository, not a docs/features doc -->
-<h1>
-  <img src="docs/assets/logo-header.png" width="56" height="63" align="absmiddle" alt="MemoryGrid logo: half a brain joined to circuit lines" />
+<h1 align="center">
+  <img src="docs/assets/logo-header.png" width="47" height="64" align="absmiddle" alt="MemoryGrid logo: half a brain joined to circuit lines" />
   MemoryGrid
 </h1>
 
-[![MIT licence](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node 22.16 or newer](https://img.shields.io/badge/node-%3E%3D22.16-3fb950.svg)](docs/reference.md#requirements)
-[![Test](https://github.com/HiepLeHoaiNghia/MemoryGrid/actions/workflows/test.yml/badge.svg)](https://github.com/HiepLeHoaiNghia/MemoryGrid/actions/workflows/test.yml)
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT licence"></a> <a href="docs/reference.md#requirements"><img src="https://img.shields.io/badge/node-%3E%3D22.16-3fb950.svg" alt="Node 22.16 or newer"></a> <a href="https://github.com/HiepLeHoaiNghia/MemoryGrid/actions/workflows/test.yml"><img src="https://github.com/HiepLeHoaiNghia/MemoryGrid/actions/workflows/test.yml/badge.svg" alt="Test"></a></p>
 
 > **A memory for AI coding agents that is a folder of markdown files on your machine.**
 > They search and write your own notes through [MCP](https://modelcontextprotocol.io); a fact that changes keeps its old value with an end date; nothing is written unless you or the agent asks. No account, no cloud, no server to run to get started.
 
-<p><a href="#install-under-1-minute"><strong>Install (under 1 minute)</strong></a> &nbsp;·&nbsp; <a href="#why-i-built-this">Why</a> &nbsp;·&nbsp; <a href="#benchmark">Benchmark</a> &nbsp;·&nbsp; <a href="#limits">Limits</a> &nbsp;·&nbsp; <a href="docs/reference.md">Reference</a></p>
+<p align="center"><a href="#install-under-1-minute"><strong>Install (under 1 minute)</strong></a> &nbsp;·&nbsp; <a href="#why-i-built-this">Why</a> &nbsp;·&nbsp; <a href="#benchmark">Benchmark</a> &nbsp;·&nbsp; <a href="#limits">Limits</a> &nbsp;·&nbsp; <a href="docs/reference.md">Reference</a></p>
 
-<p><sub><strong>English</strong> &nbsp;·&nbsp; <a href="docs/readme/README.vi.md">Tiếng Việt</a> (the first screens, install, benchmark and limits; the full reference is in English)</sub></p>
+<p align="center"><sub><strong>English</strong> &nbsp;·&nbsp; <a href="docs/readme/README.vi.md">Tiếng Việt</a> (the first screens, install, benchmark and limits; the full reference is in English)</sub></p>
 
 Works with **Claude Code** and **omp** (`mg memory connect` was checked against each host's own documentation). For Codex, Cursor, Cline, VS Code and Gemini CLI it prints the common `mcpServers` shape, which is **not checked** against those hosts; any host that runs a stdio command can use it.
 
