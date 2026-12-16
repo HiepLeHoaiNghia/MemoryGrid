@@ -1,18 +1,60 @@
 <!-- living-docs-exempt — README of the exported engine repository, not a docs/features doc -->
-# MemoryGrid engine
+<p align="left">
+  <img src="docs/assets/logo.png" width="68" height="68" alt="MemoryGrid logo: half a brain joined to circuit lines" />
+</p>
 
-A memory for your AI agents: they search and write **your own markdown notes** through [MCP](https://modelcontextprotocol.io), on your machine. No account, no cloud, no server to run to get started.
+# MemoryGrid
 
-- **Plain markdown, one dependency.** Your notes stay files in a folder you choose; the search index is derived from them and can be deleted. In a clean Node 22.16 container with no git and no pnpm, the install took about 1 second and the first search under 0.2 seconds.
-- **Writes are limited.** An agent writes only into four folders of your first writable vault, every write passes a secret scan, and text it has just read cannot be saved back without your confirmation.
-- **Facts keep their history.** When a fact changes, the old value is ended and kept; ask what was true on a day with `as_of` (10 of 10 test scenarios right).
-- **Measure it on your own notes.** `scripts/memory-eval` reports hit@k and MRR with 95% intervals for your own questions.
+[![MIT licence](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node 22.16 or newer](https://img.shields.io/badge/node-%3E%3D22.16-3fb950.svg)](#requirements)
+[![Test](https://github.com/HiepLeHoaiNghia/MemoryGrid/actions/workflows/test.yml/badge.svg)](https://github.com/HiepLeHoaiNghia/MemoryGrid/actions/workflows/test.yml)
+
+> **A memory for AI coding agents that is a folder of markdown files on your machine.**
+> They search and write your own notes through [MCP](https://modelcontextprotocol.io); a fact that changes keeps its old value with an end date; nothing is written unless you or the agent asks. No account, no cloud, no server to run to get started.
+
+<p>
+  <a href="#install-under-1-minute"><strong>Install (under 1 minute)</strong></a> &nbsp;·&nbsp;
+  <a href="#why-i-built-this">Why</a> &nbsp;·&nbsp;
+  <a href="#benchmark">Benchmark</a> &nbsp;·&nbsp;
+  <a href="#limits">Limits</a> &nbsp;·&nbsp;
+  <a href="docs/progress-log.md">Progress log</a>
+</p>
+
+<p>
+  <sub>
+    <strong>English</strong> &nbsp;·&nbsp;
+    <a href="docs/readme/README.vi.md">Tiếng Việt</a> (the first screens, install, benchmark and limits; the full reference is in English)
+  </sub>
+</p>
+
+Works with **Claude Code** and **omp** (`mg memory connect` was checked against each host's own documentation). For Codex, Cursor, Cline, VS Code and Gemini CLI it prints the common `mcpServers` shape, which is **not checked** against those hosts; any host that runs a stdio command can use it.
+
+![Terminal demo: mg memory sample --use, a Vietnamese search that finds the flour supplier, then a fact that changes from MySQL to PostgreSQL and is asked as of March and as of September](docs/assets/demo.gif)
+
+<sub>Real output of `mg memory sample --use`, `mg memory search "bột mì nhà cung cấp"` (3 of 10 results shown), and `mg memory kg add` and `mg memory kg query --as-of=…`; the typing is replayed. A made-up bakery vault of 46 notes in Vietnamese, keyword search only (no Ollama).</sub>
+
+> **Why I built this:** the memory tools I tried wrote things I had never asked for, and when a fact changed the old one stayed next to the new one. One public audit of another memory tool found that [97.8% of 10,134 stored entries were junk](https://github.com/mem0ai/mem0/issues/4573) (one user, one tool; I do not generalise it). So this one writes only when asked, keeps the history of a fact, and can take back what it saved in passing. I make it and I measured it against Basic Memory; [the benchmark](#benchmark) says where it ties and where it loses.
+
+| Without MemoryGrid | With MemoryGrid |
+| --- | --- |
+| An agent saves notes you never asked for | It writes only when the agent or you call a write tool (`memory_capture`, `knowledge_create`), only into four folders, after a secret scan |
+| A fact changes and the old value sits next to the new one | `memory_kg_add` ends the old value the day before the new one starts; `memory_kg_query` with `as_of` answers "what was true on that day" (10 of 10 test scenarios right) |
+| Notes saved in passing pile up | They can be archived after 90 days to `.mg-archive/` and restored byte for byte (`mg memory prune`, `mg memory archive restore`); in a simulation the live notes went from 394 to 128 |
+| Search misses a question that does not repeat the page's words | Keywords plus local vectors (`bge-m3` through Ollama): MRR 0.713 on reworded questions against 0.611 for plain BM25 |
+| Your notes live in someone's database | Plain `.md` files in a folder you own; the index is derived from them and can be deleted |
+| You cannot tell whether search finds your notes | `scripts/memory-eval` reports hit@k and MRR with 95% intervals for your own questions |
+
+## Install (under 1 minute)
+
+Requires **Node.js 22.16 or newer** on macOS or Linux (Windows is untested). The only package installed is `yaml`.
 
 ```bash
-npm install -g memorygrid && memorygrid setup --apply
+npm install -g memorygrid
+memorygrid setup            # shows what it would do
+memorygrid setup --apply    # makes ~/memorygrid-notes, connects the memory server to Claude Code and adds two hooks, for the agents whose command is on your PATH
 ```
 
-[Benchmark](#benchmark) against Basic Memory and others: in English it cannot be told apart from Basic Memory's best mode, in Vietnamese it scored higher on our test, and the section says where it loses. Maintenance is best-effort.
+Measured in a clean `node:22.16.0-slim` container (no git, no pnpm): the install took 1.17 s and the first search 0.07 s. To work on the code instead, clone this repository, run `pnpm install --frozen-lockfile` and `pnpm run install:mg`. The steps in detail, with each host, are [below](#install-in-detail).
 
 ## What the agent gets
 
@@ -37,23 +79,7 @@ The four newest each have a guard of their own. `mg_import` copies the `.md` and
 
 ### A progress log for long-running work
 
-A piece of work that takes weeks needs "where are we" more than it needs a note. Call each one a **project**: it is any named piece of work, such as a game, a trip, a thesis or a tool you are publishing; nothing about it has to be software. `mg progress add tripplan in-progress "built level 3" --metric fps=58` adds ONE line to `progress/tripplan/<machine>.md` in your vault: the date and time, a status (`planned`, `in-progress`, `blocked`, `done`, `note`), one line of text and up to five numbers. The file only ever grows at the end, so writing needs no branch, no pull request and no git at all; it is plain markdown that you can read in any editor. `mg progress list` and `mg progress show <project>` give the last line and how many days ago it was, and mark a project **STALE** when nothing was added for more than 7 days (`--stale-days` changes that). `mg progress import <plan.md> --project <name>` copies the Changelog of an existing plan into the log, and can be run again without adding twice.
-
-**Two computers.** Each computer writes its own file, `progress/<project>/<machine>.md`, so a folder you share through git, Dropbox, iCloud Drive or Syncthing never holds a file that two computers edited, and there is nothing to merge. The machine name is the computer's name made safe (lowercase letters, digits and dashes, at most 40), or the value of `MG_PROGRESS_HOST` if you set it: set it when two of your computers have the same name. Reading puts all the files of a project together, and the latest line by time wins. Older logs kept in one file, `progress/<project>.md`, are still read and are never moved; if you keep one of those in git and write it from two computers, a line `progress/*.md merge=union` in `.gitattributes` makes git keep the lines of both sides instead of reporting a conflict. If a sync tool did make a second copy of a file anyway, the log reads it too and says so in `list`, `show` and the summary: Dropbox ("conflicted copy"), iCloud Drive (`name 2.md`) and Syncthing (`.sync-conflict-`) are recognised. OneDrive adds the computer name to the copy, which cannot be told from a project name, so a OneDrive copy is not recognised; Google Drive was not checked. The folder each computer watches is kept per computer too (`progress/.watch/<machine>.json`), because a folder is a path on one computer.
-
-Agents see it without being asked: the MCP tool `mg_progress` lists every project with its last line and STALE flag (it reads every vault that is switched on), and `mg_progress_add` adds a line (preview first; `apply: true` needs "agents may write"). In a MemoryGrid checkout the SessionStart hook prints the same summary when a session starts. If the vault is a git folder you can ask for a commit at most once an hour: `progress_commit: hourly` on the vault in `vaults.yaml`, or `mg progress sync` by hand. It works the same when you choose the folder with `--root` or `MG_PROGRESS_ROOT`, as long as `vaults.yaml` has a vault at that path with `progress_commit: hourly` (a vault set to `read` too). A folder that no vault names never commits. It commits only `progress/`, never another file you are editing, and never pushes.
-
-**Nobody has to remember to write.** `mg progress watch phim ~/phim/kich-ban` names the folder a project works in (it can be any folder; no git is needed). From then on `mg progress list`, `mg progress show` and the summary an agent sees at session start say how many files changed since the last line, for example "7 files changed since the last line (newest 2026-12-09 09:10): record what they mean with mg_progress_add", and a watched project with no line yet shows as "nothing recorded yet". It only says that something changed, never what it means: the line itself is for you or your agent to write. There is no background process and no model call: the folder is walked when the log is read, skipping `node_modules`, `.git`, `dist`, `build` and hidden names, and stopping at 20,000 files or 300 ms (the answer then says so with a `+`). `mg progress watch <project> --remove` stops it.
-
-**Which project a line belongs to.** With a folder watched, you and your agent do not have to remember the project name: `mg progress add in-progress "built level 3"` (no project) takes it from the folder you are working in, the watched folder that contains it (the deepest one when watched folders nest), and `mg progress where` tells you which. The MCP tool `mg_progress_add` does the same when `project` is left out, using the folder the MCP server was started in; whether your agent starts the server in its working folder is something to check once with a preview (it says where the project came from). A name that is new but looks like an existing project (`trip-plan` when `tripplan` exists, or one letter apart when both names have at least 8 characters) is refused with "did you mean …"; `--new` (or `new: true`) says it is a different project. The rules are fixed, not a model: they cost no tokens and no background process (a call is about as fast as before, measured at 56 ms against 62 ms with 50 projects and 50 watched folders).
-
-**No project at all.** If you do not think in projects, you do not have to. While no folder is watched, a line with no project name, `mg progress add note "call the roofer"`, goes to a project called `general` (`progress/general/<machine>.md`); the command says so, `mg progress where` says so, and the MCP tool `mg_progress_add` previews the same file before anything is written. As soon as you watch a folder, a line with no project name given outside it is refused and the error lists the watched projects and offers `general`, so an agent is asked to choose a project instead of quietly filling `general`. `general` is an ordinary project name: you can always write `mg progress add general note "..."`.
-
-**Asking the agent when its turn ends.** `mg progress nudge` (read only) says whether the folder you are in is a watched project with files changed after its last line, and prints the one sentence to hand an agent: "Files changed in "tripplan" (7 since its last progress line). Before you finish, call mg_progress_add once with …". A hook can use it to ask once, at the end of a turn, instead of hoping the agent remembers. The MemoryGrid repository ships such a hook for omp (`memorygrid-progress-nudge.ts`, installed by `patch-omp.sh`): it asks only when the tool is switched on in the session, at most once for the same changes and twice per session, never in a subagent, and any fault or slow answer means no question. It calls no model itself; the question costs the agent two or three short extra turns. Measured with a real omp on a game folder: of 3 runs with the hook, 2 wrote the line and 1 wrote it into another vault (two servers offered the tool; the hook now names the right one); the run without the hook and a read-only run wrote none.
-
-**The nudge and the write switch.** The sentence the nudge hands over tells an agent to call `mg_progress_add`, and that tool refuses to write while "agents may write" is off (`mg memory agent-write`). So with the switch off, `mg progress nudge` asks nobody: it prints `{"nudge":false,"reason":"agent-write-off","project":"tripplan"}`, and in plain text says that files changed in the project and how to turn the switch on, so a hook such as the omp one stays silent instead of spending two or three turns on a refusal. The switch is read at every call. Where nothing would have been asked (no file changed, or a folder outside every watched one) the answer is the old `{"nudge":false}` with no reason. An agent that has a shell can still run `mg progress add` itself; the switch has always only stopped an agent that has MCP alone.
-
-**The progress screen.** The engine app has a screen called "Progress" (group "Notes", ⌘4). It lists every project of `mg progress list`, what needs a look first at the top (blocked, then overdue, then in progress and planned, then watched with no line yet, then done), the last line with its age and vault, "N files changed since the last line" when `mg` counted some, and one sentence when a sync tool made copies of progress files. A project that is watched and has no line yet says "Nothing recorded yet" and shows no count of files: until there is a line, `mg` counts every file it reaches, and that number means nothing. Under the list are two forms and the "agents may write" switch. **Add a progress line** takes a project, a status and one line of text (up to 300 characters, kept as typed: a text that starts with `-` or looks like an option is stored as it is). **Watch a folder** takes a project and the absolute path of a folder; a project that is watched shows "Stop watching". Every write names the vault it goes to and the screen never picks one for you: a project that already lives in a vault is written there, a new project goes to the vault you choose, and without a choice nothing is written. A new name that looks like an existing project (`tripplan` and `trip-plan`, even in another vault) is refused with "did you mean", and the screen offers "This is a new project, add it". There is no button to commit `progress/`: use `mg progress sync`. The private app does not have this screen.
+A piece of work that takes weeks needs "where are we" more than it needs a note. `mg progress add tripplan in-progress "built level 3"` adds one line to `progress/tripplan/<machine>.md` in your vault; `mg progress list` shows the last line of every project and marks one STALE after 7 days; the MCP tools `mg_progress` and `mg_progress_add` let an agent read and add lines (a preview first, and only while "agents may write" is on). Each computer writes its own file, so a folder shared through git, Dropbox or iCloud never holds a file that two computers edited. The full text (watched folders, which project a line belongs to, the nudge at the end of a turn, the progress screen) is in [docs/progress-log.md](docs/progress-log.md).
 
 When an agent applies one of these changes, the app tells you: a small notice ("Trợ lý vừa gia hạn 2 ghi chú cũ lúc 14:03") with a button to refresh the page you are looking at, which does not change by itself. There is no sound, no focus change and no system notification. The app reads the last changes from `~/.config/memorygrid/agent-writes.jsonl`, which `mg memory agent-write status` also shows.
 
@@ -96,7 +122,7 @@ Not in: policies, or any agent configuration besides the learn skill and the hoo
 - **pnpm 10** only to work on the code from a clone (the version is in `package.json`); installing the package needs only npm. The only package installed is `yaml`.
 - macOS or Linux. The author uses it on macOS (Apple silicon). The test workflow (`.github/workflows/test.yml`) runs the tests on Ubuntu and macOS with Node 22.16, the newest 22, and 24, each on its own GitHub-hosted system; the Actions tab shows whether it passed. Windows is not supported and has not been tried.
 
-## Install
+## Install in detail
 
 1. `npm install -g memorygrid` puts two commands on your PATH, `mg` and `memorygrid` (if another program called `mg` is already there, such as the Mg editor, use the long name; this page writes `mg`).
 2. To work on the code instead, clone this repository: `pnpm install --frozen-lockfile`, then `pnpm run install:mg`, which puts `mg` on your PATH and records the checkout (`~/.config/memorygrid/root`).
@@ -118,7 +144,7 @@ A desktop app over the same notes and the same tools, for **macOS on Apple silic
 3. **The app is not signed with an Apple Developer ID and is not notarised** (it is ad-hoc signed), so macOS blocks the first start of a downloaded copy. Open it with right-click, **Open**, or remove the quarantine mark once: `xattr -d com.apple.quarantine "/Applications/MemoryGrid Engine.app"`.
 4. The first screen asks for your notes folder and checks [Ollama](https://ollama.com) with `bge-m3` (a button runs `ollama pull bge-m3`, about 1.2 GB; the app never installs Ollama itself).
 
-The screens are in Vietnamese. The tabs: search, map of the notes, facts, hygiene (broken links, exact duplicates, long-untouched notes, and the old notes worth a look first, with "I looked, it still holds" that only changes a file's modification date and can be undone), consolidation (near-duplicate groups; the places where facts or notes may disagree, a difference in values or numbers and not a verdict; and the topics that keep coming back in your notes, for each of which your own model can propose ONE lesson after you have seen the exact text that would be sent), skills (a health table, measuring a skill with your own model, learned skills), features (what this engine has, read only), recent notes, new note, import (copies the `.md` and `.txt` files of a folder into your notes after a preview, never overwriting; the same as `mg memory import <folder>`), connect an agent (also switches on the two hooks, with a preview and a copy of the file first), and status.
+The screens are in English or Vietnamese: the app follows your system language (Vietnamese when it starts with `vi`, English otherwise), and the Status tab has a switch. The tabs: search, map of the notes, facts, hygiene (broken links, exact duplicates, long-untouched notes, and the old notes worth a look first, with "I looked, it still holds" that only changes a file's modification date and can be undone), consolidation (near-duplicate groups; the places where facts or notes may disagree, a difference in values or numbers and not a verdict; and the topics that keep coming back in your notes, for each of which your own model can propose ONE lesson after you have seen the exact text that would be sent), skills (a health table, measuring a skill with your own model, learned skills), features (what this engine has, read only), recent notes, new note, import (copies the `.md` and `.txt` files of a folder into your notes after a preview, never overwriting; the same as `mg memory import <folder>`), connect an agent (also switches on the two hooks, with a preview and a copy of the file first), and status.
 
 To see every tab with something in it before you have notes of your own, `mg memory sample --use` (or the "Xem thử với kho mẫu" block in the status tab) writes a small made-up vault, a bakery with about 45 notes, and adds it to your vaults file as one entry named `sample`; `mg memory sample --drop` removes exactly that entry. It plants what the tabs look for: 3 broken links, 2 pairs of identical notes, old notes, 3 pairs of notes that give different numbers, a fact with two values, a fresh and a stale learned skill, and a folder of 3 notes to try the import on. It never writes into a folder that has other files in it.
 
@@ -194,7 +220,7 @@ Method, every number with its interval, the commands to run it again and everyth
 
 - **Search.** The benchmark is one corpus of English documentation, run on one machine. MemoryGrid and Basic Memory used different embedding models on different hardware (`bge-m3` through Ollama on the author's Mac; Basic Memory's own model on CPU in a container), which can change the order of the two.
 - **Questions with no answer.** Search returns the closest notes even when none answers. Cutting results by `coverage` lost more correct answers than it removed wrong ones, so MemoryGrid labels them instead.
-- **The desktop app** is a beta, for macOS on Apple silicon only, and is **not signed or notarised**: macOS blocks the first start of a downloaded copy until you open it with right-click, Open. Its screens are in Vietnamese.
+- **The desktop app** is a beta, for macOS on Apple silicon only, and is **not signed or notarised**: macOS blocks the first start of a downloaded copy until you open it with right-click, Open. It was **not checked on a clean Mac**: the first launch, the Gatekeeper steps above, the update from one version to the next and the uninstall were not tried on a machine that never ran it. What was checked, on the author's Mac against a temporary home folder: its routes with a script of about 180 checks (a few were still failing or open when this was written), all 12 screens of the side bar in a headless browser, and a Claude Code session using the server inside the app.
 - **Windows** is not supported: it is untested. **Linux** is checked by the test workflow (see Requirements), not by the author's daily use.
 - **Secrets.** The write gate refuses known token formats and common credential patterns (a database URL with a password, `password = value`, an `Authorization: Bearer` header). It is a set of patterns, not a promise that every secret is caught.
 

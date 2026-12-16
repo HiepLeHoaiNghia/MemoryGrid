@@ -12,6 +12,7 @@
 // Without MG_MEMORY_EMBED_MODEL the server is keyword-only and needs no model and no network.
 // Several folders: list them in ~/.config/memorygrid/vaults.yaml (see vaults.mjs); results then carry <vault>/<path>.
 
+import './quiet-sqlite-warning.mjs'; // plan 261212-engine-oss-launch (Phase 6): first, so it is in place before node:sqlite loads when the server is started directly
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

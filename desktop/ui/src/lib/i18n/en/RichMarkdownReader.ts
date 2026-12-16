@@ -9,4 +9,5 @@ export default {
   'Đã chép': 'Copied',
   'Chép': 'Copy',
   'THÔNG TIN TÀI LIỆU': 'DOCUMENT INFO',
+  'Ghi chú này chủ yếu là HTML nên đang hiện dạng Raw; bấm "Rich view" để thử xem dạng đọc.': 'This note is mostly HTML, so it opens as Raw; press "Rich view" to try the reading view.',
 } as Record<string, string>;

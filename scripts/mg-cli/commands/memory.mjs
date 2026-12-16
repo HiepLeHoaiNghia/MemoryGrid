@@ -385,7 +385,7 @@ async function serve(rest) {
   await import('../../memory-core/serve.mjs');
 }
 
-const SUBCOMMANDS = { status, init, vaults: vaultsCmd, connect, tools, serve, search: manual('search'), get: manual('get'), capture: manual('capture'), reindex: manual('reindex'), kg, hygiene, consolidate: consolidateCmd, dream: dreamCmd, import: importCmd, review: reviewCmd, conflicts: conflictsCmd, lesson: lessonCmd, sample: sampleCmd, skills, hook, 'agent-write': agentWriteCmd, prune: pruneCmd, archive: archiveCmd };
+const SUBCOMMANDS = { status, init, vaults: vaultsCmd, connect, tools, serve, search: manual('search'), get: manual('get'), capture: manual('capture'), reindex: manual('reindex'), kg, hygiene, consolidate: consolidateCmd, dream: dreamCmd, import: importCmd, review: reviewCmd, conflicts: conflictsCmd, lesson: lessonCmd, sample: sampleCmd, skills, hook, 'agent-write': agentWriteCmd, prune: pruneCmd, archive: archiveCmd }; // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: `mg memory map` is removed). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
 
 export async function runMemoryCommand(sub, rest = []) {
   const run = SUBCOMMANDS[sub];

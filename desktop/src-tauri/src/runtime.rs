@@ -153,7 +153,7 @@ async fn open_file_handler(
 ) -> (StatusCode, Json<serde_json::Value>) {
     match mcp_bridge::open_file(&payload.path) {
         Ok(_) => (StatusCode::OK, Json(serde_json::json!({ "status": "ok" }))),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": e }))),
+        Err(e) => (StatusCode::from_u16(e.status()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), Json(serde_json::json!({ "error": e.message() }))),
     }
 }
 
@@ -789,7 +789,7 @@ async fn consolidate_handler() -> (StatusCode, Json<serde_json::Value>) {
         Ok(groups) => (StatusCode::OK, Json(groups)),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({ "error": e }))),
     }
-}
+} // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: the map handler is removed). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
 
 // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 14b, T18); living-docs-exempt — see the plan
 /// `GET /api/dream`: the topics that come back in the person's own notes (`mg memory dream --json`).
@@ -1080,6 +1080,7 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         .route("/api/read-file", get(read_file_handler))
         .route("/api/usage", post(usage_handler))
         .route("/api/brain", get(brain_handler))
+        // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6). risk-approval: skipped — the owner sent APPROVE: build 261215-brain-map-2d in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
         .route("/api/hygiene", get(hygiene_handler))
         .route("/api/consolidate", get(consolidate_handler))
         .route("/api/dream", get(dream_handler))

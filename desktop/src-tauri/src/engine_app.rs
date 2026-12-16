@@ -263,6 +263,15 @@ struct VaultBody {
     lang: Option<String>,
 }
 
+/// `mg memory init` never overwrites a `vaults.yaml`; that refusal is a conflict the person can act on (add a vault instead), not a server error.
+fn init_failure(why: &str) -> (StatusCode, String) {
+    if why.contains("already exists; init never overwrites it") {
+        (StatusCode::CONFLICT, "a notes folder is already set up; add another one in the vaults list".to_string())
+    } else {
+        (StatusCode::INTERNAL_SERVER_ERROR, why.to_string())
+    }
+}
+
 async fn vault_handler(Json(body): Json<VaultBody>) -> Reply {
     if !ENGINE_EDITION {
         return not_here();
@@ -277,7 +286,8 @@ async fn vault_handler(Json(body): Json<VaultBody>) -> Reply {
     };
     let root = mcp_bridge::resolve_mg_repo_root();
     if let Err((_, why)) = mg_memory_text(&root, &["init".to_string(), "--into".to_string(), dir.display().to_string()]).await {
-        return fail(StatusCode::INTERNAL_SERVER_ERROR, why);
+        let (status, why) = init_failure(&why);
+        return fail(status, why);
     }
     // The first look at the folder builds the index; do it now so the first search is not the slow one.
     let _ = mg_memory(&root, &["reindex".to_string(), "--json".to_string()]).await;
@@ -801,6 +811,17 @@ pub fn routes<S: Clone + Send + Sync + 'static>() -> Router<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // plan-exempt — plans/261214-engine-app-small-fixes/plan.md (F3); living-docs-exempt — see the plan
+    #[test]
+    fn an_init_that_refuses_because_the_vaults_file_exists_is_a_409_and_any_other_failure_stays_a_500() {
+        let (s, why) = init_failure("mg: /h/.config/memorygrid/vaults.yaml already exists; init never overwrites it (edit it, or move it away first)");
+        assert_eq!(s, StatusCode::CONFLICT);
+        assert_eq!(why, "a notes folder is already set up; add another one in the vaults list");
+        let (s2, why2) = init_failure("mg: the disk is full");
+        assert_eq!(s2, StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(why2, "mg: the disk is full");
+    }
 
     fn tmp(name: &str) -> PathBuf {
         let p = std::env::temp_dir().join(format!("mg-engine-app-{name}-{}", std::process::id()));

@@ -31,11 +31,19 @@ export function textRules(text, homeRe, denyNames) {
 }
 export const homeRegex = (home) => (home ? new RegExp(home.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) : null);
 
-/** The leak gate: home path, secrets, denied names. Returns [{ rel, rule }]; never returns the matched text. */
+/** The path with every denied name replaced by `<name>`, so a violation about a path never prints the name it found. */
+const maskNames = (rel, denyNames) => denyNames.reduce((s, n) => s.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '<name>'), rel);
+
+/**
+ * The leak gate: home path, secrets, denied names in a file body, and denied names in a file path (plans/261216-leak-gate-path, found 2026-12-16: a name put back in a file NAME passed the gate).
+ * Returns [{ rel, rule }]; never returns the matched text (a path violation carries the path with the name masked).
+ */
 export function leakGate(source, files, { home, denyNames }) {
   const homeRe = homeRegex(home);
   const violations = [];
   for (const { rel, from } of files) {
+    const lowRel = rel.toLowerCase();
+    if (denyNames.some((n) => lowRel.includes(n))) violations.push({ rel: maskNames(rel, denyNames), rule: 'denied-name-in-path' });
     const text = readText(path.join(source, from));
     if (text === null) continue;
     for (const rule of textRules(text, homeRe, denyNames)) violations.push({ rel, rule });

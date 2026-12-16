@@ -559,12 +559,12 @@ pub fn read_file_content(path: &str) -> Result<String, String> {
 /// request; without this they served any file of the disk (`/etc/hosts`, a key in `~/.ssh`) to whoever could call the port.
 fn confine(root: &std::path::Path, path: &str) -> Result<std::path::PathBuf, String> {
     let target = resolve_against(root, path);
-    let real_root = fs::canonicalize(root).map_err(|e| format!("Không đọc được thư mục gốc {}: {e}", root.display()))?;
-    let real = fs::canonicalize(&target).map_err(|e| format!("Không thể đọc file {}: {e}", target.display()))?;
+    let real_root = fs::canonicalize(root).map_err(|e| format!("cannot read the root folder {}: {e}", root.display()))?;
+    let real = fs::canonicalize(&target).map_err(|e| format!("cannot read the file {}: {e}", target.display()))?;
     if real.starts_with(&real_root) {
         Ok(real)
     } else {
-        Err(format!("Đường dẫn nằm ngoài kho ghi chú, không đọc: {path}"))
+        Err(format!("the path is outside the notes folder, not read: {path}"))
     }
 }
 
@@ -637,16 +637,43 @@ fn walk_count_md(dir: &std::path::Path) -> usize {
     count
 }
 
-pub fn open_file(path: &str) -> Result<(), String> {
-    if path.trim().is_empty() {
-        return Err("Path is empty".to_string());
+/// Why a file was not opened. Each reason is one HTTP status, so a refusal is a 4xx and only a failure to start the program is a 500.
+#[derive(Debug, PartialEq)]
+pub enum OpenError {
+    Empty,
+    /// Outside the notes folder, or not there: the same answer for both, so the route does not tell which paths of the disk exist.
+    NotFound(String),
+    Failed(String),
+}
+
+impl OpenError {
+    pub fn status(&self) -> u16 {
+        match self {
+            OpenError::Empty => 400,
+            OpenError::NotFound(_) => 404,
+            OpenError::Failed(_) => 500,
+        }
     }
-    let target = confine(&resolve_mg_repo_root(), path)?;
-    Command::new("open")
-        .arg(&target)
-        .spawn()
-        .map_err(|e| format!("Failed to open file: {e}"))?;
-    Ok(())
+    pub fn message(&self) -> String {
+        match self {
+            OpenError::Empty => "path is empty".to_string(),
+            OpenError::NotFound(path) => format!("not found: {path}"),
+            OpenError::Failed(why) => format!("failed to open the file: {why}"),
+        }
+    }
+}
+
+/// Opens `path` (inside the notes folder of `root`) with `launch`; the program is never started for a path that `confine` refused.
+pub fn open_file_in(root: &std::path::Path, path: &str, launch: &dyn Fn(&std::path::Path) -> std::io::Result<()>) -> Result<(), OpenError> {
+    if path.trim().is_empty() {
+        return Err(OpenError::Empty);
+    }
+    let target = confine(root, path).map_err(|_| OpenError::NotFound(path.to_string()))?;
+    launch(&target).map_err(|e| OpenError::Failed(e.to_string()))
+}
+
+pub fn open_file(path: &str) -> Result<(), OpenError> {
+    open_file_in(&resolve_mg_repo_root(), path, &|target| Command::new("open").arg(target).spawn().map(|_| ()))
 }
 
 // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 8, T12); living-docs-exempt — see the plan
@@ -1871,6 +1898,41 @@ console.log(JSON.stringify({ count: 3, facts: [
         let _ = fs::remove_dir_all(&base);
     }
 
+    // plan-exempt — plans/261214-engine-app-small-fixes/plan.md (F1); living-docs-exempt — see the plan
+    #[test]
+    fn a_refused_open_is_a_404_or_a_400_in_english_and_never_starts_the_program() {
+        let base = std::env::temp_dir().join(format!("test_open_{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let vault = base.join("vault");
+        let outside = base.join("outside");
+        fs::create_dir_all(vault.join("knowledge")).unwrap();
+        fs::create_dir_all(&outside).unwrap();
+        fs::write(vault.join("knowledge/a.md"), "inside").unwrap();
+        fs::write(outside.join("s.txt"), "outside").unwrap();
+        let started = std::cell::RefCell::new(Vec::<std::path::PathBuf>::new());
+        let launch = |p: &std::path::Path| -> std::io::Result<()> {
+            started.borrow_mut().push(p.to_path_buf());
+            Ok(())
+        };
+        let outside_abs = outside.join("s.txt").to_string_lossy().to_string();
+        for bad in ["/etc/hosts", "../outside/s.txt", "knowledge/missing.md", outside_abs.as_str()] {
+            let e = open_file_in(&vault, bad, &launch).unwrap_err();
+            assert_eq!(e.status(), 404, "{bad}");
+            assert_eq!(e.message(), format!("not found: {bad}"), "{bad}");
+            assert!(e.message().is_ascii(), "the sentence is English: {}", e.message());
+        }
+        let empty = open_file_in(&vault, "   ", &launch).unwrap_err();
+        assert_eq!(empty.status(), 400);
+        assert_eq!(empty.message(), "path is empty");
+        assert!(started.borrow().is_empty(), "no program was started for a refused path");
+        // the other side: a file inside the notes folder is still opened, and a failure to start the program stays a 500
+        open_file_in(&vault, "knowledge/a.md", &launch).unwrap();
+        assert_eq!(started.borrow().len(), 1);
+        let boom = open_file_in(&vault, "knowledge/a.md", &|_: &std::path::Path| Err(std::io::Error::new(std::io::ErrorKind::Other, "boom"))).unwrap_err();
+        assert_eq!(boom.status(), 500);
+        assert!(boom.message().contains("boom"));
+        let _ = fs::remove_dir_all(&base);
+    }
+
     // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 8, T12/T12b); living-docs-exempt — see the plan
     #[tokio::test]
     async fn hygiene_and_consolidation_are_what_mg_prints_and_a_failing_mg_is_an_error_never_an_invented_report() {
@@ -1893,7 +1955,7 @@ else { console.error('unexpected: ' + a); process.exit(2); }
         let broken = fake_mg_root("hygiene_fail", "console.error('.mg-hygiene.yaml: unknown key \"stale_dayz\"'); process.exit(1);\n");
         assert_eq!(get_hygiene_report_at(&broken).await.unwrap_err(), ".mg-hygiene.yaml: unknown key \"stale_dayz\"");
         let _ = fs::remove_dir_all(&broken);
-    }
+    } // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: the map tests are removed with the map). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
 
     // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 10, T14); living-docs-exempt — see the plan
     #[tokio::test]

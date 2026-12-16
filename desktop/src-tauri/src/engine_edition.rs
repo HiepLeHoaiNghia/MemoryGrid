@@ -31,8 +31,9 @@ pub const PRIVATE_TABS: [&str; 13] = ["brain", "search", "facts", "hygiene", "sk
 /// `progress` is the progress log screen (plan 261210-progress-screen, Phase 2); only the engine app has it, by the owner's decision.
 pub const ENGINE_TABS: [&str; 15] = ["brain", "search", "facts", "hygiene", "skills", "tools", "connections", "assistants", "features", "recent", "new", "import", "connect", "progress", "status"];
 
+// plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: the part `graph-map` and the route `/api/brain/map` are removed). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
 /// The parts of a screen that are not a tab of their own, and that this build has. A part the page does not find in the list is not drawn.
-pub const PRIVATE_PARTS: [&str; 7] = ["knowledge-audit", "model-consolidation", "jev", "scopes", "measure", "open-external", "preset-share"];
+pub const PRIVATE_PARTS: [&str; 8] = ["knowledge-audit", "model-consolidation", "jev", "scopes", "measure", "open-external", "preset-share", "usage"];
 pub const ENGINE_PARTS: [&str; 3] = ["setup", "preset-share", "open-external"];
 
 /// The parts this build has.
@@ -148,10 +149,20 @@ pub async fn capabilities_handler() -> Json<Value> {
     Json(json!({ "edition": if ENGINE_EDITION { "engine" } else { "private" }, "name": if ENGINE_EDITION { "MemoryGrid Engine" } else { "MemoryGrid" }, "tabs": tabs(ENGINE_EDITION), "parts": parts(ENGINE_EDITION) }))
 }
 
+/// With no `vaults.yaml` `mg` reads its own folder as a vault named `(default)`; in the app that folder is the bundled engine, not the person's notes, so none is listed and `configured` says so.
+fn without_default_vault(mut body: Value) -> Value {
+    if body.get("file").is_some_and(Value::is_null) {
+        body["vaults"] = json!([]);
+        body["all"] = json!([]);
+        body["configured"] = json!(false);
+    }
+    body
+}
+
 /// `GET /api/status`: `mg memory status --json` (the vaults, their file counts, whether search by meaning is on).
 pub async fn status_handler() -> (StatusCode, Json<Value>) {
     match mg_memory(&mcp_bridge::resolve_mg_repo_root(), &["status".to_string(), "--json".to_string()]).await {
-        Ok(body) => (StatusCode::OK, Json(body)),
+        Ok(body) => (StatusCode::OK, Json(without_default_vault(body))),
         Err((_, why)) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": why }))),
     }
 }
@@ -304,6 +315,18 @@ pub async fn get_at(root: &std::path::Path, path: &str) -> Result<String, (Statu
 mod tests {
     use super::*;
 
+    // plan-exempt — plans/261214-engine-app-small-fixes/plan.md (F4); living-docs-exempt — see the plan
+    #[test]
+    fn without_a_vaults_file_the_status_lists_no_vault_and_with_one_it_is_unchanged() {
+        let none = json!({ "file": null, "search": {}, "vaults": [{ "name": "(default)", "path": "/app/engine", "files": 12 }], "all": [{ "name": "(default)" }] });
+        let out = without_default_vault(none);
+        assert_eq!(out["vaults"], json!([]));
+        assert_eq!(out["all"], json!([]));
+        assert_eq!(out["configured"], json!(false));
+        let some = json!({ "file": "/h/.config/memorygrid/vaults.yaml", "vaults": [{ "name": "notes", "path": "/n", "files": 3 }] });
+        assert_eq!(without_default_vault(some.clone()), some, "a vaults file exists: the answer is not touched");
+    }
+
     #[test]
     fn only_a_plain_skill_folder_reaches_the_shipped_skill_text() {
         assert_eq!(shipped_skill_doc(".agents/skills/memory-recall/SKILL.md"), Some(".agents/skills/memory-recall/SKILL.md"));
@@ -362,6 +385,25 @@ if (sub === 'search') {
         for path in ["/api/agent-write/", "/api/agent-write/on", "/api/agent-writes", "/api/agent"] {
             assert!(!route_allowed(true, path), "{path} must be a 404 in the engine app");
         }
+    }
+
+    // plan-exempt — plans/261214-engine-app-small-fixes/plan.md (F8a); living-docs-exempt — see the plan
+    #[test]
+    fn the_usage_count_is_a_part_of_the_private_app_only() {
+        assert!(parts(false).contains(&"usage"), "the private app counts the tabs that are opened");
+        assert!(!parts(true).contains(&"usage"), "the engine app has no such route, so the page must not be told to ask");
+        assert!(!route_allowed(true, "/api/usage") && !route_allowed(true, "/api/dreaming/status"), "the two routes stay a 404 in the engine app");
+    }
+
+    // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6, T6b); living-docs-exempt — see the plan
+    // risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
+    #[test]
+    fn the_graph_of_the_notes_is_gone_from_both_apps() {
+        assert!(!parts(true).contains(&"graph-map") && !parts(false).contains(&"graph-map"), "no app is told to draw a graph");
+        assert_eq!(ENGINE_PARTS.len(), 3);
+        assert_eq!(ENGINE_ROUTES.len(), 33);
+        assert!(!route_allowed(true, "/api/brain/map"), "the route is a 404 in the engine app");
+        assert!(route_allowed(true, "/api/brain"), "the list of the Notes screen keeps its route");
     }
 
     // plan-exempt — plans/261210-progress-screen/plan.md (Phase 1, T300): the engine app answers exactly the progress routes, and not a route that was dropped (the commit button).
