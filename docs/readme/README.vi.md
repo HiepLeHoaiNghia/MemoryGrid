@@ -21,9 +21,9 @@
 
 Chạy được với **Claude Code** và **omp** (lệnh `mg memory connect` đã được đối chiếu với tài liệu của chính từng host). Với Codex, Cursor, Cline, VS Code và Gemini CLI, lệnh chỉ in ra dạng `mcpServers` thông dụng và dạng này **chưa được kiểm tra** với các host đó; host nào chạy được một lệnh stdio cũng dùng được.
 
-![Demo trong terminal: mg memory sample --use, một lần tìm bằng tiếng Việt thấy nhà cung cấp bột, rồi một sự thật đổi từ MySQL sang PostgreSQL và được hỏi theo tháng 3 và tháng 9](../../docs/assets/demo.gif)
+![Demo trong terminal: một lần tìm trong ghi chú runbook thấy runbook sao lưu đầu tiên, rồi một sự thật đổi từ MySQL sang PostgreSQL và được hỏi theo tháng 3 và tháng 9](../../docs/assets/demo.gif)
 
-<sub>Đầu ra thật của `mg memory sample --use`, `mg memory search "bột mì nhà cung cấp"` (hiện 3 trong 10 kết quả) và `mg memory kg add`, `mg memory kg query --as-of=…`; phần gõ phím được phát lại. Một kho giả định gồm 46 ghi chú tiếng Việt về một tiệm bánh, chỉ tìm theo từ khóa (không dùng Ollama).</sub>
+<sub>Đầu ra thật của `mg memory search "what to do when the nightly dump fails"` (hiện 3 trong 7 kết quả) và `mg memory kg add`, `mg memory kg query --as-of=…`; phần gõ phím được phát lại. Một kho giả định gồm 8 ghi chú của một nhóm nhỏ (runbook, quyết định, nhật ký), bằng tiếng Anh, chỉ tìm theo từ khóa (không dùng Ollama).</sub>
 
 > **Vì sao tôi làm ra nó:** các công cụ bộ nhớ tôi từng thử ghi những thứ tôi không yêu cầu, và khi một sự thật đổi thì bản cũ vẫn nằm cạnh bản mới. Một người đã kiểm toán một công cụ bộ nhớ khác và thấy [97,8% trong 10.134 mục đã lưu là rác](https://github.com/mem0ai/mem0/issues/4573) (một người, một công cụ; tôi không suy ra cho mọi công cụ). Vì vậy công cụ này chỉ ghi khi được yêu cầu, giữ lịch sử của một sự thật, và có thể thu hồi những gì đã lưu tiện tay. Tôi là người làm ra nó và tôi đã đo nó với Basic Memory; phần [đo kiểm](#đo-kiểm) nói rõ chỗ hòa và chỗ thua.
 

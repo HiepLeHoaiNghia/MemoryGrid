@@ -1,5 +1,5 @@
 {
-  "source_sha": "72a4f5586796d5ea0e1fea0587cca8244c28a9aa",
+  "source_sha": "88abafeff6b547493f3397605aa1915dd6fa96f9",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -197,6 +197,7 @@
     "desktop/ui/tsconfig.json",
     "desktop/ui/vite.config.ts",
     "docs/assets/demo.gif",
+    "docs/assets/logo-header.png",
     "docs/assets/logo.png",
     "docs/progress-log.md",
     "docs/readme/README.vi.md",
