@@ -1,6 +1,6 @@
 <!-- living-docs-exempt — README of the exported engine repository, not a docs/features doc -->
 <h1>
-  <img src="docs/assets/logo.png" width="56" height="56" align="absmiddle" alt="MemoryGrid logo: half a brain joined to circuit lines" />
+  <img src="docs/assets/logo-header.png" width="56" height="63" align="absmiddle" alt="MemoryGrid logo: half a brain joined to circuit lines" />
   MemoryGrid
 </h1>
 
@@ -17,9 +17,9 @@
 
 Works with **Claude Code** and **omp** (`mg memory connect` was checked against each host's own documentation). For Codex, Cursor, Cline, VS Code and Gemini CLI it prints the common `mcpServers` shape, which is **not checked** against those hosts; any host that runs a stdio command can use it.
 
-![Terminal demo: mg memory sample --use, a Vietnamese search that finds the flour supplier, then a fact that changes from MySQL to PostgreSQL and is asked as of March and as of September](docs/assets/demo.gif)
+![Terminal demo: a search over runbook notes finds the backup runbook first, then a fact that changes from MySQL to PostgreSQL and is asked as of March and as of September](docs/assets/demo.gif)
 
-<sub>Real output of `mg memory sample --use`, `mg memory search "bột mì nhà cung cấp"` (3 of 10 results shown), and `mg memory kg add` and `mg memory kg query --as-of=…`; the typing is replayed. A made-up bakery vault of 46 notes in Vietnamese, keyword search only (no Ollama).</sub>
+<sub>Real output of `mg memory search "what to do when the nightly dump fails"` (3 of 7 results shown), and `mg memory kg add` and `mg memory kg query --as-of=…`; the typing is replayed. A made-up vault of 8 notes of a small team (runbooks, decisions, a journal), keyword search only (no Ollama).</sub>
 
 ```mermaid
 flowchart LR
