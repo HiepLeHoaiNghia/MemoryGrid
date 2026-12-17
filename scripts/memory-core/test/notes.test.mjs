@@ -286,6 +286,13 @@ test('the helpers behave on odd input', () => {
   assert.deepEqual(NOTE_TYPES, ['knowledge', 'convention', 'workflow', 'reference', 'other']);
 });
 
+// plan-exempt — plans/261217-codeql-triage/plan.md (Phase 1, T2): a comment nested in a comment is taken out whole.
+test('T2: leadSummary leaves no comment opener behind, even when one comment is nested in another', () => {
+  assert.equal(leadSummary('# T\n\n<!<!-- a -->-- b -->text\n\n## A'), 'text');
+  assert.equal(leadSummary('# T\n\n<!<!<!-- a -->-- b -->-- c -->text\n\n## A'), 'text');
+  assert.ok(!leadSummary('# T\n\n<!<!-- a -->-- b -->\n').includes('<!--'));
+});
+
 test('memory_capture: kind lesson writes one line to learning/learned.md and no note; decision, fact and note are notes with the kind in the header; another kind is refused', async () => {
   // plan-exempt — plans/ms-261201-engine-public-ready/plan.md (C6, decided 2026-12-03): the learned_add tool became kind: lesson of memory_capture.
   await withBackend(async (backend, root) => {

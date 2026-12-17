@@ -27,13 +27,17 @@ export function hasHtml(line: string): boolean {
 
 /** The line with the tags taken out and the text kept; code spans untouched. */
 export function stripHtml(line: string): string {
+  // plan-exempt — plans/261217-codeql-triage/plan.md (Phase 1, T3): the cleaning runs until nothing changes, so what one pass leaves cannot form a comment or a tag again.
+  const once = (part: string): string => part
+    .replace(COMMENT_G, '')
+    .replace(IMG_G, (img) => { const m = ALT.exec(img); return m ? (m[1] ?? m[2] ?? '') : ''; })
+    .replace(TAG_G, '')
+    .replace(/\s{2,}/g, ' ');
   const out = split(line).map((part, i) => {
     if (i % 2 === 1) return part;
-    return part
-      .replace(COMMENT_G, '')
-      .replace(IMG_G, (img) => { const m = ALT.exec(img); return m ? (m[1] ?? m[2] ?? '') : ''; })
-      .replace(TAG_G, '')
-      .replace(/\s{2,}/g, ' ');
+    let cur = part;
+    for (let pass = 0; pass < 20; pass += 1) { const next = once(cur); if (next === cur) break; cur = next; }
+    return cur;
   });
   return out.join('').trim();
 }
