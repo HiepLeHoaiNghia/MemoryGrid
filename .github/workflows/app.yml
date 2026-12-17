@@ -1,8 +1,8 @@
 # The desktop app of the engine: a .dmg built on a macOS (Apple silicon) runner (plan ms-261204-engine-app in MemoryGrid, Phase 13).
 # This file is shipped from MemoryGrid by `mg engine sync`; edit it there, not here.
 #
-# Three doors: a push to `develop` that touches the app (builds, keeps the .dmg as a workflow artifact for 14 days), a manual run, and the Release workflow
-# (it calls this one with the tag of the release that release-please has just made; the .dmg and its SHA-256 are then attached to that release).
+# Two doors: a push to `develop` that touches the app (builds, keeps the .dmg as a workflow artifact for 14 days), and a manual run (Actions, App, Run workflow). A manual run with the tag of a release
+# attaches the .dmg and its SHA-256 to that release. The Release workflow does not call this one: the app is unsigned and not yet checked on a clean Mac, so the owner decides when to build it.
 # Not signed with an Apple Developer ID and not notarised: the app is ad-hoc signed, so macOS asks the person to open it with right-click, Open (see README).
 name: App
 
@@ -11,10 +11,9 @@ on:
     branches: [develop]
     paths: ['desktop/**', 'scripts/memory-core/**', '.agents/skills/**', '.github/workflows/app.yml']
   workflow_dispatch:
-  workflow_call:
     inputs:
       tag:
-        description: 'Release tag to attach the .dmg to (empty: only keep it as an artifact)'
+        description: 'Release tag to attach the .dmg to, for example v0.1.0 (empty: only keep it as an artifact)'
         type: string
         required: false
         default: ''

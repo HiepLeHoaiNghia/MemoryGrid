@@ -11,37 +11,35 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   release-please:
     # CI_RUNNER=local (a repository variable) sends the job to the owner's Mac runner, but ONLY in a private repository (`github.event.repository.private`): a public repository must never route a job to a person's machine, because the pull request of a fork would run there. Unset, or anything else, keeps GitHub-hosted (blueprint macos-self-hosted-github-runner, plan ms-261204-engine-app Phase 33; plan 261212-engine-oss-launch Phase 4).
     runs-on: ${{ vars.CI_RUNNER == 'local' && github.event.repository.private && fromJSON('["self-hosted","macOS","ARM64"]') || 'ubuntu-latest' }}
-    # The job takes 24 to 38 seconds; one that hangs would hold the only self-hosted runner and every job queued behind it. The `app` job below calls app.yml and cannot carry a timeout itself: its timeout is in app.yml (plan ms-261204-engine-app Phase 40).
+    # The job takes 24 to 38 seconds; one that hangs would hold the only self-hosted runner and every job queued behind it (plan ms-261204-engine-app Phase 40).
     timeout-minutes: 10
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
+      # The Release PR, the tag and the release are made by a GitHub App (repository secrets RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY), not by the job token. A pull request opened with the job token starts no workflow, so the checks that main requires would never report on it and it could not be merged without bypassing the rule.
+      # actions/create-github-app-token v3.4.0, pinned by commit; the token it makes lives for the job and is revoked at its end.
+      - id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
       # v5.0.0 (Node 24), pinned by commit so a moved tag cannot change what runs here. Upgrade: see tests/policy-checks/engine-export.test.mjs.
       - id: release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
           target-branch: main
 
-  # A release made with GITHUB_TOKEN does not start other workflows by itself, so the app build is called from here, with the tag of the release just made.
-  app:
-    needs: release-please
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
-    uses: ./.github/workflows/app.yml
-    with:
-      tag: ${{ needs.release-please.outputs.tag_name }}
-    permissions:
-      contents: write
+  # The .dmg of the app is not built here: it is unsigned and not yet checked on a clean Mac, so it is built by hand (Actions, App, Run workflow, with the tag of a release), when the owner decides (plan 261217-release-standard).
 
   # Publish to npm with provenance, from the tag just made, on a GitHub-hosted runner (never the owner's Mac), and only when release-please made a release. NPM_TOKEN is a repository secret (an automation token of the account that owns the package name).
   # It is a job of this workflow and not a called workflow, so that the provenance statement names this workflow.
