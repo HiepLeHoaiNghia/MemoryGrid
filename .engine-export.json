@@ -1,5 +1,5 @@
 {
-  "source_sha": "56afe8575c84cd80476dc329005dbdaaf176c359",
+  "source_sha": "a0f16b7be4aa5cf2f5b67328d89f88739d227cab",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -17,6 +17,7 @@
     ".github/ISSUE_TEMPLATE/config.yml",
     ".github/ISSUE_TEMPLATE/feature_request.yml",
     ".github/workflows/app.yml",
+    ".github/workflows/codeql.yml",
     ".github/workflows/release.yml",
     ".github/workflows/test.yml",
     ".gitignore",
