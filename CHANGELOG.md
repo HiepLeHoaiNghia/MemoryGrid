@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.3.0...v0.4.0) (2026-12-17)
+
+
+### Features
+
+* **cli:** mg --version and mg -v ([999aaab](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/999aaab5b70ccbd4723476c253a3bcb61554871f))
+* **cli:** mg --version and mg -v ([ccfeb55](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/ccfeb558b4ffa81a6a727bbe7e5d69ccfc51992d))
+
 ## [0.3.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.2.0...v0.3.0) (2026-12-17)
 
 
