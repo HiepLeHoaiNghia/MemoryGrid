@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { API_BASE } from '../lib/base';
 import { t, tn } from '../lib/i18n/core.ts';
+import { skillDocText } from '../lib/skill-doc.ts'; // plan-exempt — plans/261217-issue-14-symlinked-skill/plan.md (Phase 1, T3): a failed load is no longer shown as an empty file
 import { Waiting } from '../components/ui/Loading'; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 27): the skills table waits like the other screens
 import { 
   Activity, 
@@ -105,13 +106,11 @@ export function SkillHealthView({ searchQuery: externalQuery = '', onSearchQuery
     }
     setLoadingDoc(true);
     fetch(`${API_BASE}/api/read-file?path=${encodeURI(selectedSkill.docPath ?? `.agents/skills/${selectedSkill.name}/SKILL.md`)}`)
-      .then((res) => (res.ok ? res.json() : { content: '' }))
-      .then((data) => {
-        setSkillDocContent(data.content || `# ${selectedSkill.name}\n\n${t('Chưa có nội dung tệp SKILL.md.')}`);
-      })
+      .then((res) => skillDocText(selectedSkill.name, res, { empty: t('Chưa có nội dung tệp SKILL.md.'), failed: t('Không thể tải tệp SKILL.md.') }))
+      .then((text) => setSkillDocContent(text))
       .catch((err) => {
         console.error('Failed to fetch SKILL.md:', err);
-        setSkillDocContent(`# ${selectedSkill.name}\n\n${t('Không thể tải tệp SKILL.md.')}`);
+        setSkillDocContent(`# ${selectedSkill.name}\n\n${t('Không thể tải tệp SKILL.md.')}\n\n${err instanceof Error ? err.message : String(err)}`);
       })
       .finally(() => setLoadingDoc(false));
   }, [selectedSkill]);

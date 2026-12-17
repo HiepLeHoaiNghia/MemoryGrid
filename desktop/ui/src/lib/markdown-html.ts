@@ -27,9 +27,13 @@ export function hasHtml(line: string): boolean {
 
 /** The line with the tags taken out and the text kept; code spans untouched. */
 export function stripHtml(line: string): string {
-  // plan-exempt — plans/261217-codeql-triage/plan.md (Phase 1, T3): the cleaning runs until nothing changes, so what one pass leaves cannot form a comment or a tag again.
-  const once = (part: string): string => part
-    .replace(COMMENT_G, '')
+  // plan-exempt — plans/261217-codeql-striphtml/plan.md (Phase 1, T2): the comment removal loops around the replace itself (the form CodeQL recognises); the outer loop stays for a comment or a tag that forms after the tags are removed.
+  const removeComments = (s: string): string => {
+    let cur = s;
+    for (let prev: string | null = null; prev !== cur;) { prev = cur; cur = cur.replace(COMMENT_G, ''); }
+    return cur;
+  };
+  const once = (part: string): string => removeComments(part)
     .replace(IMG_G, (img) => { const m = ALT.exec(img); return m ? (m[1] ?? m[2] ?? '') : ''; })
     .replace(TAG_G, '')
     .replace(/\s{2,}/g, ' ');
