@@ -162,6 +162,9 @@ const deriveInstalledBy = (realPath) => PATH_MARKERS.find(([re]) => re.test(real
 
 // ── Reading the skills and the registry (no probe here) ──────────────────────
 
+/** A skill is a tool when it declares a source_kind or any field only a tool has; `source`, `proof` and `verified` are on every learned skill and do not count. */
+const TOOL_FIELDS = ['source_kind', 'binary', 'package', 'bundle', 'app_name', 'url', 'health_url', 'checkout', 'pinned', 'installed_by'];
+const isToolSkill = (m) => TOOL_FIELDS.some((f) => m?.[f] !== undefined);
 function loadSkills(vault, skipped) {
   const dir = vault && path.join(vault, 'skills-learned');
   if (!dir || !fs.existsSync(dir)) return [];
@@ -181,6 +184,8 @@ function loadSkills(vault, skipped) {
     }
     const text = fs.readFileSync(file, 'utf8');
     const s = parseSkill(text);
+    // plan-exempt — plans/261217-issue-13-tools-not-skills/plan.md (Phase 1, T1 and T2): a workflow skill that names no tool is a skill, not a tool; the Skills tab lists it. One that names a tool but forgot source_kind stays here, flagged.
+    if (!isToolSkill(s.metadata)) continue;
     out.push({ name: entry.name, m: s.metadata, problems: [...specProblems(entry.name, s), ...conventionProblems(s), ...contentProblems(text)] });
   }
   return out;

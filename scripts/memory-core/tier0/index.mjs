@@ -288,8 +288,25 @@ export function createBackend({ vaultRoot, mounts, dataDir, embedder, autoEmbed 
   const insertDoc = db.prepare('insert into docs (path, title, body) values (?, ?, ?)');
   const knownFiles = () => new Map(db.prepare('select path, mtime_ms, size from files').all().map((r) => [r.path, r]));
 
-  /** The file's stat, or null. With `checkReal` a symlink that leads out of its vault counts as no file at all. */
-  const statOf = (virtual, { checkReal = true } = {}) => {
+  const isLinkedSkillDoc = (rel, abs, real) => {
+    if (!/^skills-learned\/[^/]+\/SKILL\.md$/.test(rel.split(path.sep).join('/'))) return false;
+    const folder = path.dirname(abs);
+    try {
+      if (!fs.lstatSync(folder).isSymbolicLink()) return false;
+      return real === path.join(fs.realpathSync.native(folder), 'SKILL.md');
+    } catch {
+      return false;
+    }
+  };
+
+  /**
+   * The file's stat, or null. With `checkReal` a symlink that leads out of its vault counts as no file at all.
+   * One exception, for a read only (`linkedSkill`): `skills-learned/<name>/SKILL.md` where <name> is a link the owner made and the real file is that very SKILL.md
+   * of the folder it points to (skills.mjs lists such a skill, so its text must open). A linked note, another file of the linked folder, or a SKILL.md that is itself
+   * a link out of the folder stays closed.
+   * plan-exempt — plans/261217-issue-14-symlinked-skill/plan.md (Phase 1, T1 and T2, issue 14 of the public repository).
+   */
+  const statOf = (virtual, { checkReal = true, linkedSkill = false } = {}) => {
     const r = resolve(virtual);
     if (!r) return null;
     const abs = path.join(r.mount.root, r.rel);
@@ -298,7 +315,8 @@ export function createBackend({ vaultRoot, mounts, dataDir, embedder, autoEmbed 
       if (!s.isFile()) return null;
       if (checkReal) {
         const real = fs.realpathSync.native(abs);
-        if (real !== r.mount.real && !real.startsWith(r.mount.real + path.sep)) return null;
+        const inside = real === r.mount.real || real.startsWith(r.mount.real + path.sep);
+        if (!inside && !(linkedSkill && isLinkedSkillDoc(r.rel, abs, real))) return null;
       }
       return s;
     } catch {
@@ -616,7 +634,7 @@ export function createBackend({ vaultRoot, mounts, dataDir, embedder, autoEmbed 
     const r = resolve(virtual);
     if (!r) return null;
     const shown = vpath(r.mount, r.rel);
-    const s = statOf(shown);
+    const s = statOf(shown, { linkedSkill: true });
     if (!s) return null;
     return { path: shown, content: fs.readFileSync(path.join(r.mount.root, r.rel), 'utf8'), mtime: s.mtime.toISOString() };
   }
