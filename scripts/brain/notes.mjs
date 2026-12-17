@@ -30,7 +30,8 @@ export function renderEngineFeatures(coreFeatures) {
 
 /** One line of plain text from declaration text: no line breaks, no markup that would become a heading, a list, a table, a fence or HTML. */
 export function oneLine(text) {
-  const flat = String(text ?? '').replace(/\s+/g, ' ').trim().replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])).replace(/\|/g, '\\|').replace(/`/g, "'");
+  // plan-exempt — plans/261217-codeql-triage/plan.md (Phase 1, T1): the backslash is escaped before the pipe, so `a\|b` cannot turn the pipe into an unescaped one.
+  const flat = String(text ?? '').replace(/\s+/g, ' ').trim().replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/`/g, "'");
   return /^[#>*+\-=~\d]/.test(flat) ? `\\${flat}` : flat;
 }
 

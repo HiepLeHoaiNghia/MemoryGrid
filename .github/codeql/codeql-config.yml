@@ -1,0 +1,7 @@
+# Configuration of the CodeQL scan (.github/workflows/codeql.yml): the scan reads the product code, not the test folders.
+# The first scan of this repository opened three alerts, all in test files (a regular expression built in a test); the four alerts in product code were fixed.
+# This file is shipped from MemoryGrid by `mg engine sync`; edit it there, not here.
+name: memorygrid
+paths-ignore:
+  - 'scripts/**/test/**'
+  - 'tests/**'

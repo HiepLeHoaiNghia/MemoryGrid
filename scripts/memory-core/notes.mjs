@@ -69,7 +69,9 @@ export function readFrontmatter(md) {
 
 /** The text between the H1 and the first `##`, with comments removed: the one or two sentences a note opens with. */
 export function leadSummary(md) {
-  const body = md.replace(/^---\r?\n[\s\S]*?\r?\n---/, '').replace(/<!--[\s\S]*?-->/g, '');
+  // plan-exempt — plans/261217-codeql-triage/plan.md (Phase 1, T2): comments are taken out until none is left, so one nested in another cannot leave an opener behind.
+  let body = md.replace(/^---\r?\n[\s\S]*?\r?\n---/, '');
+  for (let before = null; before !== body;) { before = body; body = body.replace(/<!--[\s\S]*?-->/g, ''); }
   const withoutH1 = body.replace(/^#\s+.*$/m, '');
   const firstH2 = withoutH1.search(/^##\s+/m);
   return (firstH2 === -1 ? withoutH1 : withoutH1.slice(0, firstH2)).trim();

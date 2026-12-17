@@ -1,5 +1,5 @@
 {
-  "source_sha": "8a5602c55ab577029638d5a54d0bf5b27e763fc0",
+  "source_sha": "7f8e381fba62f705fcc49c00b3e501669849ce3d",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -12,6 +12,7 @@
     ".agents/skills/util-memory-recall/cases.jsonl",
     ".agents/skills/util-memory-recall/SKILL.md",
     ".agents/skills/util-vault-advisor/SKILL.md",
+    ".github/codeql/codeql-config.yml",
     ".github/dependabot.yml",
     ".github/ISSUE_TEMPLATE/bug_report.yml",
     ".github/ISSUE_TEMPLATE/config.yml",
@@ -298,6 +299,7 @@
     "scripts/memory-core/test/freshness.test.mjs",
     "scripts/memory-core/test/get-pieces.test.mjs",
     "scripts/memory-core/test/hook-install.test.mjs",
+    "scripts/memory-core/test/http-error-text.test.mjs",
     "scripts/memory-core/test/http-server.test.mjs",
     "scripts/memory-core/test/hygiene.test.mjs",
     "scripts/memory-core/test/import.test.mjs",

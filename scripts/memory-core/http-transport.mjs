@@ -112,7 +112,9 @@ export function createHttpServer({ handle, backend, maxBodyBytes = DEFAULT_MAX_B
       const reply = await handle(backend, msg);
       return reply ? send(200, reply) : send(202);
     } catch (e) {
-      if (!res.headersSent) send(500, { jsonrpc: '2.0', id: null, error: { code: -32603, message: String(e?.message || e) } });
+      // plan-exempt — plans/261217-codeql-triage/plan.md (Phase 1, T4): the caller gets a fixed text; the text of the exception (it can hold a path of this machine) goes to stderr.
+      process.stderr.write(`${JSON.stringify({ internal_error: String(e?.stack || e) })}\n`);
+      if (!res.headersSent) send(500, { jsonrpc: '2.0', id: null, error: { code: -32603, message: 'internal error' } });
     }
   });
   server.requestTimeout = 30_000;
