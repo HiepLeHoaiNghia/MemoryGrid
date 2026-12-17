@@ -68,13 +68,14 @@ export const GROUPS = {
   skill: {
     file: './skill-eval.mjs',
     fn: 'runSkillEvalCommand',
-    desc: 'measure a shipped skill with your own model: two answers per case, with the skill and without it',
+    desc: 'measure a shipped skill with your own model: two answers per case, with the skill and without it; keep — store the skills an agent host installed on this machine in your vault', // plan-exempt — plans/261217-skills-everywhere/plan.md (Phase 1): the new subcommand is named here
     usage: [
       'mg skill eval <skill> --provider=ollama|openai --model=<name> [--base-url=<address>] [--plan] [--yes] [--json]',
       '    asks YOUR model every case of the skill twice (with and without it) and grades the answers; --plan shows how many requests that is;',
       '    nothing is sent without --yes; the report is written to <your vault>/skill-evals/',
       'mg skill results [--json]       the saved reports and the providers (whether a key is stored, never the key)',
       'mg skill board [--json]         the skill health table: uses, success rate, last use (from the usage log), eval score and delta (from the saved reports), health',
+      'mg skill keep [<name>...] [--apply] [--json]   skills an agent host installed on this machine (~/.claude/skills, ~/.codex/skills, ~/.agents/skills) and that are not stored: a preview of copying them into <your vault>/skills-learned/; --apply copies, never overwrites, refuses a skill with a broken SKILL.md or a secret-looking text',
       'mg skill key set|status|delete <provider>',
       '    the key of an API provider lives in the macOS Keychain only; set reads it from stdin: printf \'%s\' <key> | mg skill key set openai',
     ],

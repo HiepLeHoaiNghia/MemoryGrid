@@ -530,9 +530,6 @@ fn host_ok(host: &str) -> bool {
 }
 
 async fn hosts_handler() -> Reply {
-    if !ENGINE_EDITION {
-        return not_here();
-    }
     match mg_memory_text(&mcp_bridge::resolve_mg_repo_root(), &["connect".to_string()]).await {
         Ok(text) => (StatusCode::OK, Json(json!({ "hosts": parse_hosts(&text) }))),
         Err((_, why)) => fail(StatusCode::INTERNAL_SERVER_ERROR, why),
@@ -540,9 +537,6 @@ async fn hosts_handler() -> Reply {
 }
 
 async fn connect_show_handler(UrlPath(host): UrlPath<String>) -> Reply {
-    if !ENGINE_EDITION {
-        return not_here();
-    }
     if !host_ok(&host) {
         return fail(StatusCode::BAD_REQUEST, "unknown host name");
     }
@@ -572,9 +566,6 @@ fn apply_args(host: &str, confirm: bool) -> Result<Vec<String>, String> {
 }
 
 async fn connect_apply_handler(UrlPath(host): UrlPath<String>, Json(body): Json<ApplyBody>) -> Reply {
-    if !ENGINE_EDITION {
-        return not_here();
-    }
     let args = match apply_args(&host, body.confirm) {
         Ok(a) => a,
         Err(why) => return fail(StatusCode::BAD_REQUEST, why),
@@ -762,9 +753,6 @@ struct HookQuery {
 }
 
 async fn hook_show_handler(UrlPath(host): UrlPath<String>, Query(q): Query<HookQuery>) -> Reply {
-    if !ENGINE_EDITION {
-        return not_here();
-    }
     match hook_show_at(&mcp_bridge::resolve_mg_repo_root(), &host, q.kind.as_deref().unwrap_or("recall")).await {
         Ok(v) => (StatusCode::OK, Json(v)),
         Err((status, why)) => fail(status, why),
@@ -781,9 +769,6 @@ struct HookBody {
 }
 
 async fn hook_apply_handler(UrlPath(host): UrlPath<String>, Json(body): Json<HookBody>) -> Reply {
-    if !ENGINE_EDITION {
-        return not_here();
-    }
     match hook_apply_at(&mcp_bridge::resolve_mg_repo_root(), &host, body.kind.as_deref().unwrap_or("recall"), &body.action, body.confirm).await {
         Ok(v) => (StatusCode::OK, Json(v)),
         Err((status, why)) => fail(status, why),
@@ -1061,12 +1046,13 @@ if (sub === 'capture') {
     }
 
     #[tokio::test]
-    async fn connecting_runs_apply_only_when_asked_with_a_confirm_and_nothing_here_answers_in_the_private_app() {
-        // In the test build ENGINE_EDITION is false: the routes of the first run and of the agent connection are a 404 and never reach mg. The notes, the import, the care and the measurement are shared with the private app (Phase 24).
+    async fn connecting_runs_apply_only_when_asked_with_a_confirm_and_the_first_run_answers_only_in_the_engine_app() {
+        // In the test build ENGINE_EDITION is false: the routes of the first run are a 404 and never reach mg. The agent connection answers in both apps (plan 261217-edition-merge, T2): here with inputs that are refused before anything reaches mg.
         assert_eq!(setup_handler().await.0, StatusCode::NOT_FOUND);
         assert_eq!(pull_handler().await.0, StatusCode::NOT_FOUND);
-        assert_eq!(hosts_handler().await.0, StatusCode::NOT_FOUND);
-        assert_eq!(connect_apply_handler(UrlPath("omp".into()), Json(ApplyBody { confirm: true })).await.0, StatusCode::NOT_FOUND);
+        assert_eq!(connect_show_handler(UrlPath("Not A Host".into())).await.0, StatusCode::BAD_REQUEST);
+        assert_eq!(connect_apply_handler(UrlPath("omp".into()), Json(ApplyBody { confirm: false })).await.0, StatusCode::BAD_REQUEST, "no confirm, nothing is applied");
+        assert_eq!(connect_apply_handler(UrlPath("../x".into()), Json(ApplyBody { confirm: true })).await.0, StatusCode::BAD_REQUEST);
         // The gate that decides whether `--apply` may run at all.
         assert!(apply_args("claude-code", false).unwrap_err().contains("confirm"), "no confirm, no --apply");
         assert!(apply_args("../x", true).is_err(), "a host name that is not plain");

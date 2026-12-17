@@ -15,7 +15,7 @@ import { API_BASE, PORT } from './lib/base';
 import { ToolsView } from './views/ToolsView'; // plan-exempt — plans/ms-261129-tools-control-layer/plan.md (approved: APPROVE: build ms-261129-tools-control-layer)
 import { FeaturesView } from './views/FeaturesView'; // plan-exempt — plans/ms-261203-brain-presets/plan.md (Phase 5, approved: APPROVE: build ms-261203-brain-presets)
 import { callApi } from './lib/api'; // plan-exempt — plans/261125-mg-intake-recall-polish (stream C3b)
-import { loadCapabilities, PRIVATE_PARTS, PRIVATE_TABS, type Capabilities, type PartId, type TabId } from './lib/capabilities'; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 3; Phase 24, threshold T57)
+import { loadCapabilities, PRIVATE_PARTS, DEFAULT_TABS, type Capabilities, type PartId, type TabId } from './lib/capabilities'; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 3; Phase 24, threshold T57)
 import { servesPart } from './lib/serves-part';
 import { tabForShortcut } from './lib/nav'; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 21, threshold T43; Phase 24)
 import { StatusView } from './views/StatusView';
@@ -38,7 +38,7 @@ export default function App() {
   // What this app has comes from the server (`/api/capabilities`): the page asks for a part and never asks which app it is (plan Phase 24, threshold T57).
   const parts: PartId[] = caps ? caps.parts : PRIVATE_PARTS;
   const has = (part: PartId) => parts.includes(part);
-  const visibleTabs: TabId[] = caps ? caps.tabs : PRIVATE_TABS;
+  const visibleTabs: TabId[] = caps ? caps.tabs : DEFAULT_TABS;
   const [query, setQuery] = useState('');
   // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 48, T134): the box at the top searches notes on the notes pages, filters the table on the four table pages and, on any other page, sends the person to the notes search
   const scope = searchScopeOf(tab);

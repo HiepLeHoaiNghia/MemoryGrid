@@ -118,7 +118,7 @@ export const ROUTES = [
   R('/sse', ['GET'], false, 'skip', NOT_SERVED, { reason: 'Same as /mcp.', probe: { status: 404 } }),
 ];
 
-/** The tabs of ENGINE_TABS, with the routes each draws from and what the screen must show on the sample vault (layer L3). */
+/** The tabs of TABS (engine_edition.rs), with the routes each draws from and what the screen must show on the sample vault (layer L3). */
 export const TABS = {
   brain: { routes: ['/api/brain'], expect: 'A graph or list of the 46 sample notes; no error text.' }, // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
   search: { routes: ['/api/search'], expect: 'A search box; the Vietnamese flour query lists the supplier note first.' },

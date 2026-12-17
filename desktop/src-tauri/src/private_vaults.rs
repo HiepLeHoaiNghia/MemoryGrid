@@ -21,17 +21,27 @@ pub fn file_in(xdg_config_home: Option<&str>, home: &str) -> PathBuf {
     base.join("memorygrid").join("private").join("vaults.yaml")
 }
 
-/// The file: one writable vault named `MemoryGrid` for `root`, with vectors off (`semantic: off`): the screens that read this file need file lists, not vectors, and the private search has
+/// The file: one writable vault named `notes` for `root` (the name the shared service gives the same folder, so a hit named `notes/x.md` is read from it), with vectors off (`semantic: off`): the screens that read this file need file lists, not vectors, and the private search has
 /// its own path. Measured on the real folder: 8.362 files, the first keyword index takes 46 s, and embedding that many notes would load the machine for a long time without anyone asking.
 /// The path is written as a JSON string, which YAML reads as it is (no quoting trouble with spaces or colons).
 pub fn text_for(root: &Path) -> String {
     let quoted = serde_json::to_string(&root.to_string_lossy()).unwrap_or_else(|_| "\"\"".to_string());
-    format!("# The folders the private MemoryGrid app reads. Edit it by hand, or from the app (Trạng thái), or with: mg memory vaults\nvaults:\n  - name: MemoryGrid\n    path: {quoted}\n    mode: read-write\n    semantic: off\n")
+    format!("# The folders the private MemoryGrid app reads. Edit it by hand, or from the app (Trạng thái), or with: mg memory vaults\nvaults:\n  - name: notes\n    path: {quoted}\n    mode: read-write\n    semantic: off\n")
 }
 
-/// Writes the file when it is not there yet. Returns whether it was written. An existing file is never touched, whatever it holds.
+/// What this app wrote before plan 261217-one-search, when the vault was named `MemoryGrid`: kept to recognise a file nobody edited.
+fn legacy_text_for(root: &Path) -> String {
+    text_for(root).replace("name: notes", "name: MemoryGrid")
+}
+
+/// Writes the file when it is not there yet. Returns whether it was written. An existing file is never touched, whatever it holds, with one exception: a file that is exactly what an older
+/// version of this app wrote (the vault named `MemoryGrid`) is rewritten with the new name, so that the vault carries the name the shared service gives the same folder.
 pub fn ensure(file: &Path, root: &Path) -> std::io::Result<bool> {
     if file.exists() {
+        if std::fs::read_to_string(file).is_ok_and(|text| text == legacy_text_for(root)) {
+            std::fs::write(file, text_for(root))?;
+            return Ok(true);
+        }
         return Ok(false);
     }
     if let Some(dir) = file.parent() {
@@ -129,7 +139,7 @@ mod tests {
     #[test]
     fn the_text_names_the_memorygrid_folder_even_with_spaces_and_quotes() {
         let text = text_for(Path::new("/Users/a b/My \"Grid\""));
-        assert!(text.contains("name: MemoryGrid"));
+        assert!(text.contains("name: notes"));
         assert!(text.contains("path: \"/Users/a b/My \\\"Grid\\\"\""), "{text}");
         assert!(text.contains("mode: read-write"));
         assert!(text.contains("semantic: off"), "no vectors are built for the private folder unless the person turns them on");
@@ -144,6 +154,23 @@ mod tests {
         std::fs::write(&file, "vaults:\n  - name: mine\n    path: /elsewhere\n").unwrap();
         assert!(!ensure(&file, Path::new("/mg")).unwrap(), "an existing file is not written again");
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "vaults:\n  - name: mine\n    path: /elsewhere\n", "and not changed");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // plan-exempt — plans/261217-one-search/plan.md (Phase 1, T1): the private vault is named like the service's vault `notes` (same folder), so a hit named `notes/x.md` is read from this vault's folder.
+    #[test]
+    fn a_file_the_app_wrote_under_the_old_name_is_renamed_and_one_the_person_edited_is_left_alone() {
+        let dir = scratch("migrate");
+        let file = dir.join("vaults.yaml");
+        let root = Path::new("/mg");
+        std::fs::write(&file, legacy_text_for(root)).unwrap();
+        assert!(ensure(&file, root).unwrap(), "the unedited old file is rewritten");
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), text_for(root));
+        assert!(!ensure(&file, root).unwrap(), "and then it is left alone");
+        let edited = format!("{}# my note\n", legacy_text_for(root));
+        std::fs::write(&file, &edited).unwrap();
+        assert!(!ensure(&file, root).unwrap());
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), edited, "an old file the person changed is not touched");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -8,7 +8,7 @@
 // Difference from the private score, said once here and in the UI: the engine asks each case ONCE per mode (a count out of N, "pass@1"), the private harness repeats runs and reports pass^k.
 import fs from 'node:fs';
 import path from 'node:path';
-import { bundledSkills, learnedSkills } from './skills.mjs';
+import { bundledSkills, learnedSkills, installedSkills } from './skills.mjs';
 import { reportsDir, skillHashOf } from './skill-eval.mjs';
 import { usageLogFile } from './skill-usage.mjs';
 
@@ -138,7 +138,7 @@ const fmtRow = ({ name, category, suite, domain, usage, info, health, docPath })
 };
 
 /** The rows of the table: every skill that ships with the engine and every skill learned for the person, newest use first, like the private board. */
-export function skillBoard({ root = ENGINE_ROOT, vault = null, vaultName = null, usageFile = usageLogFile(), learned = [] } = {}) {
+export function skillBoard({ root = ENGINE_ROOT, vault = null, vaultName = null, usageFile = usageLogFile(), learned = [], installed = [] } = {}) {
   const { usage, skipped } = readUsage(usageFile);
   const reports = latestReports(vault);
   const rows = [];
@@ -149,6 +149,13 @@ export function skillBoard({ root = ENGINE_ROOT, vault = null, vaultName = null,
     const u = usage[b.name] ?? usage[b.folder] ?? null;
     const stale = hit ? staleReasons(folder, hit.report, hit.mtimeMs) : [];
     rows.push(fmtRow({ name: b.folder, category: 'engine', suite: 'Đi kèm engine', domain: 'memory', usage: u, info, health: healthOf({ info, usage: u, stale, hasCases: Boolean(b.cases), skill: b.name }), docPath: `.agents/skills/${b.folder}/SKILL.md` }));
+  }
+  // plan-exempt — plans/261217-skills-everywhere/plan.md (Phase 1, T2): a skill an agent host installed on the machine and that is not stored; its text is not in the vault, so no docPath.
+  for (const s of installed) {
+    const u = usage[s.name] ?? null;
+    const health = healthOf({ info: null, usage: u, hasCases: false, skill: s.name });
+    health.suggestions.push(`Lưu vào vault: mg skill keep ${s.name} --apply`);
+    rows.push(fmtRow({ name: s.name, category: 'installed', suite: 'Cài trên máy, chưa lưu', domain: 'installed', usage: u, info: null, health, docPath: null }));
   }
   for (const l of learned) {
     const u = usage[l.name] ?? null;
@@ -165,8 +172,8 @@ export function skillBoard({ root = ENGINE_ROOT, vault = null, vaultName = null,
   return { skills: rows, usage_log: usageFile, usage_lines_skipped: skipped };
 }
 
-/** The board with the learned skills read from the vault (no freshness probe: the board must be instant and offline). */
-export async function skillBoardFor({ root = ENGINE_ROOT, vault = null, vaultName = null, usageFile } = {}) {
+/** The board with the learned skills read from the vault (no freshness probe: the board must be instant and offline). `home` turns on the rows of the skills installed on the machine and not stored. */
+export async function skillBoardFor({ root = ENGINE_ROOT, vault = null, vaultName = null, usageFile, home } = {}) {
   const learned = vault ? (await learnedSkills(vault, { check: false })).skills : [];
-  return skillBoard({ root, vault, vaultName, usageFile, learned });
+  return skillBoard({ root, vault, vaultName, usageFile, learned, installed: installedSkills({ home, root, vault }) });
 }

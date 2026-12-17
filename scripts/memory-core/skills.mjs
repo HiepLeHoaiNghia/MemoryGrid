@@ -60,10 +60,37 @@ export async function learnedSkills(vault, { check = false, probe = defaultProbe
   return { folder: dir, skills };
 }
 
-/** Everything the Skills tab shows. */
-export async function listSkills({ root = ENGINE_ROOT, vault = resolveLearnedVault({}), check = false, probe } = {}) {
+/** Where an agent host keeps the skills it installed on the machine: the host name and the folder under the home. */
+const HOST_FOLDERS = [['claude', '.claude/skills'], ['codex', '.codex/skills'], ['agents', '.agents/skills']];
+
+/**
+ * The skills installed on this machine by an agent host and not stored anywhere the engine controls: in a host folder, with a SKILL.md (a folder or a link to one), and neither
+ * shipped with the engine nor already in the vault's `skills-learned`. One entry per name, with the hosts that have it. Without `home` nothing is scanned (the tests stay hermetic).
+ * plan-exempt — plans/261217-skills-everywhere/plan.md (Phase 1, T1).
+ */
+export function installedSkills({ home, root = ENGINE_ROOT, vault = null } = {}) {
+  if (!home) return [];
+  const known = new Set([...bundledSkills(root).flatMap((b) => [b.folder, b.name]), ...(vault ? dirs(path.join(vault, 'skills-learned')) : [])]);
+  const byName = new Map();
+  for (const [host, rel] of HOST_FOLDERS) {
+    const base = path.join(home, rel);
+    for (const folder of dirs(base)) {
+      if (folder.startsWith('.') || folder.startsWith('_') || known.has(folder)) continue;
+      const file = path.join(base, folder, 'SKILL.md');
+      if (!fs.existsSync(file)) continue;
+      const entry = byName.get(folder) ?? { name: folder, hosts: [], folder: path.join(base, folder), description: '' };
+      entry.hosts.push(host);
+      if (!entry.description) { const s = parseSkill(fs.readFileSync(file, 'utf8')); entry.description = typeof s.description === 'string' ? s.description : ''; }
+      byName.set(folder, entry);
+    }
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Everything the Skills tab shows. `home` turns on the scan of the host folders. */
+export async function listSkills({ root = ENGINE_ROOT, vault = resolveLearnedVault({}), check = false, probe, home } = {}) {
   const learned = await learnedSkills(vault, { check, probe });
-  return { checked: check, bundled: bundledSkills(root), learned_folder: learned.folder, learned: learned.skills };
+  return { checked: check, bundled: bundledSkills(root), learned_folder: learned.folder, learned: learned.skills, installed: installedSkills({ home, root, vault }) };
 }
 
 /** The list as a person reads it. */
@@ -72,5 +99,9 @@ export function skillsLines(r) {
   for (const b of r.bundled) out.push(`  ${b.name}${b.cases ? `  (${b.cases.total} cases, ${b.cases.negative} negative)` : ''}${b.problem ? `  PROBLEM: ${b.problem}` : ''}`);
   out.push('', r.learned_folder && fs.existsSync(r.learned_folder) ? `learned for you (${r.learned.length}), freshness ${r.checked ? 'checked against the sources' : 'not checked: add --check'}:` : 'learned for you: none yet (an agent writes them to <your vault>/skills-learned/ when you ask it to learn a tool)');
   for (const l of r.learned) out.push(`  ${l.status.padEnd(9)} ${l.name}${l.detail ? `  ${l.detail}` : ''}${l.problems ? `\n            - ${l.problems.join('\n            - ')}` : ''}`);
+  if (r.installed?.length) {
+    out.push('', `installed on this machine and not stored (${r.installed.length}): keep them in your vault with  mg skill keep <name> --apply  (preview: mg skill keep)`);
+    for (const s of r.installed) out.push(`  ${s.name}  (${s.hosts.join(', ')})`);
+  } // plan-exempt — plans/261217-skills-everywhere/plan.md (Phase 1, T2): the installed section of the list
   return out;
 }

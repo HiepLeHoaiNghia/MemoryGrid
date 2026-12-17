@@ -1,7 +1,7 @@
 // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 3, threshold T4; Phase 24, threshold T57); living-docs-exempt — see the plan
 import { API_BASE } from './base';
 
-/** Every tab the window can show, in the order it shows them. `recent`, `new` and `connect` are served by both apps now; `connect` only by the engine app. */
+/** Every tab the window can show, in the order it shows them. `consolidation` is an old screen the server no longer sends; the others are served by both apps. */
 export const ALL_TABS = ['brain', 'search', 'facts', 'hygiene', 'consolidation', 'skills', 'connections', 'tools', 'features', 'recent', 'new', 'import', 'connect', 'assistants', 'progress', 'status'] as const; // plan-exempt — plans/261210-progress-screen/plan.md (Phase 2, T301 f): without this the page drops the tab the server serves
 export type TabId = (typeof ALL_TABS)[number];
 
@@ -18,8 +18,8 @@ export interface Capabilities {
   parts: PartId[];
 }
 
-/** The tabs of the private app. Used when the server does not say (an older build without the route). */
-export const PRIVATE_TABS: TabId[] = ['brain', 'search', 'facts', 'hygiene', 'skills', 'tools', 'connections', 'assistants', 'features', 'recent', 'new', 'import', 'progress', 'status'];
+/** The tabs both apps show, the very list `TABS` of engine_edition.rs sends (a test holds them equal). Used when the server does not say (an older build without the route). */
+export const DEFAULT_TABS: TabId[] = ['brain', 'search', 'facts', 'hygiene', 'skills', 'tools', 'connections', 'assistants', 'features', 'recent', 'new', 'import', 'connect', 'progress', 'status'];
 /** The parts of the private app, for the same case. */
 export const PRIVATE_PARTS: PartId[] = ['knowledge-audit', 'model-consolidation', 'jev', 'scopes', 'measure', 'open-external', 'preset-share', 'usage'];
 

@@ -1,5 +1,5 @@
 {
-  "source_sha": "8e39d090d55f8b817abbeb65ab0b786b7ca5c3c3",
+  "source_sha": "a1edd71b8ff1238cff94638785532ddf3cdf990e",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -64,6 +64,7 @@
     "desktop/src-tauri/src/private_vaults.rs",
     "desktop/src-tauri/src/progress.rs",
     "desktop/src-tauri/src/runtime.rs",
+    "desktop/src-tauri/src/search_core.rs",
     "desktop/src-tauri/src/signals.rs",
     "desktop/src-tauri/src/tools.rs",
     "desktop/src-tauri/src/usage.rs",
@@ -270,6 +271,7 @@
     "scripts/memory-core/skill-eval-keys.mjs",
     "scripts/memory-core/skill-eval-providers.mjs",
     "scripts/memory-core/skill-eval.mjs",
+    "scripts/memory-core/skill-keep.mjs",
     "scripts/memory-core/skill-usage.mjs",
     "scripts/memory-core/skills.mjs",
     "scripts/memory-core/test/agent-write-log.test.mjs",
@@ -339,6 +341,7 @@
     "scripts/memory-core/test/skill-board.test.mjs",
     "scripts/memory-core/test/skill-eval-cli.test.mjs",
     "scripts/memory-core/test/skill-eval.test.mjs",
+    "scripts/memory-core/test/skill-keep.test.mjs",
     "scripts/memory-core/test/skill-usage.test.mjs",
     "scripts/memory-core/test/skills-list.test.mjs",
     "scripts/memory-core/test/sliced-removal.test.mjs",
