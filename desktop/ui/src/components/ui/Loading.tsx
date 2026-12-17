@@ -78,5 +78,6 @@ export function Waiting({ loading, job, onStop, cover = false }: { loading: bool
   const { phase, elapsed } = useWaitPhase(loading);
   if (phase === 'none') return null;
   const body = phase === 'skeleton' ? <Skeleton label={job} /> : <WaitCenter><WaitPanel job={job} elapsed={elapsed} onStop={onStop} /></WaitCenter>;
-  return cover ? <div className="absolute inset-0 z-10 flex flex-col overflow-hidden bg-[#060911] p-5">{body}</div> : body;
+  // plan-exempt — plans/261218-skeleton-fix/plan.md (Phase 1): z-20, not z-10: the sticky header of a table is z-10 and came later in the page, so it showed through the cover (2026-12-18 screenshot of Note care while loading).
+  return cover ? <div className="absolute inset-0 z-20 flex flex-col overflow-hidden bg-[#060911] p-5">{body}</div> : body;
 }
