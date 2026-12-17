@@ -25,10 +25,9 @@ use serde_json::{json, Value};
 const MG_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// The tabs of the private app, in the order the window shows them: the screens both apps share, and the three only the private app has (the tools, the source connections and the assistant integration page).
-/// Plan Phase 24: the private app no longer has screens of its own for the rest.
-pub const PRIVATE_TABS: [&str; 13] = ["brain", "search", "facts", "hygiene", "skills", "tools", "connections", "assistants", "features", "recent", "new", "import", "status"];
-/// The tabs of the engine app: the screens it shares with the private app (the tools, the source connections and the assistant integration page now among them, Phase 34), and `connect`, the screen that also writes an agent's configuration; the private app has its own way and does not.
-/// `progress` is the progress log screen (plan 261210-progress-screen, Phase 2); only the engine app has it, by the owner's decision.
+/// Plan Phase 24: the private app no longer has screens of its own for the rest. `progress` (the progress log screen, plan 261210-progress-screen) is in both apps since plan 261217-ui-parity: the owner asked for the same screens.
+pub const PRIVATE_TABS: [&str; 14] = ["brain", "search", "facts", "hygiene", "skills", "tools", "connections", "assistants", "features", "recent", "new", "import", "progress", "status"];
+/// The tabs of the engine app: the screens it shares with the private app (the tools, the source connections, the assistant integration page and the progress log now among them), and `connect`, the screen that also writes an agent's configuration; the private app has its own way and does not.
 pub const ENGINE_TABS: [&str; 15] = ["brain", "search", "facts", "hygiene", "skills", "tools", "connections", "assistants", "features", "recent", "new", "import", "connect", "progress", "status"];
 
 // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: the part `graph-map` and the route `/api/brain/map` are removed). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
@@ -363,15 +362,16 @@ if (sub === 'search') {
     }
 
     #[test]
-    fn both_apps_show_every_screen_of_the_private_app_and_the_engine_app_adds_the_agent_screen_and_the_progress_screen() {
+    fn both_apps_show_every_screen_of_the_private_app_and_the_progress_screen_and_the_engine_app_adds_only_the_agent_screen() {
         assert_eq!(tabs(false), &PRIVATE_TABS);
         assert_eq!(tabs(true).len(), 15);
         for tab in PRIVATE_TABS {
             assert!(tabs(true).contains(&tab), "{tab} is a screen of both apps");
         }
-        // plan-exempt — plans/261210-progress-screen/plan.md (Phase 2, T301 f): the progress screen is in the engine app only (the owner's decision).
-        assert_eq!(tabs(true).iter().filter(|t| !PRIVATE_TABS.contains(t)).collect::<Vec<_>>(), vec![&"connect", &"progress"], "the agent screen and the progress screen are the only tabs only the engine app has");
-        assert!(!tabs(false).contains(&"consolidation") && !tabs(false).contains(&"connect") && !tabs(false).contains(&"progress"), "the old private screens, the agent screen and the progress screen are not in the private app");
+        // plan-exempt — plans/261217-ui-parity/plan.md (Phase 1, T2): the owner asked for the same screens in both apps; the progress screen was engine-only (plan 261210-progress-screen, T301 f) and is now in both.
+        assert!(tabs(false).contains(&"progress") && tabs(true).contains(&"progress"), "the progress screen is in both apps");
+        assert_eq!(tabs(true).iter().filter(|t| !PRIVATE_TABS.contains(t)).collect::<Vec<_>>(), vec![&"connect"], "the agent screen is the only tab only the engine app has");
+        assert!(!tabs(false).contains(&"consolidation") && !tabs(false).contains(&"connect"), "the old private screens and the agent screen are not in the private app");
         assert!(parts(false).contains(&"knowledge-audit") && parts(false).contains(&"model-consolidation") && !parts(true).contains(&"knowledge-audit"));
         assert!(parts(true).contains(&"setup") && !parts(false).contains(&"setup"));
         assert!(parts(true).contains(&"open-external") && parts(false).contains(&"open-external"));

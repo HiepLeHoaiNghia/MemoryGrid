@@ -19,7 +19,7 @@ export interface Capabilities {
 }
 
 /** The tabs of the private app. Used when the server does not say (an older build without the route). */
-export const PRIVATE_TABS: TabId[] = ['brain', 'search', 'facts', 'hygiene', 'skills', 'tools', 'connections', 'assistants', 'features', 'recent', 'new', 'import', 'status'];
+export const PRIVATE_TABS: TabId[] = ['brain', 'search', 'facts', 'hygiene', 'skills', 'tools', 'connections', 'assistants', 'features', 'recent', 'new', 'import', 'progress', 'status'];
 /** The parts of the private app, for the same case. */
 export const PRIVATE_PARTS: PartId[] = ['knowledge-audit', 'model-consolidation', 'jev', 'scopes', 'measure', 'open-external', 'preset-share', 'usage'];
 
