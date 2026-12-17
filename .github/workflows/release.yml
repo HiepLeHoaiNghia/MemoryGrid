@@ -30,9 +30,9 @@ jobs:
         with:
           client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-      # v5.0.0 (Node 24), pinned by commit so a moved tag cannot change what runs here. Upgrade: see tests/policy-checks/engine-export.test.mjs.
+      # v5.0.2 (Node 24), pinned by commit so a moved tag cannot change what runs here. Upgrade: see tests/policy-checks/engine-export.test.mjs.
       - id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
@@ -41,8 +41,8 @@ jobs:
 
   # The .dmg of the app is not built here: it is unsigned and not yet checked on a clean Mac, so it is built by hand (Actions, App, Run workflow, with the tag of a release), when the owner decides (plan 261217-release-standard).
 
-  # Publish to npm with provenance, from the tag just made, on a GitHub-hosted runner (never the owner's Mac), and only when release-please made a release. NPM_TOKEN is a repository secret (an automation token of the account that owns the package name).
-  # It is a job of this workflow and not a called workflow, so that the provenance statement names this workflow.
+  # Publish to npm with provenance, from the tag just made, on a GitHub-hosted runner (never the owner's Mac), and only when release-please made a release.
+  # It is a job of this workflow and not a called workflow, so that the provenance statement names this workflow, and the trusted publisher on npmjs.com names the file release.yml.
   npm:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created == 'true' && github.repository == 'HiepLeHoaiNghia/MemoryGrid' && github.event.repository.private == false }}
@@ -55,10 +55,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
+      # Node 24 brings npm 11; npm trusted publishing (OIDC) needs npm 11.5.1 or newer (docs.npmjs.com/trusted-publishers). The package engine is still Node >= 22.16: this is the node of the publish job only.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '24'
           registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: npm is new enough for trusted publishing
+        run: |
+          npm --version
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)" "$(npm --version)" || { echo 'npm 11.5.1 or newer is needed for trusted publishing'; exit 1; }
+      # npm tries trusted publishing (OIDC, the id-token permission above) first. NPM_TOKEN stays as the fallback until the first release that publishes through OIDC has worked; then remove the token and this env (plan 261217-npm-oidc).
       - run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
