@@ -118,6 +118,24 @@ pub async fn vault_roots(root: &Path) -> HashMap<String, PathBuf> {
     map
 }
 
+/// When the search found something and none of it is in a vault this app reads, the two lists of names: the vault names of the answer and the vault names of this app. The usual cause is a
+/// vaults file whose names differ from the service's (the same folder under another name); every hit would be dropped and the person would see an empty list and no reason.
+pub fn unmatched_names(results: &[SearchResult], roots: &HashMap<String, PathBuf>) -> Option<String> {
+    if results.is_empty() {
+        return None;
+    }
+    let named = |r: &SearchResult| r.source_path.split_once('/').map(|(v, _)| v.to_string());
+    if results.iter().filter_map(named).any(|v| roots.contains_key(&v)) {
+        return None;
+    }
+    let mut theirs: Vec<String> = results.iter().filter_map(named).collect();
+    theirs.sort();
+    theirs.dedup();
+    let mut ours: Vec<&String> = roots.keys().collect();
+    ours.sort();
+    Some(format!("the search names its vaults [{}] but this app reads [{}]: the names must agree (the same folder under another name, in the vaults file of the service or of the app)", theirs.join(", "), ours.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", ")))
+}
+
 /// The search of both apps: `find`, then, when a scope is given, `govern` and the admission filter. The scope rules need the folder of every vault: without that list the answer is an error, never an unfiltered list.
 pub async fn search(root: &Path, endpoint: &str, query: &str, limit: usize, scope: Option<(&str, &[String])>) -> Result<Found, (StatusCode, String)> {
     let Some((cwd_context, approved)) = scope else {
@@ -127,6 +145,10 @@ pub async fn search(root: &Path, endpoint: &str, query: &str, limit: usize, scop
     let roots = vault_roots(root).await;
     if roots.is_empty() {
         return Err((StatusCode::BAD_GATEWAY, "cannot read the list of vaults, so the scope rules cannot be applied".to_string()));
+    }
+    // plan-exempt — plans/261218-app-guards/plan.md (Phase 1, T2): hits from vaults this app does not read are an error that says so, not an empty list.
+    if let Some(why) = unmatched_names(&found.results, &roots) {
+        return Err((StatusCode::BAD_GATEWAY, why));
     }
     let governed = govern(found.results, &roots, cwd_context, approved);
     Ok(Found { results: mcp_bridge::memory_admission_filter(&governed, query, limit), via: found.via })
@@ -182,6 +204,18 @@ mod tests {
         assert_eq!(locate_in(&roots, "knowledge/x.md"), None, "the older repository-relative form is not a vault path");
         assert_eq!(locate_in(&roots, "notes/"), None);
         assert_eq!(locate_in(&roots, "notes"), None);
+    }
+
+    // plan-exempt — plans/261218-app-guards/plan.md (Phase 1, T2): 2026-12-17 the app's file named its vault `MemoryGrid` while the service named it `notes`; every hit was dropped and the answer was an empty list with no reason.
+    #[test]
+    fn hits_from_vaults_this_app_does_not_read_are_an_error_that_names_both_lists_and_one_known_vault_is_enough() {
+        let roots: HashMap<String, PathBuf> = HashMap::from([("MemoryGrid".to_string(), PathBuf::from("/vault/one"))]);
+        let from_service = vec![hit("notes/a.md", "# A"), hit("sample/b.md", "# B")];
+        let why = unmatched_names(&from_service, &roots).expect("an error: no hit is in a vault this app reads");
+        assert!(why.contains("MemoryGrid") && why.contains("notes") && why.contains("sample"), "both lists are named: {why}");
+        assert!(unmatched_names(&[], &roots).is_none(), "no hits is a plain empty answer");
+        let mixed = vec![hit("notes/a.md", "# A"), hit("MemoryGrid/b.md", "# B")];
+        assert!(unmatched_names(&mixed, &roots).is_none(), "one hit in a known vault: the names agree");
     }
 
     #[tokio::test]
