@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { codeRootWarning } from './code-root-warning.ts';
 const __dirname = import.meta.dirname;
 
 const PORT = 4050;
@@ -94,6 +95,18 @@ async function rollback(): Promise<void> {
   }
 }
 
+/** plan-exempt — plans/261218-app-guards/plan.md (Phase 1, T1): says so when the folder the private app runs `mg` from (the code-root file) is not at the installed commit. It only says. */
+function warnAboutCodeRoot(installed: string): void {
+  const file = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'memorygrid', 'private', 'code-root');
+  const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  const folder = text?.split('\n')[0]?.trim() ?? '';
+  const hasMg = folder !== '' && fs.existsSync(path.join(folder, 'scripts', 'mg-cli', 'mg.mjs'));
+  const head = hasMg ? sh('git', ['-C', folder, 'rev-parse', '--short', 'HEAD']) || null : null;
+  const counted = head ? sh('git', ['-C', folder, 'rev-list', '--count', `${head}..${installed}`]) : '';
+  const warning = codeRootWarning({ file, text, installed, head, behind: counted === '' ? null : Number(counted), hasMg });
+  if (warning) console.log(`${warning}\n`);
+}
+
 function showStatus(): void {
   console.log('=== [MemoryGrid Desktop Status] ===\n');
   const isInstalled = fs.existsSync(TARGET_APP);
@@ -111,6 +124,7 @@ function showStatus(): void {
 
   const listening = sh('lsof', ['-nP', `-iTCP:${PORT}`, '-sTCP:LISTEN']);
   console.log(`Port ${PORT}:    ${listening ? 'Listening (Process Active)' : 'Free'}\n`);
+  if (record?.sourceCommit) warnAboutCodeRoot(record.sourceCommit);
 }
 
 async function install(dryRun: boolean): Promise<void> {
@@ -230,6 +244,7 @@ async function install(dryRun: boolean): Promise<void> {
   console.log('\nSUCCESS: MemoryGrid Desktop installed successfully and passed health probe.');
   console.log(`- Location: ${TARGET_APP}`);
   console.log(`- Port: ${PORT} (Healthy)\n`);
+  warnAboutCodeRoot(commit);
 }
 
 async function main() {

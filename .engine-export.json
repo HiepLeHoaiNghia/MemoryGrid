@@ -1,5 +1,5 @@
 {
-  "source_sha": "a1edd71b8ff1238cff94638785532ddf3cdf990e",
+  "source_sha": "3da1a99c84628af59acf12be9745ed500f88a710",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -28,6 +28,7 @@
     "desktop/.gitignore",
     "desktop/package.json",
     "desktop/pnpm-lock.yaml",
+    "desktop/scripts/code-root-warning.ts",
     "desktop/scripts/engine-app-checklist.mjs",
     "desktop/scripts/install.ts",
     "desktop/scripts/smoke-app.ts",
