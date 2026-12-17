@@ -12,6 +12,12 @@ if (nodeTooOld(process.versions.node)) {
 
 async function main() {
   const [, , group, sub, ...rest] = process.argv;
+  if (group === '--version' || group === '-v') { // plan-exempt — plans/261218-version-flag/plan.md (Phase 1, T2): `memorygrid --version` said "unknown command group"
+    const { versionLine } = await import('./lib/version.mjs');
+    const { INSTALL_ROOT } = await import('./lib/target-root.mjs');
+    console.log(versionLine(INSTALL_ROOT));
+    process.exit(0);
+  }
   if (!group || group === 'help' || group === '--help' || group === '-h') {
     console.log(helpText());
     process.exit(group ? 0 : 1);

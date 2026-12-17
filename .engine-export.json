@@ -1,5 +1,5 @@
 {
-  "source_sha": "fc1026caab3fdc60125349d4d2aed955c6e6d79d",
+  "source_sha": "50203cc4d52e8461672c2f923b76eb3b9cb7cbf1",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -712,6 +712,7 @@
     "scripts/mg-cli/lib/timeline-retention.mjs",
     "scripts/mg-cli/lib/timeline.mjs",
     "scripts/mg-cli/lib/trace.mjs",
+    "scripts/mg-cli/lib/version.mjs",
     "scripts/mg-cli/mg.mjs",
     "scripts/policy-checks/lib/agent-config-paths.cjs",
     "scripts/policy-checks/lib/agent-config-paths.mjs",
