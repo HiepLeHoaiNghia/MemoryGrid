@@ -396,8 +396,6 @@ export default function App() {
       noteLoading={noteLoading}
       onOpenExternal={has('open-external') ? handleOpenExternal : undefined}
       onSelectSearchResult={(note) => setSelectedNote(note)}
-      searchQuery={query}
-      onSearchQueryChange={setQuery}
       dreaming={servesPart(caps, 'model-consolidation')}
     />
   );

@@ -2,9 +2,10 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, FileText } from 'lucide-react';
 import { Input } from './ui/input';
-import { ZONE_COLORS } from './flow/KnowledgeFlowCanvas';
 import { barWidth, buildTree, filterTree, formatCount, noteLabel, visibleFiles, visibleSubs, type NoteDoc } from '../lib/notesTree';
 import { t, tn } from '../lib/i18n/core.ts';
+
+const ZONE_COLORS = ['#06b6d4', '#ec4899', '#f59e0b', '#a855f7', '#10b981', '#3b82f6', '#ef4444', '#84cc16']; // the zone colours, in order (moved here from the flow map that was removed)
 
 interface NotesTreeViewProps {
   /** The notes of the vault, from GET /api/brain. */

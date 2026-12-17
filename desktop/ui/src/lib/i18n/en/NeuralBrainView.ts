@@ -15,8 +15,6 @@ export default {
   "Sự thật": "Facts",
   "Bật/Tắt Cột Thống Kê Nhận Thức": "Show/hide the cognition statistics column",
   "Thống Kê": "Statistics",
-  "Đang lọc: \"{query}\"": "Filtering: \"{query}\"",
-  "Xóa bộ lọc": "Clear the filter",
   "Bật/Tắt Khung Đọc Tri Thức": "Show/hide the knowledge reading pane",
   "Tri Thức": "Knowledge",
   "Không đọc được vault: {error}": "Could not read the vault: {error}",

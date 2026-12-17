@@ -1,5 +1,5 @@
 {
-  "source_sha": "414da81f238f98274651adaf4e5be6fbc6ca11a5",
+  "source_sha": "8e39d090d55f8b817abbeb65ab0b786b7ca5c3c3",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -77,9 +77,6 @@
     "desktop/ui/src/assets/icon.png",
     "desktop/ui/src/components/AgentWriteCard.tsx",
     "desktop/ui/src/components/AgentWriteNotice.tsx",
-    "desktop/ui/src/components/flow/CometPath.tsx",
-    "desktop/ui/src/components/flow/flow-motion.module.css",
-    "desktop/ui/src/components/flow/KnowledgeFlowCanvas.tsx",
     "desktop/ui/src/components/LanguageSwitch.tsx",
     "desktop/ui/src/components/layout/ResizablePanel.tsx",
     "desktop/ui/src/components/layout/ShellLayout.tsx",
@@ -132,7 +129,6 @@
     "desktop/ui/src/lib/i18n/en/FeaturesView.ts",
     "desktop/ui/src/lib/i18n/en/HygieneView.ts",
     "desktop/ui/src/lib/i18n/en/ImportView.ts",
-    "desktop/ui/src/lib/i18n/en/KnowledgeFlowCanvas.ts",
     "desktop/ui/src/lib/i18n/en/LanguageSwitch.ts",
     "desktop/ui/src/lib/i18n/en/loading.ts",
     "desktop/ui/src/lib/i18n/en/lock-form.ts",

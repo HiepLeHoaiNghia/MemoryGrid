@@ -12,8 +12,6 @@ import {
   Maximize2,
   Minimize2,
   Search,
-  Monitor,
-  Smartphone,
   Compass
 } from 'lucide-react';
 import { Badge } from '../components/ui/badge';
@@ -21,7 +19,13 @@ import { t, getLang } from '../lib/i18n/core.ts';
 import { cn } from '../lib/utils';
 import type { SearchResult } from './SpotlightView';
 import type { TemporalFact } from './FactsView';
-import { KnowledgeFlowCanvas, type FlowDocItem } from '../components/flow/KnowledgeFlowCanvas';
+interface FlowDocItem {
+  id: string;
+  title: string;
+  path: string;
+  room: string;
+  snippet?: string;
+}
 import { NotesTreeView } from '../components/NotesTreeView'; // plan-exempt — plans/261211-notes-map-redesign/plan.md (Phase 2)
 import { RichMarkdownReader } from '../components/ui/RichMarkdownReader';
 import { callApi } from '../lib/api';
@@ -48,8 +52,6 @@ export interface NeuralBrainViewProps {
   /** Opens the note in the person's editor. Left out in the engine app, which has no route for it: the button is not drawn. */
   onOpenExternal?: (path: string) => void;
   onSelectSearchResult?: (note: SearchResult) => void;
-  searchQuery?: string;
-  onSearchQueryChange?: (q: string) => void;
   /** The server has the model consolidation (the private app): only then the page asks for the dreaming status. */
   dreaming?: boolean;
 }
@@ -63,8 +65,6 @@ export function NeuralBrainView({
   noteLoading = false,
   onOpenExternal,
   onSelectSearchResult,
-  searchQuery = '',
-  onSearchQueryChange,
   dreaming = false
 }: NeuralBrainViewProps) {
   const [selectedDoc, setSelectedDoc] = useState<FlowDocItem | null>(() => ({
@@ -86,10 +86,6 @@ export function NeuralBrainView({
     }
   });
 
-  const [localFilterQuery, setLocalFilterQuery] = useState<string>('');
-  const activeQuery = searchQuery || localFilterQuery;
-  const [flowLayoutMode, setFlowLayoutMode] = useState<'desktop' | 'mobile'>('desktop');
-  const [flowResetTrigger, setFlowResetTrigger] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
   const [activeRightTab, setActiveRightTab] = useState<'inspector' | 'citations'>('inspector');
 
@@ -103,7 +99,12 @@ export function NeuralBrainView({
     callApi<BrainData>('/api/brain')
       .then((data) => {
         setBrain(data);
-        if (data.own_vault) setSelectedDoc(null);
+        if (data.own_vault) {
+          setSelectedDoc(null);
+        } else {
+          // plan-exempt — plans/261217-ui-parity/plan.md (Phase 1, T3): the first document is shown selected, so its text is asked for as well; before, the panel said "no content yet" until a note was clicked
+          onSelectSearchResult?.({ drawer_id: 'root-guide-index', title: t('00-guide-index.md (Bản Đồ Nhận Thức)'), wing: 'MemoryGrid', room: 'knowledge', snippet: '', source_path: 'knowledge/00-guide-index.md', source_file: '00-guide-index.md' });
+        }
       })
       .catch((err: unknown) => setBrainError(err instanceof Error ? err.message : String(err)));
   }, []);
@@ -152,7 +153,7 @@ export function NeuralBrainView({
     }
   }, [selectedNote]);
 
-  // Handle document selection from flow canvas
+  // Handle document selection from the notes tree
   const handleSelectFlowDoc = useCallback((doc: FlowDocItem) => {
     setSelectedDoc(doc);
     setShowRightDock(true);
@@ -276,47 +277,10 @@ export function NeuralBrainView({
                 <BarChart3 className="h-3.5 w-3.5 text-sky-400" />
                 <span className="hidden sm:inline">{t('Thống Kê')}</span>
               </button>
-              {searchQuery && !ownVault && ( // plan-exempt — plans/261211-notes-map-redesign/plan.md (Phase 3c): the tree has its own filter, the top box is a note search
-                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 font-mono text-[10.5px] ml-1">
-                  <span>{t('Đang lọc: "{query}"', { query: searchQuery })}</span>
-                  <button
-                    onClick={() => onSearchQueryChange?.('')}
-                    className="hover:text-white ml-0.5"
-                    title={t('Xóa bộ lọc')}
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
-              )}
             </div>
             {/* Right Controls */}
             <div className="flex items-center gap-1.5 pointer-events-auto">
 
-              {/* The tree of the engine app has no desktop/mobile layouts: those two buttons belong to the old graph only */}
-              {!ownVault && (
-              <div className="flex items-center bg-[#0b1329] border border-white/15 rounded p-0.5 shadow-md">
-                <button
-                  onClick={() => setFlowLayoutMode('desktop')}
-                  className={cn(
-                    'px-2 py-0.5 rounded font-mono text-[10px] transition-colors flex items-center gap-1',
-                    flowLayoutMode === 'desktop' ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40 font-bold' : 'text-slate-400 hover:text-slate-200'
-                  )}
-                >
-                  <Monitor className="h-3 w-3" />
-                  <span className="hidden sm:inline">Desktop</span>
-                </button>
-                <button
-                  onClick={() => setFlowLayoutMode('mobile')}
-                  className={cn(
-                    'px-2 py-0.5 rounded font-mono text-[10px] transition-colors flex items-center gap-1',
-                    flowLayoutMode === 'mobile' ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40 font-bold' : 'text-slate-400 hover:text-slate-200'
-                  )}
-                >
-                  <Smartphone className="h-3 w-3" />
-                  <span className="hidden sm:inline">Mobile</span>
-                </button>
-              </div>
-              )}
 
               <button
                 onClick={() => {
@@ -341,25 +305,13 @@ export function NeuralBrainView({
             </div>
           </div>
 
-          {/* Flow Canvas: the note list is read from the vault when the tab opens */}
+          {/* The note list is read from the vault when the tab opens; the tree is the same in both apps */}
           {brain ? (
-            ownVault ? (
-              <NotesTreeView // plan-exempt — plans/261211-notes-map-redesign/plan.md (Phase 3d, T320)
-                catalog={brain.docs}
-                selectedPath={showRightDock ? selectedDoc?.path : undefined}
-                onSelectNote={(d) => handleSelectFlowDoc({ id: d.id, title: d.title, path: d.path, room: d.room })}
-              />
-            ) : (
-              <KnowledgeFlowCanvas
-                catalog={brain.docs}
-                onSelectDoc={handleSelectFlowDoc}
-                selectedDocPath={selectedDoc?.path}
-                filterQuery={activeQuery}
-                mode={flowLayoutMode}
-                resetTrigger={flowResetTrigger}
-                ownVault={ownVault}
-              />
-            )
+            <NotesTreeView // plan-exempt — plans/261217-ui-parity/plan.md (Phase 1, T1): the flow map is gone, the private app draws the same tree as the engine app
+              catalog={brain.docs}
+              selectedPath={showRightDock ? selectedDoc?.path : undefined}
+              onSelectNote={(d) => handleSelectFlowDoc({ id: d.id, title: d.title, path: d.path, room: d.room })}
+            />
           ) : (
             <div className="flex-1 flex items-center justify-center text-xs text-slate-400 px-6 text-center">
               {brainError ? t('Không đọc được vault: {error}', { error: brainError }) : t('Đang đọc vault...')}
