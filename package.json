@@ -1,18 +1,47 @@
 {
   "name": "memorygrid",
   "mcpName": "io.github.HiepLeHoaiNghia/memorygrid",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Local MCP memory for coding agents: plain markdown notes, dated facts, search on your machine.",
-  "keywords": ["mcp", "mcp-server", "model-context-protocol", "memory", "agent-memory", "ai-agents", "claude-code", "knowledge-base", "markdown", "notes", "obsidian", "search", "semantic-search", "sqlite", "local-first"],
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "memory",
+    "agent-memory",
+    "ai-agents",
+    "claude-code",
+    "knowledge-base",
+    "markdown",
+    "notes",
+    "obsidian",
+    "search",
+    "semantic-search",
+    "sqlite",
+    "local-first"
+  ],
   "homepage": "https://github.com/HiepLeHoaiNghia/MemoryGrid#readme",
-  "bugs": { "url": "https://github.com/HiepLeHoaiNghia/MemoryGrid/issues" },
-  "repository": { "type": "git", "url": "git+https://github.com/HiepLeHoaiNghia/MemoryGrid.git" },
+  "bugs": {
+    "url": "https://github.com/HiepLeHoaiNghia/MemoryGrid/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HiepLeHoaiNghia/MemoryGrid.git"
+  },
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22.16.0" },
-  "bin": { "mg": "scripts/mg-cli/mg.mjs", "memorygrid": "scripts/mg-cli/mg.mjs" },
-  "publishConfig": { "access": "public", "provenance": true },
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "bin": {
+    "mg": "scripts/mg-cli/mg.mjs",
+    "memorygrid": "scripts/mg-cli/mg.mjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "files": [
     "scripts/",
     "templates/",
