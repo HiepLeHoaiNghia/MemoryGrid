@@ -32,7 +32,7 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
       # v5.0.0 (Node 24), pinned by commit so a moved tag cannot change what runs here. Upgrade: see tests/policy-checks/engine-export.test.mjs.
       - id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
