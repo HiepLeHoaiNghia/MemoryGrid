@@ -7,18 +7,24 @@
     "url": "https://github.com/HiepLeHoaiNghia/MemoryGrid",
     "source": "github"
   },
-  "version": "0.0.0",
+  "version": "0.1.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "memorygrid",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "transport": {
         "type": "stdio"
       },
       "packageArguments": [
-        { "type": "positional", "value": "memory" },
-        { "type": "positional", "value": "serve" }
+        {
+          "type": "positional",
+          "value": "memory"
+        },
+        {
+          "type": "positional",
+          "value": "serve"
+        }
       ]
     }
   ]
