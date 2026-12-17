@@ -144,7 +144,7 @@ async function consolidateCmd(rest) {
 async function skills(rest) {
   const { values } = parseArgs({ args: rest, options: { json: { type: 'boolean' }, check: { type: 'boolean' } } });
   const { listSkills, skillsLines } = await import('../../memory-core/skills.mjs');
-  const report = await listSkills({ check: Boolean(values.check) });
+  const report = await listSkills({ check: Boolean(values.check), home: (await import('node:os')).homedir() }); // plan-exempt — plans/261217-skills-everywhere/plan.md (Phase 1, T2): the list names the skills installed on this machine and not stored
   console.log(values.json ? JSON.stringify(report) : skillsLines(report).join('\n'));
 }
 

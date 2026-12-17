@@ -24,11 +24,9 @@ use serde_json::{json, Value};
 /// `mg memory ...` reads a vault and may start an index; one that never answers must not hold a request forever.
 const MG_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
-/// The tabs of the private app, in the order the window shows them: the screens both apps share, and the three only the private app has (the tools, the source connections and the assistant integration page).
-/// Plan Phase 24: the private app no longer has screens of its own for the rest. `progress` (the progress log screen, plan 261210-progress-screen) is in both apps since plan 261217-ui-parity: the owner asked for the same screens.
-pub const PRIVATE_TABS: [&str; 14] = ["brain", "search", "facts", "hygiene", "skills", "tools", "connections", "assistants", "features", "recent", "new", "import", "progress", "status"];
-/// The tabs of the engine app: the screens it shares with the private app (the tools, the source connections, the assistant integration page and the progress log now among them), and `connect`, the screen that also writes an agent's configuration; the private app has its own way and does not.
-pub const ENGINE_TABS: [&str; 15] = ["brain", "search", "facts", "hygiene", "skills", "tools", "connections", "assistants", "features", "recent", "new", "import", "connect", "progress", "status"];
+/// The tabs both apps show, in the order the window shows them (plan 261217-edition-merge, Phase 1: the owner asked for the same screens in both apps; before, the private app had 14 and the engine app 15).
+/// `connect` is the screen that also writes an agent's configuration; it writes only after a confirm the page sends once the person said yes.
+pub const TABS: [&str; 15] = ["brain", "search", "facts", "hygiene", "skills", "tools", "connections", "assistants", "features", "recent", "new", "import", "connect", "progress", "status"];
 
 // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: the part `graph-map` and the route `/api/brain/map` are removed). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
 /// The parts of a screen that are not a tab of their own, and that this build has. A part the page does not find in the list is not drawn.
@@ -41,15 +39,6 @@ pub fn parts(engine: bool) -> &'static [&'static str] {
         &ENGINE_PARTS
     } else {
         &PRIVATE_PARTS
-    }
-}
-
-/// The tab ids this build shows.
-pub fn tabs(engine: bool) -> &'static [&'static str] {
-    if engine {
-        &ENGINE_TABS
-    } else {
-        &PRIVATE_TABS
     }
 }
 
@@ -145,7 +134,7 @@ pub async fn only_engine_routes(request: Request, next: Next) -> Response {
 
 /// `GET /api/capabilities`: which tabs and which parts this app has. The page draws these and no others.
 pub async fn capabilities_handler() -> Json<Value> {
-    Json(json!({ "edition": if ENGINE_EDITION { "engine" } else { "private" }, "name": if ENGINE_EDITION { "MemoryGrid Engine" } else { "MemoryGrid" }, "tabs": tabs(ENGINE_EDITION), "parts": parts(ENGINE_EDITION) }))
+    Json(json!({ "edition": if ENGINE_EDITION { "engine" } else { "private" }, "name": if ENGINE_EDITION { "MemoryGrid Engine" } else { "MemoryGrid" }, "tabs": TABS, "parts": parts(ENGINE_EDITION) }))
 }
 
 /// With no `vaults.yaml` `mg` reads its own folder as a vault named `(default)`; in the app that folder is the bundled engine, not the person's notes, so none is listed and `configured` says so.
@@ -174,7 +163,7 @@ fn title_of(path: &str, snippet: &str) -> String {
 }
 
 /// One hit of `mg memory search --json` (`{path, score, snippet, match}`) as the row the page shows. `path` starts with the vault's name.
-fn to_search_result(hit: &Value) -> Option<SearchResult> {
+pub(crate) fn to_search_result(hit: &Value) -> Option<SearchResult> {
     let path = hit.get("path")?.as_str()?;
     let snippet = hit.get("snippet").and_then(Value::as_str).unwrap_or("");
     let mut parts = path.split('/');
@@ -362,16 +351,13 @@ if (sub === 'search') {
     }
 
     #[test]
-    fn both_apps_show_every_screen_of_the_private_app_and_the_progress_screen_and_the_engine_app_adds_only_the_agent_screen() {
-        assert_eq!(tabs(false), &PRIVATE_TABS);
-        assert_eq!(tabs(true).len(), 15);
-        for tab in PRIVATE_TABS {
-            assert!(tabs(true).contains(&tab), "{tab} is a screen of both apps");
+    fn both_apps_send_the_same_list_of_tabs_and_differ_only_in_the_parts_whose_backend_is_not_in_both() {
+        // plan-exempt — plans/261217-edition-merge/plan.md (Phase 1, T1): one list of tabs, the agent screen included; the owner asked for the same screens in both apps.
+        assert_eq!(TABS.len(), 15);
+        for tab in ["brain", "search", "facts", "hygiene", "skills", "tools", "connections", "assistants", "features", "recent", "new", "import", "connect", "progress", "status"] {
+            assert!(TABS.contains(&tab), "{tab} is a screen of both apps");
         }
-        // plan-exempt — plans/261217-ui-parity/plan.md (Phase 1, T2): the owner asked for the same screens in both apps; the progress screen was engine-only (plan 261210-progress-screen, T301 f) and is now in both.
-        assert!(tabs(false).contains(&"progress") && tabs(true).contains(&"progress"), "the progress screen is in both apps");
-        assert_eq!(tabs(true).iter().filter(|t| !PRIVATE_TABS.contains(t)).collect::<Vec<_>>(), vec![&"connect"], "the agent screen is the only tab only the engine app has");
-        assert!(!tabs(false).contains(&"consolidation") && !tabs(false).contains(&"connect"), "the old private screens and the agent screen are not in the private app");
+        assert!(!TABS.contains(&"consolidation"), "the old private screen is not drawn");
         assert!(parts(false).contains(&"knowledge-audit") && parts(false).contains(&"model-consolidation") && !parts(true).contains(&"knowledge-audit"));
         assert!(parts(true).contains(&"setup") && !parts(false).contains(&"setup"));
         assert!(parts(true).contains(&"open-external") && parts(false).contains(&"open-external"));

@@ -95,12 +95,23 @@ async function boardCommand(rest) {
   const { defaultVaultRoot } = await import('../../memory-core/vaults.mjs');
   const { readVaultConfig, writableVault } = await import('../../memory-core/vault-config.mjs');
   const config = readVaultConfig({ env: process.env });
-  const board = await skillBoardFor({ root: INSTALL_ROOT, vault: defaultVaultRoot(process.env, { read: true }), vaultName: config ? writableVault(config).name : null }); // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 46, T129): looking is not writing
+  const home = (await import('node:os')).homedir(); // plan-exempt — plans/261217-skills-everywhere/plan.md (Phase 1, T2): the board lists the skills installed on this machine too
+  const board = await skillBoardFor({ root: INSTALL_ROOT, home, vault: defaultVaultRoot(process.env, { read: true }), vaultName: config ? writableVault(config).name : null }); // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 46, T129): looking is not writing
   if (values.json) { console.log(JSON.stringify(board)); return; }
   console.log(lines([...board.skills.map((s) => `${s.health.padEnd(24)} ${s.name.padEnd(28)} uses ${String(s.totalRuns).padStart(3)}  ok ${s.successRate.padStart(4)}  eval ${s.evalScore.padStart(8)}  delta ${s.delta.padStart(4)}`), ...(board.usage_lines_skipped ? [`${board.usage_lines_skipped} lines of ${board.usage_log} were not read (not JSON, or no skill or timestamp)`] : [])]));
 }
 
-const SUB = { eval: evalCommand, results: resultsCommand, key: keyCommand, board: boardCommand };
+// plan-exempt — plans/261217-skills-everywhere/plan.md (Phase 1, T3): `keep` stores the skills an agent host installed on this machine in the vault; a preview unless --apply.
+async function keepCommand(rest) {
+  const { values, positionals } = parseArgs({ args: rest, allowPositionals: true, options: { apply: { type: 'boolean' }, json: { type: 'boolean' } } });
+  const os = await import('node:os');
+  const { keepSkills, keepLines } = await import('../../memory-core/skill-keep.mjs');
+  const { resolveLearnedVault } = await import('../../agent-config/learned-vault.mjs');
+  const result = await keepSkills({ home: os.homedir(), root: INSTALL_ROOT, vault: resolveLearnedVault({}), names: positionals, apply: Boolean(values.apply) });
+  console.log(values.json ? JSON.stringify(result) : lines(keepLines(result)));
+}
+
+const SUB = { eval: evalCommand, results: resultsCommand, key: keyCommand, board: boardCommand, keep: keepCommand };
 
 /** The three subcommands of `mg skill` that measure a skill. */
 export async function runSkillEvalCommand(sub, rest = []) {

@@ -94,6 +94,9 @@ pub struct SearchResponse {
     /// Why the search could not run (the engine app asks `mg memory`, which can refuse or fail); left out when there is none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+    /// Who answered: `service` or `command`. Left out when no search ran.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub via: Option<&'static str>,
 }
 
 async fn health_handler(State(state): State<Arc<AppState>>) -> (StatusCode, Json<HealthResponse>) {
@@ -120,16 +123,19 @@ async fn search_handler(
     let cwd_ctx = params.context_scope.or(params.cwd).unwrap_or_else(|| "personal".to_string());
     let approved = state.approved_assets.lock().await.clone();
 
+    // plan-exempt — plans/261217-one-search/plan.md (Phase 1, T2 and T3): one search for both apps; the scope rules wrap it where the build has the part `scopes`.
+    let mut via = None;
     let results = if q.trim().is_empty() {
         Vec::new()
-    } else if mcp_bridge::ENGINE_EDITION {
-        match crate::engine_edition::search_at(&mcp_bridge::resolve_mg_repo_root(), &q, limit).await {
-            Ok(hits) => hits,
-            Err((status, why)) => return (status, Json(SearchResponse { query: q, count: 0, results: Vec::new(), error: Some(why) })),
-        }
     } else {
-        let raw = mcp_bridge::search_vault(&q, limit * 2, &cwd_ctx, &approved).await.unwrap_or_default();
-        mcp_bridge::memory_admission_filter(&raw, &q, limit)
+        let scope = crate::search_core::scopes_on().then_some((cwd_ctx.as_str(), approved.as_slice()));
+        match crate::search_core::search(&mcp_bridge::resolve_mg_repo_root(), &mcp_bridge::memory_http_endpoint(), &q, limit, scope).await {
+            Ok(found) => {
+                via = Some(found.via);
+                found.results
+            }
+            Err((status, why)) => return (status, Json(SearchResponse { query: q, count: 0, results: Vec::new(), error: Some(why), via: None })),
+        }
     };
 
     (
@@ -139,6 +145,7 @@ async fn search_handler(
             count: results.len(),
             results,
             error: None,
+            via,
         }),
     )
 }
@@ -151,7 +158,12 @@ pub struct OpenFileParams {
 async fn open_file_handler(
     Json(payload): Json<OpenFileParams>,
 ) -> (StatusCode, Json<serde_json::Value>) {
-    match mcp_bridge::open_file(&payload.path) {
+    // plan-exempt — plans/261217-one-search/plan.md (Phase 1, T1): the search prints `<vault>/<path>`; such a path opens from that vault's folder, any other path is the repository-relative form as before.
+    let outcome = match crate::search_core::locate(&mcp_bridge::resolve_mg_repo_root(), &payload.path).await {
+        Some((folder, inside)) => mcp_bridge::open_file_in(&folder, &inside, &|target| std::process::Command::new("open").arg(target).spawn().map(|_| ())),
+        None => mcp_bridge::open_file(&payload.path),
+    };
+    match outcome {
         Ok(_) => (StatusCode::OK, Json(serde_json::json!({ "status": "ok" }))),
         Err(e) => (StatusCode::from_u16(e.status()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), Json(serde_json::json!({ "error": e.message() }))),
     }
@@ -375,8 +387,8 @@ async fn mcp_post_handler(
                     .unwrap_or("personal");
 
                 let approved = state.approved_assets.lock().await.clone();
-                let raw_results = mcp_bridge::search_vault(query, limit * 2, cwd_ctx, &approved).await.unwrap_or_default();
-                let search_results = mcp_bridge::memory_admission_filter(&raw_results, query, limit);
+                let scope = crate::search_core::scopes_on().then_some((cwd_ctx, approved.as_slice()));
+                let search_results = crate::search_core::search(&mcp_bridge::resolve_mg_repo_root(), &mcp_bridge::memory_http_endpoint(), query, limit, scope).await.map(|f| f.results).unwrap_or_default(); // plan-exempt — plans/261217-one-search/plan.md (Phase 1): the app's own MCP tool asks the one search too
 // plan-exempt — active plan is plans/261103-fine-grained-knowledge-rbac/plan.md
 // routing-override: skipped — user explicitly chose option 2 to build directly in current OMP session
                 let text_payload = serde_json::to_string_pretty(&search_results).unwrap_or_default();
@@ -741,8 +753,10 @@ async fn read_file_handler(
     // routing-override: skipped — user explicitly chose option 2 to build directly in current OMP session
     Query(params): Query<ReadFileParams>,
 ) -> (StatusCode, Json<serde_json::Value>) {
-    if mcp_bridge::ENGINE_EDITION {
-        return match crate::engine_edition::get_at(&mcp_bridge::resolve_mg_repo_root(), &params.path).await {
+    // plan-exempt — plans/261217-one-search/plan.md (Phase 1): a path that begins with the name of a vault this app reads (what the search prints) is read through `mg memory get`; any other path is the older repository-relative or absolute form, still read directly in the private app.
+    let root = mcp_bridge::resolve_mg_repo_root();
+    if mcp_bridge::ENGINE_EDITION || crate::search_core::names_a_vault(&root, &params.path).await {
+        return match crate::engine_edition::get_at(&root, &params.path).await {
             Ok(content) => (StatusCode::OK, Json(serde_json::json!({ "content": content }))),
             Err((status, why)) => (status, Json(serde_json::json!({ "error": why }))),
         };
@@ -1337,7 +1351,8 @@ mod tests {
         let mut response = String::new();
         stream.read_to_string(&mut response).await.expect("Failed to read response");
 
-        assert!(response.contains("HTTP/1.1 200 OK"));
+        // plan-exempt — plans/261217-one-search/plan.md (Phase 1): a search that cannot run (no service, no `mg` here) now answers with an error status and the same JSON body, instead of an empty 200 that hid the failure.
+        assert!(response.starts_with("HTTP/1.1 200 OK") || response.starts_with("HTTP/1.1 502") || response.starts_with("HTTP/1.1 500") || response.starts_with("HTTP/1.1 400"), "a status line: {response}");
         assert!(response.contains("query"));
         assert!(response.contains("results"));
 
