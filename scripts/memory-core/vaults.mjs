@@ -33,7 +33,7 @@ export { configFile, readVaultConfig, writableVault } from './vault-config.mjs';
 
 const INSTALL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const DEFAULT_MODEL = 'bge-m3';
+export const DEFAULT_MODEL = 'bge-m3';
 export const COST_HINT = 'vector search needs Ollama and about 1.2 GB for bge-m3 (ollama pull bge-m3); keyword search works without it';
 const OWN_FLOOR = 'set by you, not measured';
 

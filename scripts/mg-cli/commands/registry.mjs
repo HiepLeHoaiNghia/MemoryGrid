@@ -12,6 +12,8 @@ export const GROUPS = {
     usage: [
       'mg memory status [--json]',
       '    per vault: mode, files indexed, hidden by .gitignore, too large, vector search on or off and why; reads ~/.config/memorygrid/vaults.yaml',
+      'mg memory vectors [--apply] [--install] [--light]',
+      '    search by meaning is optional (keyword search works already): shows where it stands (Ollama missing, stopped, model not downloaded, or on); --apply downloads the model through Ollama; --install lets it run `brew install ollama` on macOS with Homebrew; elsewhere the official install route is printed, never run; --light uses granite-embedding:278m (about 560 MB, half the size of the default bge-m3) and saves it as search.model in vaults.yaml, never over a model you named',
       'mg memory init --into <folder> [--preset <name> | --preset-file <path>] [--dry-run]',
       '    write vaults.yaml (and folders from a preset), or the smallest valid file; never overwrites',
       'mg memory connect [<host>] [--apply] [--http [--url <address>] [--show-token]]',

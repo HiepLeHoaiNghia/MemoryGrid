@@ -6,11 +6,12 @@ import { parseArgs } from 'node:util';
 import { readVaultConfig, describeVaults, defaultVaultRoot, lookVaultRoot, renewScopeHint } from '../../memory-core/vaults.mjs';
 import { listPresets, loadPreset, planInit, applyInit } from '../../memory-core/presets.mjs';
 import { spawnSync } from 'node:child_process';
+import * as vectors from '../../memory-core/vectors-setup.mjs';
 import { connectPlan, HOSTS } from '../../memory-core/connect.mjs';
 
 function statusLines(rows, config) {
   const out = [config ? `vaults file: ${config.file}` : 'vaults file: none (one vault: MG_MEMORY_VAULT, or the current folder)'];
-  out.push(`search mode: ${config?.search?.mode ?? 'hybrid (vector search when it is available, else keywords)'}`);
+  out.push(`search mode: ${config?.search?.mode ?? 'keywords, plus search by meaning when Ollama is set up'}`);
   for (const r of rows) {
     out.push('', `${r.name}  ${r.path}`);
     if (r.note) out.push(`  ${r.note}`); // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 47, T132)
@@ -19,8 +20,12 @@ function statusLines(rows, config) {
     out.push(`  hidden by .gitignore: ${r.hidden_by_gitignore}${r.hidden_by_gitignore ? '  (not searchable; set respect_gitignore: false in the vault to search them)' : ''}`);
     out.push(`  too large to index (over ${r.max_file_bytes} bytes): ${r.too_large}`);
     const s = r.semantic;
-    out.push(s.on ? `  vector search: on (${s.model}${s.floor === 'measured' ? '' : `, similarity floor ${s.floor}`})` : `  vector search: off, because ${s.reason}`);
-    if (!s.on && s.hint) out.push(`    ${s.hint}`);
+    const optional = vectors.optionalLine(s);
+    if (optional) out.push('  keyword search: working', optional);
+    else {
+      out.push(s.on ? `  vector search: on (${s.model}${s.floor === 'measured' ? '' : `, similarity floor ${s.floor}`})` : `  vector search: off, because ${s.reason}`);
+      if (!s.on && s.hint) out.push(`    ${s.hint}`);
+    }
   }
   return out;
 }
@@ -385,7 +390,27 @@ async function serve(rest) {
   await import('../../memory-core/serve.mjs');
 }
 
-const SUBCOMMANDS = { status, init, vaults: vaultsCmd, connect, tools, serve, search: manual('search'), get: manual('get'), capture: manual('capture'), reindex: manual('reindex'), kg, hygiene, consolidate: consolidateCmd, dream: dreamCmd, import: importCmd, review: reviewCmd, conflicts: conflictsCmd, lesson: lessonCmd, sample: sampleCmd, skills, hook, 'agent-write': agentWriteCmd, prune: pruneCmd, archive: archiveCmd }; // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: `mg memory map` is removed). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
+// plan-exempt — plans/261217-vectors-ux/plan.md (Phase 1, T2 to T4): `mg memory vectors` is a preview of where search by meaning stands; --apply downloads the model; --install lets it run `brew install ollama` (macOS with Homebrew only).
+async function vectorsCmd(rest) {
+  const { values } = parseArgs({ args: rest, options: { apply: { type: 'boolean' }, install: { type: 'boolean' }, light: { type: 'boolean' }, json: { type: 'boolean' } } });
+  const { onPath } = await import('./setup.mjs');
+  const config = readVaultConfig();
+  const light = Boolean(values.light);
+  const st = await vectors.vectorsState({ env: process.env, search: config?.search ?? {}, light, onPath: (n) => onPath(n), appExists: vectors.macAppExists });
+  const platform = process.platform;
+  const hasBrew = onPath('brew');
+  if (values.json) { console.log(JSON.stringify({ state: st.state, model: st.model, url: st.url, installed: st.installed, light, platform, brew: hasBrew })); return; }
+  if (!values.apply) {
+    const preflight = light ? vectors.precheckLight({ file: config?.file, env: process.env }) : null;
+    console.log(vectors.describeVectors(st, { platform, hasBrew, preflight }).join('\n'));
+    if ((st.state !== 'ready' || st.needsSetting) && st.state !== 'disabled') console.log('\npreview: nothing was changed. Add --apply to do the next step.');
+    return;
+  }
+  const r = await vectors.applyVectors(st, { install: Boolean(values.install), light, file: config?.file, env: process.env, platform, hasBrew, spawn: (cmd, args) => spawnSync(cmd, args, { stdio: 'inherit' }), say: (l) => console.log(l) });
+  if (!r.ok) process.exitCode = 1;
+}
+
+const SUBCOMMANDS = { status, init, vaults: vaultsCmd, connect, tools, serve, vectors: vectorsCmd, search: manual('search'), get: manual('get'), capture: manual('capture'), reindex: manual('reindex'), kg, hygiene, consolidate: consolidateCmd, dream: dreamCmd, import: importCmd, review: reviewCmd, conflicts: conflictsCmd, lesson: lessonCmd, sample: sampleCmd, skills, hook, 'agent-write': agentWriteCmd, prune: pruneCmd, archive: archiveCmd }; // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: `mg memory map` is removed). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists. plan-exempt — plans/261217-vectors-ux/plan.md (Phase 1): `vectors` is a new subcommand.
 
 export async function runMemoryCommand(sub, rest = []) {
   const run = SUBCOMMANDS[sub];

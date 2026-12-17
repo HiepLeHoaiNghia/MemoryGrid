@@ -105,6 +105,7 @@ export async function runSetupCommand(sub, rest = []) {
     hosts.length ? `${values.remove ? 'take out' : 'set up'} for: ${hosts.join(', ')}` : 'no agent host found on this machine (neither `claude` nor `omp` is on your PATH); use --host to name one',
     ...steps.map((s) => `  ${values.apply ? (s.do ? 'done  ' : 'skip  ') : (s.do ? 'would ' : 'ok    ')}${s.text}`),
     values.apply ? (done.length ? `${done.length} step(s) done.` : 'nothing to do: it was all in place already.') : `preview: nothing was changed. ${steps.some((s) => s.do) ? `Add --apply to do the ${steps.filter((s) => s.do).length} step(s) marked "would".` : 'There is nothing to do.'}`,
+    ...(values.remove ? [] : ['Search by meaning is optional (keyword search works already); to turn it on, run: memorygrid memory vectors']), // plan-exempt — plans/261217-vectors-ux/plan.md (Phase 1, T5)
   ];
   console.log(values.json ? JSON.stringify({ hosts, apply: Boolean(values.apply), remove: Boolean(values.remove), steps: steps.map(({ id, do: d, text }) => ({ id, do: d, text })), done }) : lines.join('\n'));
 }
