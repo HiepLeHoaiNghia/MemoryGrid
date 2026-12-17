@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.1.0...v0.2.0) (2026-12-17)
+
+
+### Features
+
+* **engine:** memorygrid memory vectors guides search by meaning, with a lighter model ([5b54c62](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/5b54c62c8d022ae233cb20a62d066ba316e648b4))
+* guided search by meaning (memorygrid memory vectors) ([23ebd05](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/23ebd052f88044de10f3c5859312437fe61574e1))
+
 ## 0.1.0 (2026-12-17)
 
 
