@@ -47,7 +47,7 @@ memorygrid setup            # shows what it would do
 memorygrid setup --apply    # makes ~/memorygrid-notes, connects the memory server to Claude Code and adds two hooks, for the agents whose command is on your PATH
 ```
 
-Then ask your agent to search your notes. Measured in a clean `node:22.16.0-slim` container (no git, no pnpm): the install took 1.17 s and the first search 0.07 s. No notes yet? `memorygrid memory sample --use` writes a made-up bakery vault to try it on. Each host, a shared service for a large vault, and working on the code from a clone: [Install in detail](docs/reference.md#install-in-detail).
+Then ask your agent to search your notes. Measured in a clean `node:22.16.0-slim` container (no git, no pnpm): the install took 1.17 s and the first search 0.07 s. Search by words works at once; search by meaning is optional and `memorygrid memory vectors` walks you through it. No notes yet? `memorygrid memory sample --use` writes a made-up bakery vault to try it on. Each host, a shared service for a large vault, and working on the code from a clone: [Install in detail](docs/reference.md#install-in-detail).
 
 ### Upgrade
 

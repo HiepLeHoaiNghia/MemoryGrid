@@ -1,5 +1,5 @@
 {
-  "source_sha": "a0f16b7be4aa5cf2f5b67328d89f88739d227cab",
+  "source_sha": "8a5602c55ab577029638d5a54d0bf5b27e763fc0",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -349,6 +349,7 @@
     "scripts/memory-core/test/vault-protect.test.mjs",
     "scripts/memory-core/test/vault-scope.test.mjs",
     "scripts/memory-core/test/vaults.test.mjs",
+    "scripts/memory-core/test/vectors-setup.test.mjs",
     "scripts/memory-core/test/with-ollama.test.mjs",
     "scripts/memory-core/test/write-gate.test.mjs",
     "scripts/memory-core/tfidf.mjs",
@@ -365,6 +366,7 @@
     "scripts/memory-core/vault-protect.mjs",
     "scripts/memory-core/vault-relock.mjs",
     "scripts/memory-core/vaults.mjs",
+    "scripts/memory-core/vectors-setup.mjs",
     "scripts/memory-eval/benchmark/by-language.mjs",
     "scripts/memory-eval/benchmark/care-test.mjs",
     "scripts/memory-eval/benchmark/check-questions.mjs",
