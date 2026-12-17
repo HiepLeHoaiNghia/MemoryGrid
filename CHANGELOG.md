@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.3.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.2.0...v0.3.0) (2026-12-17)
+
+
+### Features
+
+* **desktop:** both apps show the same Notes tree and the Progress tab, and the first document loads ([13c712e](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/13c712e57cf7fbf252f5c25c6a020bbf41e56fc7))
+* **desktop:** one Notes tree, the Progress tab in both builds, and the first document loads ([b07a3de](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/b07a3de20fd327d60af4ae631d4482edc0766564))
+* **desktop:** three guards of the private app: a stale code folder, a vault name mismatch, and the care screen without extensions and archive ([158d123](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/158d1236c9d93b4fc418c7561bada1f87cc7834a))
+* **desktop:** warn on a stale code folder; a vault name mismatch is an error ([1f124b5](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/1f124b527a34c38a0dc7b6d96fb0f371c0a236f8))
+* one list of tabs, skills installed on the machine and mg skill keep, one search for both apps ([c6e37fb](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c6e37fb4b2b15499e759e1bdb01923a075ce5301))
+* one list of tabs, skills installed on the machine with mg skill keep, one search for both builds ([a0ea6d0](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/a0ea6d073b090563c15aea6d59865ebb08a16f6a))
+
+
+### Bug Fixes
+
+* **desktop:** the waiting cover is above the sticky table header ([288617d](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/288617d4159b5e793363db471f6f9668c248931b))
+* **desktop:** the waiting cover is above the sticky table header ([730d900](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/730d900a4259bbc4585fc9e31ba09619d2e46193))
+* issues 13 and 14 of the public repository (tools inventory, linked skills) and CodeQL alert 8 ([da5b8b2](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/da5b8b2b15ff4b6284e66de75d813f15d9d7d140))
+* **security:** four CodeQL alerts in product code fixed, test folders left out of the scan ([1388c41](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/1388c418b5ff4423df2a130e9301a7fe399d1d23))
+* **security:** four CodeQL alerts in product code, test folders left out of the scan ([74b3189](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/74b31892ecf660072ff0210b916dc249f28fdf46))
+* tools inventory lists tools only ([#13](https://github.com/HiepLeHoaiNghia/MemoryGrid/issues/13)), a linked skill opens ([#14](https://github.com/HiepLeHoaiNghia/MemoryGrid/issues/14)), CodeQL alert 8 ([39bd01d](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/39bd01d56b0fc33c595a5656d0a66a3cd9b050e2))
+
 ## [0.2.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.1.0...v0.2.0) (2026-12-17)
 
 
