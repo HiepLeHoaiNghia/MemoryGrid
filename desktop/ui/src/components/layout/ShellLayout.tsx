@@ -7,6 +7,7 @@ import { Tooltip } from '../ui/tooltip';
 import { cn } from '../../lib/utils';
 import { navGroups, TITLES } from '../../lib/nav'; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 21, threshold T43; Phase 24; Phase 25, threshold T63)
 import { t } from '../../lib/i18n/core.ts';
+import { UpdateCheck } from './UpdateCheck'; // plan-exempt — plans/261218-app-identity/plan.md (Phase 1, T4)
 
 // plan-exempt — plans/261124-source-adapters/plan.md (Phase 5b); living-docs-exempt — one tab entry, the feature doc is updated by the parent
 export type ActiveTab = 'search' | 'brain' | 'facts' | 'hygiene' | 'consolidation' | 'skills' | 'connections' | 'tools' | 'features' | 'status' | 'recent' | 'new' | 'import' | 'connect' | 'assistants' | 'progress'; // plan-exempt — plans/ms-261203-brain-presets/plan.md (Phase 5, approved: APPROVE: build ms-261203-brain-presets); plans/ms-261204-engine-app/plan.md (Phases 3, 5 and 17: engine tabs; Phase 32: the assistant integration page); plans/261210-progress-screen/plan.md (Phase 2: the progress screen)
@@ -28,8 +29,12 @@ export interface ShellLayoutProps {
   onCloseApp?: () => void;
   /** The tabs this app serves (from `/api/capabilities`). Left out: the private app's nine. */
   visibleTabs?: ActiveTab[];
-  /** The name of the app on the screen (the engine app is "MemoryGrid Engine"). */
+  /** The name of the app on the screen (`/api/capabilities`: "MemoryGrid", or "MemoryGrid (private)" in the private build). */
   brand?: string;
+  /** The version that is running, shown in the footer (`/api/capabilities`). Empty: not shown. */
+  version?: string;
+  /** Draw the "Check for updates" button (the engine app has the part `update-check`). */
+  canCheckUpdate?: boolean;
   /** What the box at the top says it does on the page being shown (plan Phase 48, T134): "Tìm trong các kho ghi chú" on the notes, "Lọc sự thật" on the facts table. */
   searchPlaceholder?: string;
   children: ReactNode;
@@ -45,6 +50,8 @@ export function ShellLayout({
   onCloseApp,
   visibleTabs,
   brand = 'MemoryGrid',
+  version = '',
+  canCheckUpdate = false,
   searchPlaceholder = t('Tìm trong các kho ghi chú... (⌘K)'),
   children,
 }: ShellLayoutProps) {
@@ -335,7 +342,8 @@ export function ShellLayout({
         <div className="flex items-center gap-3">
           <span>{t('Trạng thái:')} <strong className="text-slate-400 font-medium">{health}</strong></span>
           <span>•</span>
-          <span>Engine: <strong className="text-slate-400 font-medium">MemoryGrid v2</strong></span>
+          {version && <span>{t('Phiên bản {version}', { version })}</span>}
+          {canCheckUpdate && <UpdateCheck />}
         </div>
         <div className="flex items-center gap-3">
           <span className="truncate"><span className="hidden sm:inline">{t('Phím tắt:')} </span><kbd className="text-slate-400 font-mono">{`⌘1-⌘${Math.min(place, 9)}`}</kbd></span>

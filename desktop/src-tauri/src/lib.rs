@@ -24,6 +24,7 @@ pub mod mcp_bridge;
 pub mod engine_edition;
 // plan-exempt — plans/261217-one-search/plan.md (Phase 1): one search for both apps
 pub mod search_core;
+pub mod update_check;
 // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 5)
 pub mod engine_app;
 // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 18)

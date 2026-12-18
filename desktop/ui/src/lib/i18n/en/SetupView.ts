@@ -1,6 +1,6 @@
 // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 52, threshold T146); living-docs-exempt — English texts of SetupView
 export default {
-  'Chào mừng đến với MemoryGrid Engine': 'Welcome to MemoryGrid Engine',
+  'Chào mừng đến với MemoryGrid': 'Welcome to MemoryGrid',
   'Hai bước để có bộ nhớ cho trợ lý của bạn. Bước {step} trên 2.': 'Two steps to give your assistant a memory. Step {step} of 2.',
   'Đang kiểm tra...': 'Checking...',
   '1. Thư mục ghi chú': '1. Notes folder',

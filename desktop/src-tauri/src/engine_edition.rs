@@ -31,7 +31,7 @@ pub const TABS: [&str; 15] = ["brain", "search", "facts", "hygiene", "skills", "
 // plan-exempt — plans/261215-brain-map-2d/plan.md (Phase 6: the part `graph-map` and the route `/api/brain/map` are removed). risk-approval: skipped — the owner sent "APPROVE: build 261215-brain-map-2d" in this session; the approval file records risk 🟢 because the plan was not yet visible from the checkout when it was typed, the plan says 🟡; a real approval file exists.
 /// The parts of a screen that are not a tab of their own, and that this build has. A part the page does not find in the list is not drawn.
 pub const PRIVATE_PARTS: [&str; 8] = ["knowledge-audit", "model-consolidation", "jev", "scopes", "measure", "open-external", "preset-share", "usage"];
-pub const ENGINE_PARTS: [&str; 3] = ["setup", "preset-share", "open-external"];
+pub const ENGINE_PARTS: [&str; 4] = ["setup", "preset-share", "open-external", "update-check"]; // plan-exempt — plans/261218-app-identity/plan.md (Phase 1, T5): the check for updates is the engine app's; the private app is built from the working tree
 
 /// The parts this build has.
 pub fn parts(engine: bool) -> &'static [&'static str] {
@@ -44,11 +44,12 @@ pub fn parts(engine: bool) -> &'static [&'static str] {
 
 /// The routes the engine app answers: the health probes, the list of tabs, the routes behind its tabs, the first-run setup, the notes and the agent connection
 /// (`/api/connect/<host>` is matched by its prefix).
-const ENGINE_ROUTES: [&str; 33] = [
+const ENGINE_ROUTES: [&str; 34] = [
     "/",
     "/healthz",
     "/api/health",
     "/api/capabilities",
+    "/api/update-check", // plan-exempt — plans/261218-app-identity/plan.md (Phase 1, T5)
     "/api/search",
     "/api/read-file",
     "/api/status",
@@ -129,12 +130,17 @@ pub async fn only_engine_routes(request: Request, next: Next) -> Response {
     if route_allowed(ENGINE_EDITION, request.uri().path()) {
         return next.run(request).await;
     }
-    (StatusCode::NOT_FOUND, Json(json!({ "error": "this route is not part of the MemoryGrid Engine app" }))).into_response()
+    (StatusCode::NOT_FOUND, Json(json!({ "error": "this route is not part of the MemoryGrid app" }))).into_response()
 }
 
-/// `GET /api/capabilities`: which tabs and which parts this app has. The page draws these and no others.
+/// `GET /api/capabilities`: which tabs and which parts this app has, its name on the screen and the version that is running. The page draws these and no others.
 pub async fn capabilities_handler() -> Json<Value> {
-    Json(json!({ "edition": if ENGINE_EDITION { "engine" } else { "private" }, "name": if ENGINE_EDITION { "MemoryGrid Engine" } else { "MemoryGrid" }, "tabs": TABS, "parts": parts(ENGINE_EDITION) }))
+    Json(capabilities_json(ENGINE_EDITION, crate::runtime::app_version()))
+}
+
+// plan-exempt — plans/261218-app-identity/plan.md (Phase 1, T6): the engine app is "MemoryGrid" (it said "MemoryGrid Engine"); the private build says so on the screen, so two installs tell apart
+pub fn capabilities_json(engine: bool, version: &str) -> Value {
+    json!({ "edition": if engine { "engine" } else { "private" }, "name": if engine { "MemoryGrid" } else { "MemoryGrid (private)" }, "version": version, "tabs": TABS, "parts": parts(engine) })
 }
 
 /// With no `vaults.yaml` `mg` reads its own folder as a vault named `(default)`; in the app that folder is the bundled engine, not the person's notes, so none is listed and `configured` says so.
@@ -386,10 +392,24 @@ if (sub === 'search') {
     #[test]
     fn the_graph_of_the_notes_is_gone_from_both_apps() {
         assert!(!parts(true).contains(&"graph-map") && !parts(false).contains(&"graph-map"), "no app is told to draw a graph");
-        assert_eq!(ENGINE_PARTS.len(), 3);
-        assert_eq!(ENGINE_ROUTES.len(), 33);
+        assert_eq!(ENGINE_PARTS.len(), 4);
+        assert_eq!(ENGINE_ROUTES.len(), 34);
         assert!(!route_allowed(true, "/api/brain/map"), "the route is a 404 in the engine app");
         assert!(route_allowed(true, "/api/brain"), "the list of the Notes screen keeps its route");
+    }
+
+    // plan-exempt — plans/261218-app-identity/plan.md (Phase 1, T6): the name and the version on the screen; the engine app has the update check, the private app does not
+    #[test]
+    fn capabilities_name_the_app_and_carry_the_running_version() {
+        let engine = capabilities_json(true, "0.4.0");
+        assert_eq!((engine["name"].as_str(), engine["version"].as_str(), engine["edition"].as_str()), (Some("MemoryGrid"), Some("0.4.0"), Some("engine")));
+        let private = capabilities_json(false, "0.1.0");
+        assert_eq!(private["name"], "MemoryGrid (private)", "two installs on one machine tell apart on the screen");
+        for app in [&engine, &private] {
+            assert!(!app.to_string().contains("Engine"), "no answer of the app says Engine: {app}");
+        }
+        assert!(parts(true).contains(&"update-check") && !parts(false).contains(&"update-check"));
+        assert!(route_allowed(true, "/api/update-check"));
     }
 
     // plan-exempt — plans/261210-progress-screen/plan.md (Phase 1, T300): the engine app answers exactly the progress routes, and not a route that was dropped (the commit button).
