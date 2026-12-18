@@ -10,7 +10,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "MemoryGrid Cognitive Desktop & MCP Hub",
+        "title": "MemoryGrid (private)",
         "width": 960,
         "height": 600,
         "resizable": true,

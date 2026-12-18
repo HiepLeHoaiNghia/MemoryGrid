@@ -1,5 +1,5 @@
 {
-  "source_sha": "50203cc4d52e8461672c2f923b76eb3b9cb7cbf1",
+  "source_sha": "64d484880c60d0a5f296a4bb3933d7b8a56bb0ec",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -68,6 +68,7 @@
     "desktop/src-tauri/src/search_core.rs",
     "desktop/src-tauri/src/signals.rs",
     "desktop/src-tauri/src/tools.rs",
+    "desktop/src-tauri/src/update_check.rs",
     "desktop/src-tauri/src/usage.rs",
     "desktop/src-tauri/tauri.conf.json",
     "desktop/src-tauri/tauri.engine.conf.json",
@@ -82,6 +83,7 @@
     "desktop/ui/src/components/LanguageSwitch.tsx",
     "desktop/ui/src/components/layout/ResizablePanel.tsx",
     "desktop/ui/src/components/layout/ShellLayout.tsx",
+    "desktop/ui/src/components/layout/UpdateCheck.tsx",
     "desktop/ui/src/components/NotesTreeView.tsx",
     "desktop/ui/src/components/ui/badge.tsx",
     "desktop/ui/src/components/ui/button.tsx",
@@ -153,6 +155,7 @@
     "desktop/ui/src/lib/i18n/en/SpotlightView.ts",
     "desktop/ui/src/lib/i18n/en/StatusView.ts",
     "desktop/ui/src/lib/i18n/en/ToolsView.ts",
+    "desktop/ui/src/lib/i18n/en/UpdateCheck.ts",
     "desktop/ui/src/lib/i18n/en/useNoteReader.ts",
     "desktop/ui/src/lib/i18n/en/VaultCareViews.ts",
     "desktop/ui/src/lib/i18n/en/VaultsManager.ts",
@@ -168,6 +171,7 @@
     "desktop/ui/src/lib/search-scope.ts",
     "desktop/ui/src/lib/serves-part.ts",
     "desktop/ui/src/lib/skill-doc.ts",
+    "desktop/ui/src/lib/update-check.ts",
     "desktop/ui/src/lib/useNoteReader.ts",
     "desktop/ui/src/lib/utils.ts",
     "desktop/ui/src/main.tsx",

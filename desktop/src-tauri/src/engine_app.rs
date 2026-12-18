@@ -176,9 +176,9 @@ fn default_folder() -> Option<PathBuf> {
     std::env::var("HOME").ok().map(|h| PathBuf::from(h).join("Documents").join("MemoryGrid Notes"))
 }
 
-const SAMPLE_NOTE: &str = "# Chào mừng đến với MemoryGrid Engine\n\nĐây là ghi chú mẫu. Hãy thử tìm chữ \"chào mừng\" ở thẻ Tìm kiếm, rồi thêm ghi chú của bạn ở thẻ Ghi chú mới.\nTrợ lý (agent) nối với MemoryGrid sẽ tìm và lưu ghi chú trong thư mục này.\n";
+const SAMPLE_NOTE: &str = "# Chào mừng đến với MemoryGrid\n\nĐây là ghi chú mẫu. Hãy thử tìm chữ \"chào mừng\" ở thẻ Tìm kiếm, rồi thêm ghi chú của bạn ở thẻ Ghi chú mới.\nTrợ lý (agent) nối với MemoryGrid sẽ tìm và lưu ghi chú trong thư mục này.\n";
 // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 52, 52d): the same sample note in English, for a page whose language is English (the page sends `lang`).
-const SAMPLE_NOTE_EN: &str = "# Welcome to MemoryGrid Engine\n\nThis is a sample note. Try searching for \"welcome\" on the Notes screen, then add a note of your own.\nAn assistant connected to MemoryGrid will search and save notes in this folder.\n";
+const SAMPLE_NOTE_EN: &str = "# Welcome to MemoryGrid\n\nThis is a sample note. Try searching for \"welcome\" on the Notes screen, then add a note of your own.\nAn assistant connected to MemoryGrid will search and save notes in this folder.\n"; // plan-exempt — plans/261218-app-identity/plan.md (Phase 1, T7): the app is called MemoryGrid
 
 /// A folder the person names for the notes. `create` makes it (and one sample note) when it is not there; otherwise it must exist. It must be writable.
 pub fn check_vault_dir(path: &str, create: bool) -> Result<PathBuf, String> {
@@ -1204,6 +1204,6 @@ else {
         let made = check_vault_dir_in(base.join("fresh").to_str().unwrap(), true, true).unwrap();
         assert!(made.join("welcome.md").is_file());
         assert!(!made.join("chao-mung.md").exists());
-        assert!(std::fs::read_to_string(made.join("welcome.md")).unwrap().starts_with("# Welcome to MemoryGrid Engine"));
+        assert!(std::fs::read_to_string(made.join("welcome.md")).unwrap().starts_with("# Welcome to MemoryGrid\n"));
     }
 }

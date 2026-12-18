@@ -58,6 +58,8 @@ npm install -g memorygrid@latest
 
 The connection and the two hooks hold the path of the installed folder, which npm replaces in place, so they keep working. If you changed Node version since `setup` (for example with nvm), they still point at the copy installed under the old Node: run `memorygrid setup --remove --apply`, then `memorygrid setup --apply`. Your notes and the index are not touched. What changed in each version: the [releases](https://github.com/HiepLeHoaiNghia/MemoryGrid/releases).
 
+The desktop app does not update itself yet; it has a **Check for updates** button, and the steps to upgrade are in [the desktop app section](docs/reference.md#the-desktop-app).
+
 ### Uninstall
 
 ```bash

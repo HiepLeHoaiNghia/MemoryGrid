@@ -78,7 +78,7 @@ export function SetupView({ onReady }: { onReady: () => void }) {
   return (
     <div className="flex h-screen w-screen items-center justify-center overflow-auto bg-[#020617] p-6 text-slate-200">
       <div className="w-full max-w-xl rounded-xl border border-white/10 bg-white/[0.03] p-8">
-        <h1 className="text-lg font-semibold text-slate-100">{t('Chào mừng đến với MemoryGrid Engine')}</h1>
+        <h1 className="text-lg font-semibold text-slate-100">{t('Chào mừng đến với MemoryGrid')}</h1>
         <p className="mt-1 text-sm text-slate-400">{t('Hai bước để có bộ nhớ cho trợ lý của bạn. Bước {step} trên 2.', { step })}</p>
 
         {error && <p role="alert" className="mt-4 rounded border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}

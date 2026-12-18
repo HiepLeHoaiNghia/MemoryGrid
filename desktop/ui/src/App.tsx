@@ -424,6 +424,8 @@ export default function App() {
         health={health}
         visibleTabs={visibleTabs}
         brand={caps?.name}
+        version={caps?.version}
+        canCheckUpdate={has('update-check')}
       >
         <ErrorBoundary key={`${tab}:${viewKey}`}>
         {tab === 'search' && <NotesScreen mode={notesMode} onModeChange={setNotesMode} find={findView} map={mapView} />}

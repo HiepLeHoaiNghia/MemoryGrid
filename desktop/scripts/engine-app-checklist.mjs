@@ -22,7 +22,8 @@ export const ROUTES = [
   R('/', ['GET'], true, 'read', 'JSON with status ok, the version and the port.', { probe: { status: 200, keys: ['status', 'version', 'port'] } }),
   R('/healthz', ['GET'], true, 'read', 'The same JSON as /api/health.', { probe: { status: 200, keys: ['status'] } }),
   R('/api/health', ['GET'], true, 'read', 'status ok, version equal to the app version, mcp ready.', { probe: { status: 200, keys: ['status', 'version', 'port', 'mcp'] } }),
-  R('/api/capabilities', ['GET'], true, 'read', 'edition engine, the 15 tabs of ENGINE_TABS and the parts setup, preset-share, open-external.', { probe: { status: 200, keys: ['edition', 'name', 'tabs', 'parts'] } }),
+  R('/api/capabilities', ['GET'], true, 'read', 'edition engine, name MemoryGrid, the version of the app, the 15 tabs of ENGINE_TABS and the parts setup, preset-share, open-external, update-check.', { probe: { status: 200, keys: ['edition', 'name', 'version', 'tabs', 'parts'] } }),
+  R('/api/update-check', ['GET'], true, 'read', 'status latest, available, ahead or error (with the reason when GitHub cannot be reached), the running version, and the page of the release.', { probe: { status: 200, keys: ['status', 'current', 'latest', 'url', 'error'] } }),
   R('/api/status', ['GET'], true, 'read', 'The vaults, the files indexed and whether search by meaning is on.', { probe: { status: 200, keys: ['vaults'] } }),
 
   // first run

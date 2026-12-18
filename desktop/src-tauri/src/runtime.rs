@@ -1113,6 +1113,7 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         .route("/api/context-scopes", get(context_scopes_handler))
         // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 3); living-docs-exempt — see the plan
         .route("/api/capabilities", get(crate::engine_edition::capabilities_handler))
+        .route("/api/update-check", get(crate::update_check::update_check_handler)) // plan-exempt — plans/261218-app-identity/plan.md (Phase 1, T5)
         .route("/api/status", get(crate::engine_edition::status_handler))
         // plan-exempt — plans/261124-source-adapters/plan.md (Phase 5b); living-docs-exempt — desktop route, see docs/decisions/2026-11-24-source-adapters.md section 10
         .merge(crate::connections::routes())

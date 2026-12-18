@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "MemoryGrid Engine",
+  "productName": "MemoryGrid",
   "identifier": "com.memorygrid.engine",
   "build": {
     "frontendDist": "../dist-engine"
@@ -15,7 +15,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "MemoryGrid Engine",
+        "title": "MemoryGrid",
         "width": 960,
         "height": 600,
         "resizable": true,

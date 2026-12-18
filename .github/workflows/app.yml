@@ -66,7 +66,7 @@ jobs:
           (cd out && shasum -a 256 "MemoryGrid-Engine_${APP_VERSION}_aarch64.dmg" > "MemoryGrid-Engine_${APP_VERSION}_aarch64.dmg.sha256")
           cat out/*.sha256
           {
-            echo "### MemoryGrid Engine ${APP_VERSION}"
+            echo "### MemoryGrid ${APP_VERSION}"
             echo
             echo "Build time: $(( $(date +%s) - BUILD_STARTED )) seconds on ${RUNNER_OS} ${RUNNER_ARCH}."
             echo
@@ -92,7 +92,7 @@ jobs:
           gh release view "${TAG}" --json body --jq .body > notes.md
           {
             echo
-            echo "**MemoryGrid Engine app (macOS, Apple silicon)**"
+            echo "**MemoryGrid app (macOS, Apple silicon)**"
             echo
             echo '```'
             cat out/*.sha256
