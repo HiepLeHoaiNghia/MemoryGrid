@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.4.0...v0.5.0) (2026-12-18)
+
+
+### Features
+
+* **desktop:** the app is called MemoryGrid, shows its version, and has Check for updates ([b2ec2a2](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/b2ec2a24c6ee2728c994d8945cddeea857034d11))
+* **desktop:** the app is called MemoryGrid, shows its version, and has Check for updates ([0f83515](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/0f83515718721fbb478a30a4e89d90628b3409b0))
+
 ## [0.4.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.3.0...v0.4.0) (2026-12-17)
 
 
