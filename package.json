@@ -1,7 +1,7 @@
 {
   "name": "memorygrid",
   "mcpName": "io.github.HiepLeHoaiNghia/memorygrid",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Local MCP memory for coding agents: plain markdown notes, dated facts, search on your machine.",
   "keywords": [
     "mcp",

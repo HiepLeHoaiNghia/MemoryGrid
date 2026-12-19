@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.5.0...v0.6.0) (2026-12-19)
+
+
+### Features
+
+* **memory:** a pointer layer in the MCP instructions, and when to call the two lists ([6eb176a](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/6eb176a1e742ba8f01a24c9dc21c2ffdd314698d))
+* **memory:** a pointer layer in the MCP instructions, and when to call the two lists ([f35375b](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/f35375b3046eb31fdcc4f39d91a3812a42e777b5))
+
 ## [0.5.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.4.0...v0.5.0) (2026-12-18)
 
 
