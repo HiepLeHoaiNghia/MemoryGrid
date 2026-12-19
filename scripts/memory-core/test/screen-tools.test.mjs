@@ -209,3 +209,19 @@ test('T142 a: a long answer made of three-byte characters comes back exactly, wh
     assert.equal(got, 'ọ'.repeat(100000));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+// plan-exempt — plans/261218-jit-pointer/plan.md (Phase 2, T8). living-docs-exempt — see the plan
+// A host with tool search matches a tool by its name and description. Before this change the description of the two tools below said which screen they mirror and never
+// when to call them, so an agent about to run an unknown tool had no reason to reach for the list of what is already known.
+test('T8: the tools that say what is already known are described by the situation in which to call them, in the first sentence after the fixed prefix', () => {
+  const byName = Object.fromEntries(SCREEN_TOOL_DEFS.map((t) => [t.name, t.description]));
+  assert.match(byName.mg_tools_list, /^Read only\. Changes nothing\. Call it before you install or run a tool[^.]*\./);
+  assert.match(byName.mg_skills_board, /^Read only\. Changes nothing\. Call it before you rely on a kept skill[^.]*\./);
+  for (const name of ['mg_tools_list', 'mg_skills_board']) {
+    assert.match(byName[name], /Returns what the app shows for/, `${name} still says what it returns`);
+    assert.ok(byName[name].length < 2048, `${name}: ${byName[name].length}`);
+  }
+  const others = SCREEN_TOOL_DEFS.filter((t) => !['mg_tools_list', 'mg_skills_board'].includes(t.name) && /^Read only/.test(t.description));
+  assert.equal(others.length, 14, 'sixteen read tools, two of them rewritten');
+  for (const t of others) assert.doesNotMatch(t.description, /Call it/, `${t.name} keeps its text`);
+});
