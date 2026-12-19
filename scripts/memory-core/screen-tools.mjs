@@ -53,11 +53,11 @@ const TOOLS = [
   { name: 'mg_dream', command: ['memory', 'dream'], notes: true, flags: { min: ['--min', count('min', 1, 100000), { type: 'integer', minimum: 1 }], top: ['--top', count('top', 1, 1000), { type: 'integer', minimum: 1, maximum: 1000 }], vault: VAULT_FLAG }, about: 'the topics that keep coming back in the notes (the Care screen)' },
   { name: 'mg_progress', command: ['progress', 'list'], notes: true, flags: { vault: PROGRESS_VAULT_FLAG, stale_days: ['--stale-days', count('stale_days', 1, 3650), { type: 'integer', minimum: 1, maximum: 3650, description: 'STALE after N days (default 7)' }] }, about: 'where each long project stands: last line, age, STALE, files changed with no new line' }, // plan-exempt — plans/261209-progress-auto/plan.md (Phase 1, T172)
   { name: 'mg_kg_list', command: ['memory', 'kg', 'list'], notes: true, about: 'every fact, the ended ones too, with its dates (the Facts screen)' },
-  { name: 'mg_skills_board', command: ['skill', 'board'], about: 'the skill health table: uses, success rate, last use, eval score (the Skills screen)' },
+  { name: 'mg_skills_board', command: ['skill', 'board'], when: 'Call it before you rely on a kept skill, to see if it still works.', about: 'the skill health table: uses, success rate, last use, eval score (the Skills screen)' }, // plan-exempt — plans/261218-jit-pointer/plan.md (Phase 2, T8): the situation in which to call, not only the screen; short, because the whole tool list has a size budget (screen-tools-annotations.test.mjs)
   { name: 'mg_skills_results', command: ['skill', 'results'], about: 'the saved skill measurements and the providers, with whether a key is stored and never the key (the Skills screen)' },
   { name: 'mg_features_list', command: ['features', 'list'], about: 'the features and which presets hold them (the Features screen)' },
   { name: 'mg_features_show', command: ['features', 'show'], id: true, about: 'one feature in full: what it does, its jobs, what it needs (the Features screen)' },
-  { name: 'mg_tools_list', command: ['tools', 'list'], about: 'the command-line tools, MCP servers, apps and services the brain learned, and whether each is on this machine (the Tools screen); it runs no install' },
+  { name: 'mg_tools_list', command: ['tools', 'list'], when: 'Call it before you install or run a tool, to see if it is already learned here.', about: 'the command-line tools, MCP servers, apps and services the brain learned, and whether each is on this machine (the Tools screen); it runs no install' }, // plan-exempt — plans/261218-jit-pointer/plan.md (Phase 2, T8)
   { name: 'mg_sources_list', command: ['source', 'list'], about: 'the source connections (Backlog, GitHub, a folder) and whether each is on; the name of a key variable, never a key (the Source connections screen)' },
   { name: 'mg_source_scopes', command: ['source', 'scopes'], about: 'the scopes the connections name and the project each belongs to (the Source connections screen)' },
   { name: 'mg_brain_status', command: ['brain', 'status'], about: 'the presets loaded and the features on (the Features screen)' },
@@ -224,7 +224,7 @@ const writeHints = (name) => ({ readOnlyHint: false, destructiveHint: false, ide
 export const SCREEN_TOOL_DEFS = [...TOOLS.map((t) => ({
   name: t.name,
   annotations: READ_HINTS,
-  description: `Read only. Changes nothing. Returns what the app shows for ${t.about}. Runs \`mg ${[...t.command, '--json'].join(' ')}\`.`,
+  description: `Read only. Changes nothing. ${t.when ? `${t.when} ` : ''}Returns what the app shows for ${t.about}. Runs \`mg ${[...t.command, '--json'].join(' ')}\`.`, // plan-exempt — plans/261218-jit-pointer/plan.md (Phase 2, T8): an optional `when`, the first sentence after the fixed prefix
   inputSchema: {
     type: 'object',
     properties: {

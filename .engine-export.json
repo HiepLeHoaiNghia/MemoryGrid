@@ -1,5 +1,5 @@
 {
-  "source_sha": "64d484880c60d0a5f296a4bb3933d7b8a56bb0ec",
+  "source_sha": "d0ac43dc9cfc3399747c48987f94480dd46989d0",
   "files": [
     ".agents/skills/_shared/blueprint-invariants.md",
     ".agents/skills/_shared/review-invariants.md",
@@ -254,6 +254,7 @@
     "scripts/memory-core/http-transport.mjs",
     "scripts/memory-core/hygiene.mjs",
     "scripts/memory-core/import.mjs",
+    "scripts/memory-core/instructions.mjs",
     "scripts/memory-core/is-main.mjs",
     "scripts/memory-core/lesson.mjs",
     "scripts/memory-core/manual.mjs",
@@ -309,6 +310,7 @@
     "scripts/memory-core/test/import.test.mjs",
     "scripts/memory-core/test/index-build.test.mjs",
     "scripts/memory-core/test/index-open-concurrent.test.mjs",
+    "scripts/memory-core/test/instructions-pointer.test.mjs",
     "scripts/memory-core/test/keyword-bm25.test.mjs",
     "scripts/memory-core/test/kg-concurrent.test.mjs",
     "scripts/memory-core/test/lesson.test.mjs",

@@ -123,6 +123,14 @@ Tell your agent "learn how to use X" (it also answers to "học công cụ X"). 
 
 **The only guard on what the agent installs or runs is your approval and the rules written in the skill.** Read what it asks you to approve.
 
+### What the server tells your agent about the skills you kept
+
+When an agent connects, the server sends it a short text (the MCP `instructions`): search the notes before `grep`, search before saving, which tool saves what. If `<your vault>/skills-learned/` holds skills, the text **starts** with one more block: an order to check for a kept skill before running a command-line tool such as `rg`, `grep` or `yt-dlp`, the names of up to eight kept skills, and the way to read one (`memory_get skills-learned/<name>/SKILL.md`). With no kept skill nothing is added. Only the names are sent, never a skill's text, and a folder whose name is not lower-case letters, digits and dashes is skipped and counted, so a skill cannot put its own words into the agent's instructions. The text stays under 1,900 characters (a host such as Claude Code may cut it near 2,048); names beyond the eighth, or that would not fit, are counted as "+K more".
+
+**What was measured, and how far it goes.** On one small model (`haiku` in Claude Code), with one kept skill that asks for a flag the model does not use by itself, the agent read the skill before searching in 7 of 9 runs (0 of 9 without the block), searched the notes in 15 of 15 questions that only the notes could answer (14 of 15 without), and made no pointless memory calls on questions where nothing kept applied. It costs about 0.7 turn and 50 percent more money per run on those prompts, because the agent reads the skill first. Not measured: a stronger model, another skill, or any host other than Claude Code. A first wording, one suggestion in the middle of the text, changed nothing (0 of 9): the position and the wording matter.
+
+The two tools `mg_tools_list` and `mg_skills_board` say in their description when to call them (before you install or run a tool; before you rely on a kept skill).
+
 ## Benchmark in Vietnamese
 
 Over 275 short invented notes in Vietnamese, 40 questions, each asked two ways (the English benchmark and the limits are in the [README](../README.md#benchmark)):
