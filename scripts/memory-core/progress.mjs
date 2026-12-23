@@ -234,7 +234,6 @@ function describe(project, entries, now, staleDays) {
 }
 
 const asRoots = (r) => (typeof r === 'string' ? [{ name: null, root: r }] : r);
-const newer = (a, b) => (a.last.at >= b.last.at ? a : b);
 
 // plan-exempt — plans/261209-progress-auto/plan.md (Phase 1, T170 and T171): a project can name the folder its work happens in. Looking at that folder costs one walk, only when the log is read: no process stays in the
 // background, no model is asked, and git is not needed. It says "something changed since the last line", never what it means: the meaning is for the person or the agent to write.
@@ -255,46 +254,79 @@ function readWatchObject(file) {
   }
 }
 
-/** `{ project: folder }` this machine watches in a vault: the old shared file first, then the file of this machine, which wins. */
+// A project can work in several folders (a backend and a frontend repository). In the file one folder is a plain string, the shape older versions read, and several are a list, which an older version skips.
+const foldersOf = (value) => [...new Set([value].flat().filter((f) => typeof f === 'string' && f !== ''))];
+/** The folders of one project in the answer of `readWatch`. An own property only: `constructor` is a valid project name. */
+const watchedFolders = (watch, project) => (Object.hasOwn(watch, project) ? watch[project] : []);
+
+/** `{ project: [folder, ...] }` this machine watches in a vault: the old shared file first, then the file of this machine, which wins for a project both hold. */
 export function readWatch(root, { host = hostName() } = {}) {
-  return { ...readWatchObject(legacyWatchFile(root)), ...readWatchObject(hostWatchFile(root, host)) };
+  const both = { ...readWatchObject(legacyWatchFile(root)), ...readWatchObject(hostWatchFile(root, host)) };
+  return Object.fromEntries(Object.entries(both).map(([project, value]) => [project, foldersOf(value)]).filter(([, folders]) => folders.length > 0));
 }
 
-/** Names the folder a project works in, on this machine. The folder must be an existing absolute path (`~` is expanded); it is kept as its real path. */
-export function watchProject(root, project, folder, { host = hostName() } = {}) {
-  checkProject(project);
+function writeWatch(root, host, project, folders) {
+  const file = hostWatchFile(root, host);
+  const mine = readWatchObject(file);
+  mine[project] = folders.length === 1 ? folders[0] : folders;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(mine, null, 2)}\n`);
+}
+
+function absoluteFolder(folder) {
   if (typeof folder !== 'string' || folder.trim() === '') throw new Error('give the folder the project works in');
   const expanded = folder.replace(/^~(?=\/|$)/, os.homedir());
   if (!path.isAbsolute(expanded)) throw new Error('the folder must be an absolute path (or start with ~)');
-  if (!fs.existsSync(expanded) || !fs.statSync(expanded).isDirectory()) throw new Error(`${expanded} is not a folder`);
-  const real = fs.realpathSync(expanded);
-  const file = hostWatchFile(root, host);
-  const mine = readWatchObject(file);
-  mine[project] = real;
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify(mine, null, 2)}\n`);
-  return { project, folder: real, file: path.join('progress', '.watch', `${host}.json`) };
+  return path.resolve(expanded);
 }
 
-/** Stops watching a project on this machine, also when only the old shared file holds it. Returns whether it was watched. The progress files are not touched. */
-export function unwatchProject(root, project, { host = hostName() } = {}) {
+/** Adds a folder a project works in, on this machine; the folders it already has stay. The folder must be an existing absolute path (`~` is expanded); it is kept as its real path. A folder another project of the vault holds is refused. */
+export function watchProject(root, project, folder, { host = hostName() } = {}) {
   checkProject(project);
+  const expanded = absoluteFolder(folder);
+  if (!fs.existsSync(expanded) || !fs.statSync(expanded).isDirectory()) throw new Error(`${expanded} is not a folder`);
+  const real = fs.realpathSync(expanded);
+  const watch = readWatch(root, { host });
+  const holder = Object.keys(watch).find((p) => p !== project && watch[p].includes(real));
+  if (holder) throw new Error(`${real} is already watched for "${holder}": a folder belongs to one project, so stop watching it there first`);
+  const folders = foldersOf([...watchedFolders(watch, project), real]);
+  writeWatch(root, host, project, folders);
+  return { project, folder: real, folders, file: path.join('progress', '.watch', `${host}.json`) };
+}
+
+/**
+ * Stops watching one folder of a project on this machine (it may be gone from the disk), or all of them when no folder is given, also when only the old shared file holds them.
+ * `removed` says whether something was watched, `folders` what is still watched. The progress files are not touched.
+ */
+export function unwatchProject(root, project, { host = hostName(), folder } = {}) {
+  checkProject(project);
+  if (folder !== undefined) {
+    const held = watchedFolders(readWatch(root, { host }), project);
+    const given = absoluteFolder(folder);
+    const gone = held.find((f) => f === given || f === realOrNull(given));
+    if (!gone) throw new Error(`${given} is not a watched folder of ${project}${held.length ? ` (watched: ${held.join(', ')})` : ''}`);
+    const folders = held.filter((f) => f !== gone);
+    if (folders.length > 0) {
+      writeWatch(root, host, project, folders);
+      return { project, removed: true, folders };
+    }
+  }
   let removed = false;
   for (const file of [hostWatchFile(root, host), legacyWatchFile(root)]) {
     const watch = readWatchObject(file);
-    if (!(project in watch)) continue;
+    if (!Object.hasOwn(watch, project)) continue;
     delete watch[project];
     fs.writeFileSync(file, `${JSON.stringify(watch, null, 2)}\n`);
     removed = true;
   }
-  return { project, removed };
+  return { project, removed, folders: [] };
 }
 
 /**
- * How many files of `folder` changed after `sinceMs`, and when the newest change was. It skips SKIP_DIRS, every name that starts with a dot and `skip` (the progress folder of the vault),
+ * How many files of `folder` changed after `sinceMs`, and when the newest change was. It skips SKIP_DIRS, every name that starts with a dot and the folders in `skip` (the progress folders of the vaults),
  * and stops at `maxFiles` files or `budgetMs` milliseconds with `partial: true`: a huge folder is cut, never waited for.
  */
-export function activityOf(folder, sinceMs, { skip = null, maxFiles = ACTIVITY_MAX_FILES, budgetMs = ACTIVITY_BUDGET_MS, clock = () => Date.now() } = {}) {
+export function activityOf(folder, sinceMs, { skip = [], maxFiles = ACTIVITY_MAX_FILES, budgetMs = ACTIVITY_BUDGET_MS, clock = () => Date.now() } = {}) {
   const started = clock();
   let scanned = 0;
   let changed = 0;
@@ -303,7 +335,7 @@ export function activityOf(folder, sinceMs, { skip = null, maxFiles = ACTIVITY_M
   const stack = [folder];
   walk: while (stack.length) {
     const dir = stack.pop();
-    if (skip && path.resolve(dir) === skip) continue;
+    if (skip.includes(path.resolve(dir))) continue;
     let entries;
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -339,14 +371,77 @@ function emptyRow(project, staleDays) {
   return { project, entries: 0, last: null, age_days: null, stale: false, stale_days: staleDays, by_status: {}, message: 'nothing recorded yet' };
 }
 
-/** Adds `activity` and `unlogged` to the row of a watched project; any other row is returned as it was (no new key). */
-function withActivity(row, root, watch, opts = {}) {
-  const folder = watch[row.project];
-  if (typeof folder !== 'string') return row;
-  if (!fs.existsSync(folder)) return { ...row, activity: null, activity_note: 'the watched folder is not there now', unlogged: false };
-  const since = row.last ? whenOf(row.last).getTime() : 0;
-  const a = activityOf(folder, since, { skip: path.resolve(root, 'progress'), ...opts });
-  return { ...row, activity: { changed: a.changed, newest: a.newest ? stampOf(a.newest) : null, partial: a.partial, folder }, unlogged: a.changed > 0 };
+const isInside = (folder, parent) => folder === parent || folder.startsWith(parent.endsWith(path.sep) ? parent : `${parent}${path.sep}`);
+/** Whether the walk of `parent` already reaches `folder`: inside it, and not under a name the walk skips. */
+const walkReaches = (parent, folder) => folder !== parent && isInside(folder, parent) && !path.relative(parent, folder).split(path.sep).some((name) => name.startsWith('.') || SKIP_DIRS.has(name));
+
+/** `activityOf` over all folders of a project, inside the limits of ONE walk. Each folder gets an equal share of what is left, so a large first one cannot hide the changes in the next; what it does not use goes to the others. */
+function activityOfAll(folders, sinceMs, { skip = [], maxFiles = ACTIVITY_MAX_FILES, budgetMs = ACTIVITY_BUDGET_MS, clock = () => Date.now() } = {}) {
+  const started = clock();
+  const sum = { changed: 0, newest: null, scanned: 0, partial: false };
+  const walks = folders.filter((f) => !folders.some((parent) => walkReaches(parent, f)));
+  for (const [i, folder] of walks.entries()) {
+    const share = walks.length - i;
+    const left = { maxFiles: Math.ceil((maxFiles - sum.scanned) / share), budgetMs: (budgetMs - (clock() - started)) / share };
+    if (left.maxFiles <= 0 || left.budgetMs <= 0) { sum.partial = true; break; }
+    const a = activityOf(folder, sinceMs, { skip, clock, ...left });
+    sum.changed += a.changed;
+    sum.scanned += a.scanned;
+    sum.newest = Math.max(sum.newest ?? 0, a.newest ?? 0) || null;
+    sum.partial ||= a.partial;
+  }
+  return sum;
+}
+
+// plan: plans/261223-progress-same-minute/plan.md. A line keeps the minute, not the second: a change of that same minute counts as recorded. Counted as new, it made every line written right after an edit ask for itself again.
+const MINUTE_MS = 60 * 1000;
+const sinceOf = (row) => (row.last ? whenOf(row.last).getTime() + MINUTE_MS - 1 : 0);
+const progressDirs = (roots) => asRoots(roots).map(({ root }) => path.resolve(root, 'progress'));
+
+/** The sentence for watched folders of `project` that are not on the disk, each with the command that takes it out of the vault that holds it. */
+function goneNote(project, gone, roots) {
+  const holderOf = (folder) => asRoots(roots).find(({ root }) => watchedFolders(readWatch(root), project).includes(folder)).root;
+  return `watched but not there now: ${gone.map((f) => `${f} (take it out with: mg progress watch ${project} "${f}" --remove --root "${holderOf(f)}")`).join('; ')}`;
+}
+
+/**
+ * The row of a project with `activity` and `unlogged` added when it has watched folders; any other row as it was (no new key). `activity.folder` is one text for a screen, `activity.folders` the list.
+ * `activity_note` names the watched folders that are not on the disk: a repository that moved keeps its old path until someone takes it out.
+ */
+function withActivity({ row, folders }, roots, opts = {}) {
+  if (folders.length === 0) return row;
+  const there = folders.filter((f) => fs.existsSync(f));
+  const gone = folders.filter((f) => !there.includes(f));
+  const note = gone.length ? { activity_note: goneNote(row.project, gone, roots) } : {};
+  if (there.length === 0) return { ...row, activity: null, ...note, unlogged: false };
+  const a = activityOfAll(there, sinceOf(row), { skip: progressDirs(roots), ...opts });
+  return { ...row, activity: { changed: a.changed, newest: a.newest ? stampOf(a.newest) : null, partial: a.partial, folder: there.join(', '), folders: there }, ...note, unlogged: a.changed > 0 };
+}
+
+/**
+ * One item `{ row, folders }` per project of the vaults (or only the project `only`), without looking into a watched folder: that is `withActivity`, which costs a walk.
+ * A project kept in two vaults counts once: the row is its latest line, `folders` are those of every vault, because the vault that names a folder need not be the one written to.
+ * A project that is watched and never written has a row with no line.
+ */
+function collect(roots, { now, staleDays, only }) {
+  const items = new Map();
+  const wanted = (project) => only === undefined || project === only;
+  for (const { name, root } of asRoots(roots)) {
+    for (const [project, slot] of scanFiles(root)) {
+      if (!wanted(project)) continue;
+      const entries = readUnion(root, [...slot.files, ...slot.copies]);
+      if (entries.length === 0) continue;
+      const row = { ...describe(project, entries, now, staleDays), vault: name, ...(slot.copies.length ? { conflicts: slot.copies } : {}) };
+      const held = items.get(project);
+      if (!held?.row.last || held.row.last.at < row.last.at) items.set(project, { row, folders: held?.folders ?? [] });
+    }
+    for (const [project, folders] of Object.entries(readWatch(root))) {
+      if (!PROJECT_RE.test(project) || !wanted(project)) continue;
+      const held = items.get(project) ?? { row: { ...emptyRow(project, staleDays), vault: name }, folders: [] };
+      items.set(project, { row: held.row, folders: foldersOf([...held.folders, ...folders]) });
+    }
+  }
+  return [...items.values()];
 }
 
 const attention = (r) => Number(Boolean(r.stale || r.unlogged));
@@ -355,63 +450,49 @@ const ageOf = (r) => r.age_days ?? 1e9;
 /** The report of one project, or `{ project, entries: 0, message }` when nothing is recorded (not an error). `roots` is a folder or `[{ name, root }]` (the vault with the latest line wins). */
 export function showProject(roots, project, { now = new Date(), staleDays = DEFAULT_STALE_DAYS, activity = {} } = {}) {
   checkProject(project);
-  let best = null;
-  let watched = null;
-  for (const { name, root } of asRoots(roots)) {
-    const watch = readWatch(root);
-    const slot = scanFiles(root).get(project);
-    const entries = slot ? readUnion(root, [...slot.files, ...slot.copies]) : [];
-    if (entries.length === 0) {
-      if (watched === null && typeof watch[project] === 'string') watched = withActivity({ ...emptyRow(project, staleDays), vault: name }, root, watch, activity);
-      continue;
-    }
-    const row = withActivity({ ...describe(project, entries, now, staleDays), vault: name, ...(slot.copies.length ? { conflicts: slot.copies } : {}) }, root, watch, activity);
-    best = best ? newer(best, row) : row;
-  }
-  return best ?? watched ?? { project, entries: 0, message: 'nothing recorded yet' };
+  const [item] = collect(roots, { now, staleDays, only: project });
+  return item ? withActivity(item, roots, activity) : { project, entries: 0, message: 'nothing recorded yet' };
 }
 
-/** Every project of the vaults, those that need a look first (stale, or changed without a line) and the oldest of them first, then the rest. A project kept in two vaults counts once, by its latest line. */
+/** Every project of the vaults, those that need a look first (stale, or changed without a line) and the oldest of them first, then the rest. */
 export function listProjects(roots, { now = new Date(), staleDays = DEFAULT_STALE_DAYS, activity = {} } = {}) {
-  const byProject = new Map();
-  for (const { name, root } of asRoots(roots)) {
-    const watch = readWatch(root);
-    for (const [project, slot] of scanFiles(root)) {
-      const entries = readUnion(root, [...slot.files, ...slot.copies]);
-      if (entries.length === 0) continue;
-      const row = withActivity({ ...describe(project, entries, now, staleDays), vault: name, ...(slot.copies.length ? { conflicts: slot.copies } : {}) }, root, watch, activity);
-      byProject.set(project, byProject.has(project) ? newer(byProject.get(project), row) : row);
-    }
-    for (const project of Object.keys(watch)) {
-      if (!PROJECT_RE.test(project) || byProject.has(project)) continue; // watched and never written: it still shows, with what changed
-      byProject.set(project, withActivity({ ...emptyRow(project, staleDays), vault: name }, root, watch, activity));
-    }
-  }
-  return [...byProject.values()].sort((a, b) => (attention(b) - attention(a)) || (ageOf(b) - ageOf(a)) || a.project.localeCompare(b.project));
+  return collect(roots, { now, staleDays }).map((item) => withActivity(item, roots, activity)).sort((a, b) => (attention(b) - attention(a)) || (ageOf(b) - ageOf(a)) || a.project.localeCompare(b.project));
 }
 
 const when = (r) => (r.last ? 'the last line' : 'you began watching');
 const activityNote = (r) => (r.activity?.changed > 0 ? ` | ${r.activity.changed}${r.activity.partial ? '+' : ''} file${r.activity.changed === 1 ? '' : 's'} changed since ${when(r)} (newest ${r.activity.newest}): record what they mean with mg_progress_add` : '');
 
+/** What the walks of one summary may take together, in milliseconds: the start hook of omp waits 2 seconds for the whole command and then shows nothing. */
+export const BRIEF_BUDGET_MS = 600;
+
 /**
- * The text a SessionStart hook puts in front of an agent: what needs a look first (stale, or changed with no line), then the rest, each as its last line. Empty when nothing is recorded or watched.
- * plan-exempt — plans/261209-omp-progress-brief/plan.md (Phase 1, T240): with `cwd` inside the watched folder of a project, that project comes FIRST and says `(this folder)`, so the trim to `cap` never drops it; without `cwd`, or outside every watched folder, the text is what it always was.
+ * The text a SessionStart hook puts in front of an agent, each project as its last line. Empty when nothing is recorded or watched.
+ * The project whose watched folder holds `cwd` comes FIRST and says `(this folder)`, then the live projects (newest line first, then those with no line yet),
+ * then the stale ones, so the trim to `cap` drops what nobody works on. Only a project whose line still fits is walked, inside BRIEF_BUDGET_MS for all of them; when the budget is used up the lines stay and only the count of changed files is left out.
  */
 export function briefText(roots, { now = new Date(), staleDays = DEFAULT_STALE_DAYS, cap = BRIEF_CAP, activity = {}, cwd } = {}) {
-  const all = listProjects(roots, { now, staleDays, activity });
-  if (all.length === 0) return '';
   const here = cwd ? resolveProject(roots, cwd)?.project : undefined;
-  const rows = here ? [...all.filter((r) => r.project === here), ...all.filter((r) => r.project !== here)] : all;
-  const nameOf = (r) => (r.project === here ? `${r.project} (this folder)` : r.project);
+  const group = (r) => (r.project === here ? 0 : r.stale ? 2 : 1);
+  const lastAt = (r) => r.last?.at ?? '';
+  const items = collect(roots, { now, staleDays }).sort(({ row: a }, { row: b }) => (group(a) - group(b)) || lastAt(b).localeCompare(lastAt(a)) || a.project.localeCompare(b.project));
+  if (items.length === 0) return '';
+  const lineOf = (r) => {
+    const name = r.project === here ? `${r.project} (this folder)` : r.project;
+    return r.last
+      ? `- ${name}: ${r.last.status} (${r.last.at}, ${r.age_days} day${r.age_days === 1 ? '' : 's'} ago)${r.stale ? ` STALE: no update for more than ${staleDays} days` : ''}: ${r.last.text}${r.last.metrics.length ? ` [${r.last.metrics.join(' ')}]` : ''}${activityNote(r)}`
+      : `- ${name}: nothing recorded yet${activityNote(r)}`;
+  };
+  const { clock = () => Date.now(), budgetMs = ACTIVITY_BUDGET_MS } = activity;
+  const started = clock();
   const head = 'Progress log (progress/, kept by `mg progress`; add a line with `mg progress add`):';
-  const lines = rows.map((r) => (r.last
-    ? `- ${nameOf(r)}: ${r.last.status} (${r.last.at}, ${r.age_days} day${r.age_days === 1 ? '' : 's'} ago)${r.stale ? ` STALE: no update for more than ${staleDays} days` : ''}: ${r.last.text}${r.last.metrics.length ? ` [${r.last.metrics.join(' ')}]` : ''}${activityNote(r)}`
-    : `- ${nameOf(r)}: nothing recorded yet${activityNote(r)}`));
-  const warn = conflictWarning(rows);
+  const warn = conflictWarning(items.map((i) => i.row));
   let out = warn ? `${head}\n- ${warn}` : head; // plan-exempt — plans/261210-progress-writers/plan.md (Phase 1, T250 c): the copies read are named, inside the cap
-  for (const l of lines) {
-    if (out.length + l.length + 1 > cap) { out += '\n- (more projects: mg progress list)'; break; }
-    out += `\n${l}`;
+  const fits = (line) => out.length + line.length + 1 <= cap;
+  for (const item of items) {
+    let line = lineOf(item.row);
+    if (fits(line)) line = lineOf(withActivity(item, roots, { ...activity, budgetMs: Math.min(budgetMs, BRIEF_BUDGET_MS - (clock() - started)) }));
+    if (!fits(line)) { out += '\n- (more projects: mg progress list)'; break; }
+    out += `\n${line}`;
   }
   return out;
 }
@@ -495,6 +576,69 @@ export function syncProgress(root, { now = new Date(), force = false, run = exec
   return { committed: true, files, repository: top };
 }
 
+// plan-exempt — plans/261223-public-pm-ready/plan.md (Phase 4): the push of the progress commits, for a person who wants the log on a second computer.
+export const PUSH_EVERY_MS = 24 * 60 * 60 * 1000;
+const NETWORK_MS = 20_000;
+
+/** owner/repo of a github.com remote, or null. An ssh host alias of the form `github.com-<name>` counts; any other host does not, whatever it starts with. */
+export function githubRepo(url) {
+  const m = /^(?:https:\/\/(?:[^@/]+@)?github\.com\/|(?:ssh:\/\/)?git@github\.com(?:-[\w-]+)?[:/])([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(url);
+  return m ? `${m[1]}/${m[2]}` : null;
+}
+
+/** Is the remote known to be private? Asks GitHub through the person's own `gh`. Anything that cannot be asked is not known, and not known means no push. */
+function remoteIsPrivate(url, run) {
+  const repo = githubRepo(url);
+  if (!repo) return false;
+  try {
+    return run('gh', ['api', `repos/${repo}`, '--jq', '.private'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: NETWORK_MS }).trim() === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Pushes the commits of `progress/`, at most once a day (`force` skips the wait). It refuses unless every address it would push to is known to be private, and unless every commit that would go out is a
+ * plain one that touches only `progress/`, seen after the fetch. It never forces: when another computer pushed first, it rebases on it, and only with a clean working tree.
+ * Returns `{ pushed: true, commits }` or `{ pushed: false, reason }`.
+ */
+export function pushProgress(root, { now = new Date(), force = false, run = execFileSync, isPrivate = remoteIsPrivate } = {}) {
+  const quiet = (cmd, args, opts) => run(cmd, args, { ...opts, timeout: NETWORK_MS, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+  const waiting = () => Number(git(root, ['rev-list', '--count', '@{upstream}..HEAD'], run));
+  let upstream;
+  try {
+    upstream = git(root, ['rev-parse', '--abbrev-ref', '@{upstream}'], run);
+  } catch {
+    return { pushed: false, reason: 'the branch has no upstream to push to (set it once with: git push -u origin <branch>)' };
+  }
+  if (waiting() === 0) return { pushed: false, reason: 'nothing to push' };
+  const stamp = path.resolve(root, git(root, ['rev-parse', '--git-path', 'mg-progress-push'], run));
+  if (!force && fs.existsSync(stamp) && now.getTime() - fs.statSync(stamp).mtimeMs < PUSH_EVERY_MS) return { pushed: false, reason: 'the last push was tried less than a day ago' };
+  fs.writeFileSync(stamp, ''); // the try counts, not the success: with no network a line would otherwise wait for a timeout every time
+  fs.utimesSync(stamp, now, now);
+  const remote = upstream.split('/')[0];
+  const addresses = git(root, ['remote', 'get-url', '--push', '--all', remote], run).split('\n'); // `git push` sends to all of them
+  if (!addresses.every((url) => isPrivate(url, run))) return { pushed: false, reason: `${remote} is not known to be a private GitHub repository (checked with gh), so nothing was sent` };
+  git(root, ['fetch', '--quiet', remote], quiet);
+  // After the fetch: a history the other side rewrote would bring back what was taken out of it.
+  const prefix = path.posix.join(git(root, ['rev-parse', '--show-prefix'], run), 'progress/');
+  const other = git(root, ['log', '--format=', '--name-only', '@{upstream}..HEAD'], run).split('\n').filter((f) => f && !f.startsWith(prefix));
+  if (other.length) return { pushed: false, reason: `other work is waiting to be pushed too (${other[0]}${other.length > 1 ? ` and ${other.length - 1} more` : ''}); push it yourself` };
+  if (git(root, ['rev-list', '--count', '--merges', '@{upstream}..HEAD'], run) !== '0') return { pushed: false, reason: 'a merge is waiting to be pushed, and it can hold other work: push it yourself' };
+  if (git(root, ['rev-list', '--count', 'HEAD..@{upstream}'], run) !== '0') {
+    if (git(root, ['status', '--porcelain', '--untracked-files=no'], run) !== '') return { pushed: false, reason: 'another computer pushed first and this folder has uncommitted changes: commit them, then run git pull --rebase' };
+    try {
+      git(root, ['rebase', '--quiet', '@{upstream}'], run);
+    } catch (e) {
+      git(root, ['rebase', '--abort'], run);
+      throw e;
+    }
+  }
+  const commits = waiting();
+  git(root, ['push', '--quiet', remote, `HEAD:${upstream.slice(remote.length + 1)}`], quiet);
+  return { pushed: true, commits };
+}
+
 // plan-exempt — plans/261209-progress-route/plan.md (Phase 1, T190): the project a folder belongs to. Rules, not a model: the watched folder that contains the working folder, the longest one when they nest
 // (WakaTime does the same kind of thing: an explicit file or map first, then detection, and the most specific path wins). No process stays behind and nothing is asked of a model.
 const realOrNull = (p) => {
@@ -509,10 +653,12 @@ const realOrNull = (p) => {
 export function watchedProjects(roots) {
   const out = [];
   for (const { name, root } of asRoots(roots)) {
-    for (const [project, folder] of Object.entries(readWatch(root))) {
-      if (typeof folder !== 'string' || !PROJECT_RE.test(project)) continue;
-      const real = realOrNull(folder);
-      if (real) out.push({ project, folder: real, vault: name });
+    for (const [project, folders] of Object.entries(readWatch(root))) {
+      if (!PROJECT_RE.test(project)) continue;
+      for (const folder of folders) {
+        const real = realOrNull(folder);
+        if (real) out.push({ project, folder: real, vault: name });
+      }
     }
   }
   return out;
@@ -524,8 +670,7 @@ export function resolveProject(roots, cwd = process.cwd()) {
   if (!here) return null;
   let best = null;
   for (const w of watchedProjects(roots)) {
-    const prefix = w.folder.endsWith(path.sep) ? w.folder : `${w.folder}${path.sep}`;
-    if ((here === w.folder || here.startsWith(prefix)) && (!best || w.folder.length > best.folder.length)) best = w;
+    if (isInside(here, w.folder) && (!best || w.folder.length > best.folder.length)) best = w;
   }
   return best;
 }
@@ -542,13 +687,17 @@ export function projectForNewLine(roots, cwd = process.cwd()) {
 }
 
 // plan-exempt — plans/261209-progress-nudge/plan.md (Phase 1, T220): whether the working folder is a watched project with files changed after its last line
-/** `{ project, changed, newest, partial, folder }` when `cwd` is inside a watched folder that has files changed after the project's last line (a project with no line yet counts: every file is newer); null otherwise. Reads only. `opts.activity` passes limits to the walk. */
+/**
+ * `{ project, changed, newest, partial, folder }` when `cwd` is inside a watched folder that has files changed after the project's last line (a project with no line yet counts: every file is newer); null otherwise. Reads only.
+ * Only the folder that holds `cwd` is looked at: what another session changes in another folder of the project is for that session to record. `opts.activity` passes limits to the walk.
+ */
 export function nudgeFor(roots, cwd = process.cwd(), opts = {}) {
   const found = resolveProject(roots, cwd);
   if (!found) return null;
-  const row = showProject(roots, found.project, { activity: opts.activity ?? {} });
-  if (!row.unlogged || !row.activity) return null;
-  return { project: found.project, changed: row.activity.changed, newest: row.activity.newest, partial: Boolean(row.activity.partial), folder: found.folder };
+  const [{ row }] = collect(roots, { now: new Date(), staleDays: DEFAULT_STALE_DAYS, only: found.project });
+  const a = activityOf(found.folder, sinceOf(row), { skip: progressDirs(roots), ...opts.activity });
+  if (a.changed === 0) return null;
+  return { project: found.project, changed: a.changed, newest: stampOf(a.newest), partial: a.partial, folder: found.folder };
 }
 
 /** The one instruction handed to an agent whose turn ends with unrecorded changes. It names the project (the agent need not work it out from a folder) and asks for apply:true so one call is enough. */

@@ -149,14 +149,14 @@ test('T171 runtime cost: the real game folder is walked well inside a second, th
   const root = tmp();
   const dir = tmp();
   try {
-    for (let i = 0; i < 200; i += 1) put(path.join(dir, `s${i % 5}`, `f${i}.txt`), at('2026-12-08T12:00:00'));
+    for (let i = 0; i < 1000; i += 1) put(path.join(dir, `p${i % 5}`, `s${i % 25}`, `f${i}.txt`), at('2026-12-08T12:00:00'));
     for (let p = 0; p < 5; p += 1) {
       addProgress(root, { project: `proj-${p}`, status: 'in-progress', text: 'x'.repeat(120), now: at('2026-12-08T10:00:00') });
     }
     const t1 = performance.now();
     listProjects(root, { now: NOW });
     const plain = performance.now() - t1;
-    for (let p = 0; p < 5; p += 1) watchProject(root, `proj-${p}`, dir);
+    for (let p = 0; p < 5; p += 1) watchProject(root, `proj-${p}`, path.join(dir, `p${p}`));
     const t2 = performance.now();
     const rows = listProjects(root, { now: NOW });
     const watched = performance.now() - t2;

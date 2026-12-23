@@ -65,7 +65,10 @@ test('T129 c: defaultVaultRoot with read:true never refuses (the skill board and
     assert.equal(defaultVaultRoot({ ...env, MG_MEMORY_VAULT: d }, { read: true }), d);
     // The same call without `read` refuses exactly when the current folder is inside an install folder that is not a repository: in the engine's own tree (cwd = the install folder), yes; in the MemoryGrid repository, no.
     const repo = isMemoryGridRepo(path.resolve(import.meta.dirname, '..', '..'));
-    if (repo) assert.equal(defaultVaultRoot(env), path.resolve(process.cwd()));
+    // plan-exempt — a test line that stops the repository's own size from deciding the rule; the tickets pushed the repository past the size limit of a folder taken for a vault by itself.
+    // The MemoryGrid repository holds its tickets as notes and can pass that limit: then the size guard refuses it, which is the guard working, not this rule.
+    if (repo && folderTooBig(path.resolve(process.cwd()))) assert.throws(() => defaultVaultRoot(env), /too much to be a notes folder/);
+    else if (repo) assert.equal(defaultVaultRoot(env), path.resolve(process.cwd()));
     else if (path.resolve(process.cwd()).startsWith(path.resolve(import.meta.dirname, '..', '..'))) assert.throws(() => defaultVaultRoot(env), /no vault to keep notes in/);
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });

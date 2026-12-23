@@ -33,7 +33,7 @@ export const byTsToken = (a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : tokenNu
 
 /* ------------------------------------------------------------------ is the item closed? */
 
-const BACKLOG_STATUS_RE = /(?:^|\| )status ([^|→]*)→([^|(]+?)(?: \(bulk\))?(?: \||$)/;
+const BACKLOG_STATUS_RE = /(?:^|\| )status ([^|→]*)→([^|(]+?)(?: \((?:bulk|live)[^)]*\))?(?: \||$)/;
 const CLOSED_STATUSES = new Set(['Resolved', 'Closed']);
 const backlogStatusTransition = (line) => {
   const m = BACKLOG_STATUS_RE.exec(line.body);

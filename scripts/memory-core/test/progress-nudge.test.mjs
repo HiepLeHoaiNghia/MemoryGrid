@@ -37,6 +37,19 @@ test('T220 a, b: a file newer than the last line makes the folder worth a nudge 
   } finally { w.done(); }
 });
 
+// plan-exempt — plans/261223-progress-same-minute/plan.md
+test('a file changed in the minute of the last line counts as recorded; one changed in the next minute does not', () => {
+  const w = world({ lines: false });
+  try {
+    const at = new Date(2026, 0, 5, 10, 30, 20);
+    addProgress(w.root, { project: 'game', status: 'note', text: 'recorded', now: at });
+    touch(path.join(w.folder, 'a.ts'), at.getTime() - 2000);
+    assert.equal(nudgeFor(w.root, w.folder), null, 'edited two seconds before the line was written');
+    touch(path.join(w.folder, 'a.ts'), at.getTime() + 60_000);
+    assert.equal(nudgeFor(w.root, w.folder).changed, 1);
+  } finally { w.done(); }
+});
+
 test('T220 c, d: a working folder outside every watched folder, and a vault that watches nothing, give no nudge', () => {
   const w = world();
   const outside = tmp();

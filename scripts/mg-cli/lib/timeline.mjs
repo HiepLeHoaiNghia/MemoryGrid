@@ -29,7 +29,7 @@ export const NOTICE =
 
 const KEY_RE = /^[A-Z][A-Z0-9_]*-\d+$/;
 const PROJECT_RE = /^[A-Z][A-Z0-9_]*$/;
-const STANDARD_STATUS = { 1: 'Open', 2: 'In Progress', 3: 'Resolved', 4: 'Closed' };
+export const STANDARD_STATUS = { 1: 'Open', 2: 'In Progress', 3: 'Resolved', 4: 'Closed' };
 // Which activity types are kept as history is the BUILDERS table further down.
 
 export class RateLimitError extends Error {}
@@ -89,7 +89,7 @@ export async function createMcpClient(url = DEFAULT_MCP_URL) {
   return { callTool };
 }
 
-async function withRetry(fn, { rateLimitWaitMs, attempts = 3, log }) {
+export async function withRetry(fn, { rateLimitWaitMs, attempts = 3, log }) {
   for (let i = 1; ; i++) {
     try {
       return await fn();
@@ -206,14 +206,19 @@ const ordinaryEvents = (kind) => (activity, maps) => {
   return [makeEvent(activity, ticket, kind, parts.join(' | '), { summary: typeof c.summary === 'string' ? c.summary : '', description: typeof c.description === 'string' ? stripBlobs(c.description) : null })];
 };
 
-/** One bulk update (type 14) touches several tickets: their keys are listed in `content.link` as a Python-style list, not JSON. */
+/**
+ * One bulk update (type 14) touches several tickets, listed in `content.link`. Backlog sends it as a list of {id, key_id, title} today (it was a Python-style string once: both are read).
+ * The activity does not always say what changed (today it carries no `changes` at all): such an event is marked `needsLive`, and the sync fills in the status read from Backlog.
+ */
+const bulkKeyIds = (link) => (Array.isArray(link) ? link.map((l) => l?.key_id).filter((v) => v !== undefined && v !== null).map(String) : [...String(link ?? '').matchAll(/'key_id': (\d+)/g)].map((m) => m[1]));
 const bulkEvents = (activity, maps) => {
   const c = activity.content ?? {};
-  const keyIds = [...new Set([...String(c.link ?? '').matchAll(/'key_id': (\d+)/g)].map((m) => m[1]))];
+  const keyIds = [...new Set(bulkKeyIds(c.link))];
   const changes = (c.changes ?? []).map((ch) => describeChange(ch, maps));
   const comment = typeof c.comment?.content === 'string' ? stripBlobs(c.comment.content) : '';
   const body = [changes.length ? `${changes.join(' | ')} (bulk)` : 'bulk update', ...(comment ? [`comment: ${comment}`] : [])].join(' | ');
-  return keyIds.map((id) => ticketOf(activity, id)).filter(Boolean).map((ticket) => makeEvent(activity, ticket, 'updated', body));
+  const extra = changes.length ? {} : { needsLive: true };
+  return keyIds.map((id) => ticketOf(activity, id)).filter(Boolean).map((ticket) => makeEvent(activity, ticket, 'updated', body, extra));
 };
 
 /** A deleted ticket (type 4): the file gets a `deleted` line and a `deleted_at` mark; a ticket with no file is not given one. */
@@ -324,6 +329,7 @@ const isoDay = (d) => d.toISOString().slice(0, 10);
  * @param {string} p.root            MemoryGrid root (the vault)
  * @param {string[]} [p.projectKeys] limit to these project keys; default: every active project the token can see
  * @param {number} [p.sinceDays]     first run only: how far back to read the feed (default 90)
+ * @param {boolean} [p.rescan]       read the feed back to the cutoff again whatever the cursors say (lines already in a file are never rewritten): repairs what an older sync missed
  * @param {boolean} [p.dryRun]
  */
 export async function syncTimeline({
@@ -337,6 +343,7 @@ export async function syncTimeline({
   now = new Date(),
   host = hostname(),
   log = () => {},
+  rescan = false,
 }) {
   const state = readState(root);
   if (state.fetcher && state.fetcher !== host) {
@@ -351,7 +358,7 @@ export async function syncTimeline({
     if (!projects.some((p) => p.projectKey === k)) throw new Error(`project "${k}" is not visible to this Backlog token`);
   }
   const wantedSet = new Set(wanted);
-  const cursors = wanted.map((k) => state.projects[k]?.cursor ?? null);
+  const cursors = wanted.map((k) => (rescan ? null : state.projects[k]?.cursor ?? null));
   const hasNew = cursors.some((c) => c === null);
   const minCursor = cursors.filter((c) => c !== null).reduce((a, b) => Math.min(a, b), Infinity);
   const cutoff = new Date(now.getTime() - sinceDays * 86_400_000);
@@ -385,7 +392,7 @@ export async function syncTimeline({
     for (const a of page) {
       const pk = a.project?.projectKey;
       if (!wantedSet.has(pk)) continue;
-      const cur = state.projects[pk]?.cursor ?? null;
+      const cur = rescan ? null : state.projects[pk]?.cursor ?? null;
       if (cur !== null ? a.id <= cur : new Date(a.created) < cutoff) continue;
       if (!isKeptType(a.type)) { skipped[a.type] = (skipped[a.type] ?? 0) + 1; continue; }
       collected.push(a);
@@ -437,6 +444,28 @@ export async function syncTimeline({
       byTicket.get(ev.key).push(ev);
     }
   }
+
+  // A ticket whose NEWEST event is a bulk update that does not say what changed: ask Backlog for its status now (a reading call) and write it into that line, so the vault
+  // does not keep showing a ticket closed in bulk as open. A ticket with a later ordinary event is read from that event instead. A line already in the file is never asked about again.
+  let bulkRead = 0;
+  let bulkUnread = 0;
+  for (const [key, events] of byTicket) {
+    const latest = events.reduce((a, b) => (b.ts > a.ts || (b.ts === a.ts && b.id > a.id) ? b : a));
+    if (!latest.needsLive) continue;
+    const file = ticketPath(root, latest.project, key);
+    if (existsSync(file) && readFileSync(file, 'utf8').includes(`| ${latest.token} |`)) continue;
+    await sleep(sleepMs);
+    try {
+      const issue = await withRetry(() => client.callTool('get_issue', { issueKey: key }), opts);
+      const name = issue?.status?.name;
+      if (typeof name !== 'string' || !name) throw new Error('the answer names no status');
+      latest.line = latest.line.replace('| bulk update', `| status →${cell(name)} (bulk, read at sync)`);
+      bulkRead++;
+    } catch (err) {
+      bulkUnread++;
+      log(`${key}: the status after bulk update ${latest.token} could not be read (${String(err.message).slice(0, 100)}); the line says "bulk update" only`);
+    }
+  }
   const summary = Object.fromEntries(wanted.map((k) => [k, { events: 0, written: 0, unchanged: 0, dropped: 0 }]));
   for (const [key, events] of byTicket) {
     const project = events[0].project;
@@ -455,7 +484,7 @@ export async function syncTimeline({
     for (const k of wanted) next.projects[k] = { cursor: newestId, last_sync_at: now.toISOString(), since: hasNew && state.projects[k]?.cursor == null ? isoDay(cutoff) : state.projects[k]?.since ?? isoDay(cutoff), maps: mapsByProject[k] };
     atomicWrite(statePath(root), `${JSON.stringify(next, null, 2)}\n`);
   }
-  return { pages, newestId, skippedTypes: skipped, oversize, projects: summary };
+  return { pages, newestId, skippedTypes: skipped, oversize, projects: summary, bulkRead, bulkUnread };
 }
 
 /** Read-only: how old is each project's last sync, and how many ticket files exist. */

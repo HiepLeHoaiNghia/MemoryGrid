@@ -152,7 +152,7 @@ async function skills(rest) {
 async function hook(rest) {
   const { values, positionals } = parseArgs({ args: rest, allowPositionals: true, options: { apply: { type: 'boolean' }, json: { type: 'boolean' }, kind: { type: 'string' }, settings: { type: 'string' }, 'agent-dir': { type: 'string' } } });
   const [action, host, ...more] = positionals;
-  if (!action || !host || more.length) throw new Error('usage: mg memory hook add|remove|status <claude-code|omp> [--kind=recall|usage] [--apply] [--json]');
+  if (!action || !host || more.length) throw new Error('usage: mg memory hook add|remove|status <claude-code|omp> [--kind=recall|usage|progress] [--apply] [--json]');
   const { runHook, hookLines } = await import('../../memory-core/hook-install.mjs');
   const result = runHook({ host, action, kind: values.kind, apply: Boolean(values.apply), settings: values.settings, agentDir: values['agent-dir'] });
   console.log(values.json ? JSON.stringify(result) : hookLines(result).join('\n'));

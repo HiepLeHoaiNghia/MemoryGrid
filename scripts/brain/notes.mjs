@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCatalog } from './catalog.mjs';
+import { resolveBrain } from './resolver.mjs';
 
 export const NOTE_DIR = 'derived/features';
 export const FEATURES_MD = 'FEATURES.md';
@@ -19,13 +20,25 @@ export const README_END = '<!-- features:end -->';
 /** The core features as data, for `mg features` in an engine (an engine has no feature.yaml files of its own). Shipped with scripts/memory-core/. */
 export const ENGINE_FEATURES_JSON = 'scripts/memory-core/engine-features.json';
 
-/** { features: [{ id, name, plain, plain_en, requires }] }, sorted by id, two-space indent, one newline at the end: the same bytes on every run. */
-export function renderEngineFeatures(coreFeatures) {
-  const features = [...coreFeatures].sort((a, b) => (a.id < b.id ? -1 : 1)).map((f) => {
-    if (!f.plain_en) throw new Error(`core feature "${f.id}" has no "plain_en"`);
-    return { id: f.id, name: f.name, ...(f.name_en ? { name_en: f.name_en } : {}), plain: f.plain, plain_en: f.plain_en, jobs: [...(f.jobs ?? [])], ...(f.jobs_en ? { jobs_en: [...f.jobs_en] } : {}), audience: [...(f.audience ?? [])], status: f.status, requires: [...(f.requires ?? [])].sort() }; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 52, 52b2)
+/** The presets the engine ships ready to load (`mg setup --preset <id>`). plan-exempt — plans/261223-public-pm-ready/plan.md (Phase 3) */
+export const ENGINE_PRESETS = ['project-manager'];
+
+/** The features those presets need beyond the core, once each. */
+export function presetFeatures({ features, presets }) {
+  const ids = ENGINE_PRESETS.filter((id) => presets.some((p) => p.id === id));
+  if (ids.length === 0) return [];
+  const brain = resolveBrain({ features, presets, loaded: ids });
+  if (!brain.ok) throw new Error(`a preset the engine ships does not resolve: ${brain.errors.join('; ')}`);
+  return brain.features.filter((f) => f.scope !== 'core');
+}
+
+/** { features: the core, extra: what the shipped presets add (only when there is any) }, each sorted by id, two-space indent, one newline at the end: the same bytes on every run. */
+export function renderEngineFeatures(coreFeatures, extraFeatures = []) {
+  const rows = (list) => [...list].sort((a, b) => (a.id < b.id ? -1 : 1)).map((f) => {
+    if (!f.plain_en) throw new Error(`feature "${f.id}" is shipped with the engine and has no "plain_en"`);
+    return { id: f.id, name: f.name, ...(f.name_en ? { name_en: f.name_en } : {}), plain: f.plain, plain_en: f.plain_en, jobs: [...(f.jobs ?? [])], ...(f.jobs_en ? { jobs_en: [...f.jobs_en] } : {}), audience: [...(f.audience ?? [])], status: f.status, requires: [...(f.requires ?? [])].sort(), ...(f.provides?.skills?.length ? { skills: [...f.provides.skills].sort() } : {}) }; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 52, 52b2)
   });
-  return `${JSON.stringify({ features }, null, 2)}\n`;
+  return `${JSON.stringify({ features: rows(coreFeatures), ...(extraFeatures.length ? { extra: rows(extraFeatures) } : {}) }, null, 2)}\n`;
 }
 
 /** One line of plain text from declaration text: no line breaks, no markup that would become a heading, a list, a table, a fence or HTML. */
@@ -150,7 +163,7 @@ export function generateAll(root) {
   const readmePath = path.join(root, ENGINE_README);
   const core = catalog.features.filter((f) => f.layer === 'core' && f.status !== 'retired' && f.scope !== 'user');
   if (fs.existsSync(readmePath)) files[ENGINE_README] = withEngineSection(fs.readFileSync(readmePath, 'utf8'), renderEngineSection(core));
-  files[ENGINE_FEATURES_JSON] = renderEngineFeatures(core);
+  files[ENGINE_FEATURES_JSON] = renderEngineFeatures(core, presetFeatures(catalog));
   return files;
 }
 

@@ -10,7 +10,8 @@
 // mg brain preset import <folder> [--apply] [--replace] [--digest <hex>] [--json]    read a folder somebody shared; without --apply it only says what would be added and writes nothing
 // mg brain preset import-undo [--apply] [--json]   put back exactly what the latest import replaced and remove what it added
 // mg brain undo [--apply]                      puts back the state the latest change replaced
-// All take --root=<repository> and --home=<folder>. Only <home>/.config/memorygrid/ is ever written. It records which presets are loaded; it does not install hooks, skills or commands.
+// All take --root=<repository> and --home=<folder>. It records which presets are loaded, and links the skills of the features that are on into the skill folders of the agents installed under
+// that home (scripts/brain/skill-links.mjs; plan-exempt — plans/261223-public-pm-ready/plan.md, Phase 2). It does not install hooks or commands.
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -21,6 +22,7 @@ import { exportPreset } from '../../brain/export-preset.mjs';
 import { planImport, applyImport, undoImport } from '../../brain/import-preset.mjs';
 import fs from 'node:fs';
 import { loadDenyNames, listDenyNames, saveDenyNames, DEFAULT_DENY_FILE } from '../../brain/leak-gate.mjs';
+import { skillPlanFor, applySkillLinks } from '../../brain/skill-links.mjs';
 
 const OPTIONS = { json: { type: 'boolean' }, apply: { type: 'boolean' }, root: { type: 'string' }, home: { type: 'string' }, to: { type: 'string' }, 'deny-file': { type: 'string' }, 'set-file': { type: 'string' }, 'allow-empty-deny': { type: 'boolean' }, replace: { type: 'boolean' }, digest: { type: 'string' } };
 const ctx = (values) => ({ root: values.root ? path.resolve(values.root) : REPO_ROOT, home: values.home ? path.resolve(values.home) : os.homedir() });
@@ -38,13 +40,25 @@ function status(_pos, values) {
   console.log(state.exists ? `state: ${stateFile(home)}` : 'state: none yet (only the core is on)');
 }
 
-function printPlan(op, ids, plan, applied) {
+/** The link changes that go with a state. CLAUDE_CONFIG_DIR belongs to the real home, so it is not read when --home names another one. */
+const linksFor = (values, state, { grow = true } = {}) => skillPlanFor({ ...ctx(values), state, grow, claudeDir: values.home ? undefined : process.env.CLAUDE_CONFIG_DIR || undefined });
+
+function printLinks(links, applied) {
+  if (links.add.length) console.log(`  ${applied ? 'linked' : 'would link'} skill(s): ${links.add.map((x) => x.dest).join(', ')}`);
+  if (links.remove.length) console.log(`  ${applied ? 'took out' : 'would take out'} skill link(s): ${links.remove.join(', ')}`);
+  if (links.skipped.length) console.log(`  left as they are (something of yours has that name): ${links.skipped.join(', ')}`);
+  if (links.clashes.length) console.log(`  skill(s) of an imported feature not linked, because the engine has one with that name: ${links.clashes.join(', ')}`);
+}
+
+function printPlan(op, ids, plan, links, applied) {
   console.log(`${applied ? 'Done' : 'Would'} ${op} ${ids.join(', ')}: +${plan.added.length} feature(s), -${plan.removed.length}, ${plan.after.length} on in total`);
   if (plan.added.length) console.log(`  on: ${plan.added.join(', ')}`);
   if (plan.removed.length) console.log(`  off: ${plan.removed.join(', ')}`);
-  const n = plan.notInstalled;
+  printLinks(links, applied);
+  const linked = new Set(links.linked);
+  const n = { ...plan.notInstalled, skills: plan.notInstalled.skills.filter((s) => !linked.has(s)) };
   const parts = ['hooks', 'skills', 'commands'].filter((k) => n[k].length).map((k) => `${k}: ${n[k].join(', ')}`);
-  if (parts.length) console.log(`  named by these features but not installed (no installer yet): ${parts.join('; ')}`);
+  if (parts.length) console.log(`  named by these features but not installed by this command: ${parts.join('; ')}`);
   if (!applied) console.log('Nothing written: it needs --apply.');
 }
 
@@ -56,9 +70,13 @@ function change(op) {
     const state = readState(home);
     const plan = planChange({ state, op, ids, features: catalog.features, presets: catalog.presets });
     if (!plan.ok) throw new Error(plan.errors.join('; '));
-    if (values.apply) applyChange(home, plan, { op, ids });
-    if (values.json) return console.log(JSON.stringify({ applied: Boolean(values.apply), op, ids, added: plan.added, removed: plan.removed, notInstalled: plan.notInstalled }, null, 2));
-    printPlan(op, ids, plan, Boolean(values.apply));
+    const links = linksFor(values, plan.nextState, { grow: op === 'add' });
+    if (values.apply) {
+      applyChange(home, plan, { op, ids });
+      applySkillLinks(home, links);
+    }
+    if (values.json) return console.log(JSON.stringify({ applied: Boolean(values.apply), op, ids, added: plan.added, removed: plan.removed, notInstalled: plan.notInstalled, skillLinks: { add: links.add.map((x) => x.dest), remove: links.remove, skipped: links.skipped, clashes: links.clashes } }, null, 2));
+    printPlan(op, ids, plan, links, Boolean(values.apply));
   };
 }
 
@@ -110,12 +128,23 @@ function importCmd([folder], values) {
   console.log('Nothing written: it needs --apply.');
 }
 
+/** Undoing an import that is loaded takes its preset off too, else the brain would name a preset that is gone. An import that replaced an older one of the same id puts that one back, and it stays loaded. */
 function importUndoCmd(_ids, values) {
-  const { home } = ctx(values);
+  const { root, home } = ctx(values);
+  const { preset: id, nothing } = undoImport({ home, apply: false });
+  const state = readState(home);
+  const known = () => loadCatalog({ root, home });
+  const isLoaded = !nothing && state.presets.includes(id);
+  const before = isLoaded ? known() : null;
+  const off = isLoaded ? planChange({ state, op: 'remove', ids: [id], features: before.features, presets: before.presets }) : null;
   const r = undoImport({ home, apply: Boolean(values.apply) });
+  if (values.apply && !r.nothing) {
+    if (off?.ok && !known().presets.some((p) => p.id === id)) applyChange(home, off, { op: 'remove', ids: [id] });
+    applySkillLinks(home, linksFor(values, readState(home), { grow: false }));
+  }
   if (values.json) return console.log(JSON.stringify(r, null, 2));
   if (r.nothing) throw new Error(r.nothing);
-  if (!values.apply) return console.log(`Would undo the import of "${r.preset}" (${r.at}): remove ${r.wouldRemove} file(s), put back ${r.wouldRestore}.\nNothing written: it needs --apply.`);
+  if (!values.apply) return console.log(`Would undo the import of "${r.preset}" (${r.at}): remove ${r.wouldRemove} file(s), put back ${r.wouldRestore}.${isLoaded && r.wouldRestore === 0 ? '\nIt is loaded, so it is also taken off.' : ''}\nNothing written: it needs --apply.`);
   console.log(`Undid the import of "${r.preset}": removed ${r.removed} file(s), put back ${r.restored}.`);
 }
 
@@ -136,6 +165,7 @@ function undo(_pos, values) {
   const summary = { n: last.entry.n, op: last.entry.op, ids: last.entry.ids, ts: last.entry.ts, backTo: last.entry.before === null ? 'none' : 'previous' };
   if (!values.apply) return console.log(values.json ? JSON.stringify({ applied: false, ...summary }) : `Would undo change ${summary.n} (${summary.op} ${summary.ids.join(', ')}, ${summary.ts}): back to ${text}.\nNothing written: it needs --apply.`);
   undoLast(home);
+  applySkillLinks(home, linksFor(values, readState(home), { grow: last.entry.op !== 'add' }));
   console.log(values.json ? JSON.stringify({ applied: true, ...summary }) : `Undid change ${summary.n} (${summary.op} ${summary.ids.join(', ')}): back to ${text}.`);
 }
 

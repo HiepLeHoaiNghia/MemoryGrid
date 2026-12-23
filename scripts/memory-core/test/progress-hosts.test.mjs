@@ -142,13 +142,13 @@ test('T262: the watched folders are kept per machine, so two machines naming dif
     watchProject(root, 'game', dirA, { host: 'a' });
     watchProject(root, 'game', dirB, { host: 'b' });
     assert.ok(fs.existsSync(path.join(root, 'progress', '.watch', 'a.json')) && fs.existsSync(path.join(root, 'progress', '.watch', 'b.json')));
-    assert.equal(readWatch(root, { host: 'a' }).game, dirA);
-    assert.equal(readWatch(root, { host: 'b' }).game, dirB);
-    assert.equal(readWatch(root, { host: 'a' }).shared, dirC, 'the old watch file is still read');
+    assert.deepEqual(readWatch(root, { host: 'a' }).game, [dirA]);
+    assert.deepEqual(readWatch(root, { host: 'b' }).game, [dirB]);
+    assert.deepEqual(readWatch(root, { host: 'a' }).shared, [dirC], 'the old watch file is still read');
     assert.equal(withHost('b', () => resolveProject(root, dirB)?.project), 'game');
     assert.equal(withHost('b', () => resolveProject(root, dirA)), null, 'this machine does not use the folder another machine named');
-    assert.deepEqual(unwatchProject(root, 'game', { host: 'a' }), { project: 'game', removed: true });
-    assert.equal(readWatch(root, { host: 'b' }).game, dirB, 'the other machine kept its folder');
+    assert.deepEqual(unwatchProject(root, 'game', { host: 'a' }), { project: 'game', removed: true, folders: [] });
+    assert.deepEqual(readWatch(root, { host: 'b' }).game, [dirB], 'the other machine kept its folder');
     assert.equal(unwatchProject(root, 'game', { host: 'a' }).removed, false);
     assert.equal(unwatchProject(root, 'shared', { host: 'a' }).removed, true, 'an entry that only the old file holds can be removed too');
   } finally { rm(root); rm(dirA); rm(dirB); rm(dirC); }

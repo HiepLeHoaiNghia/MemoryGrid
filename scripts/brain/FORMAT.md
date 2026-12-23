@@ -63,5 +63,5 @@ It copies the declarations of the preset, of the presets it extends, of the non-
 ## What the format does not give you
 
 - No signature: a folder says who wrote it only in words. Read a preset before you load it.
-- No installer: loading a preset records which features are on; it does not install the hooks, skills or commands they name.
+- No installer of hooks or commands: loading a preset records which features are on and links the skills they name into the skill folders of the agents on the machine (`skill-links.mjs`); an import only copies, and links nothing until the preset is loaded.
 - The app never runs a measurement: a feature can declare `eval` (a command, for the person who wrote it, to measure it). Importing does not run it, and the app has no button for it; only `mg features eval <id> --run` in a terminal runs it, as your own act, so read the `eval` of a feature you imported before you do.

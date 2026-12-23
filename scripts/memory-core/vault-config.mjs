@@ -59,6 +59,9 @@ export function readVaultConfig({ file, env = process.env } = {}) {
     if (e.respect_gitignore !== undefined && typeof e.respect_gitignore !== 'boolean') throw new Error(`vault "${e.name}": respect_gitignore must be true or false`);
     // plan-exempt — plans/261208-progress-log/plan.md (Phase 1, T163): `progress_commit: hourly` lets `mg progress add` commit progress/ of a git vault at most once an hour; `off` (default) never does.
     if (e.progress_commit !== undefined && e.progress_commit !== 'hourly' && e.progress_commit !== 'off') throw new Error(`vault "${e.name}": progress_commit must be hourly or off (got "${e.progress_commit}")`);
+    // plan-exempt — plans/261223-public-pm-ready/plan.md (Phase 4): `progress_push: daily` also pushes those commits, at most once a day and only to a private repository; `off` (default) never does.
+    if (e.progress_push !== undefined && e.progress_push !== 'daily' && e.progress_push !== 'off') throw new Error(`vault "${e.name}": progress_push must be daily or off (got "${e.progress_push}")`);
+    if (e.progress_push === 'daily' && e.progress_commit !== 'hourly') throw new Error(`vault "${e.name}": progress_push: daily needs progress_commit: hourly (there is nothing to push without a commit)`);
     // The first vault is writable by default, the others are read-only: a person adds a folder to be searched, not to be written into.
     const mode = e.mode ?? (i === 0 ? 'read-write' : 'read');
     if (!MODES.has(mode)) throw new Error(`vault "${e.name}": mode must be read or read-write (got "${mode}")`);
@@ -72,6 +75,7 @@ export function readVaultConfig({ file, env = process.env } = {}) {
       mode,
       respectGitignore: e.respect_gitignore ?? true,
       progressCommit: e.progress_commit ?? 'off', // plan-exempt — plans/261208-progress-log/plan.md (Phase 1, T163)
+      progressPush: e.progress_push ?? 'off',
       enabled,
     };
   });

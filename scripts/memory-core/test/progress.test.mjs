@@ -94,14 +94,14 @@ test('T160 e: list puts the stale projects first, the oldest first, then the oth
   } finally { rm(root); }
 });
 
-test('T160 g: the brief lists the stale projects first, stays under its cap, and is empty when nothing is recorded', () => {
+test('the brief lists the live projects before the stale ones, stays under its cap, and is empty when nothing is recorded', () => {
   const root = tmp();
   try {
     assert.equal(briefText(root, { now: at('2026-12-11T09:00:00') }), '');
     addProgress(root, { project: 'fresh', status: 'in-progress', text: 'going well', now: at('2026-12-10T09:00:00') });
     addProgress(root, { project: 'stale-one', status: 'blocked', text: 'waiting for the portal', now: at('2026-11-20T09:00:00') });
     const text = briefText(root, { now: at('2026-12-11T09:00:00') });
-    assert.ok(text.indexOf('stale-one') < text.indexOf('fresh'), 'stale first');
+    assert.ok(text.indexOf('fresh') < text.indexOf('stale-one'), 'stale last');
     assert.match(text, /stale-one: blocked .*STALE: no update for more than 7 days: waiting for the portal/);
     assert.doesNotMatch(text.split('\n').find((l) => l.includes('fresh')), /STALE/);
     for (let i = 0; i < 60; i += 1) addProgress(root, { project: `p${i}`, status: 'note', text: 'x'.repeat(100), now: at('2026-12-10T09:00:00') });

@@ -97,6 +97,9 @@
       "status": "draft",
       "requires": [
         "engine-safety-libs"
+      ],
+      "skills": [
+        "ext-learn-tool"
       ]
     },
     {
@@ -192,6 +195,11 @@
       "status": "draft",
       "requires": [
         "memory-core"
+      ],
+      "skills": [
+        "util-memory-capture",
+        "util-memory-facts",
+        "util-memory-recall"
       ]
     },
     {
@@ -214,6 +222,9 @@
       "status": "draft",
       "requires": [
         "memory-core"
+      ],
+      "skills": [
+        "util-vault-advisor"
       ]
     },
     {
@@ -345,6 +356,127 @@
       "status": "draft",
       "requires": [
         "memory-core"
+      ]
+    }
+  ],
+  "extra": [
+    {
+      "id": "pm-advisor",
+      "name": "Trợ lý cân nhắc và đề xuất cho PM",
+      "name_en": "PM advisor",
+      "plain": "Agent đọc tổng quan dự án, cân các phương án (được và mất), đưa một khuyến nghị có bằng chứng; PM là người quyết, agent không sửa ticket.",
+      "plain_en": "The agent reads the portfolio, weighs options with their costs and gains and gives one recommendation with evidence; the PM decides and the agent changes no ticket.",
+      "jobs": [
+        "có đề xuất kèm lý do trước khi quyết định ưu tiên hoặc phạm vi release",
+        "xem và duyệt những quyết định team đã đưa ra",
+        "thấy rõ điều dữ liệu không cho biết, thay vì bị đoán thay"
+      ],
+      "audience": [
+        "project-manager"
+      ],
+      "status": "draft",
+      "requires": [
+        "pm-portfolio-digest",
+        "pm-workflow"
+      ],
+      "skills": [
+        "decision-intake",
+        "pm-advisor"
+      ]
+    },
+    {
+      "id": "pm-auto-refresh",
+      "name": "Tự cập nhật theo ticket và code",
+      "name_en": "Auto-refresh from tickets and code",
+      "plain": "Lệnh mg pm refresh lấy thay đổi mới từ Backlog khi kết nối được, dựng lại bản tổng quan, chỉ ghi file đã đổi; móc vào đầu phiên làm việc và sau mỗi commit.",
+      "plain_en": "mg pm refresh pulls new changes from Backlog when it is reachable, rebuilds the digest and writes only the files that changed; hooked to session start and to each commit.",
+      "jobs": [
+        "luôn biết tiến độ mà không phải nhớ chạy đồng bộ",
+        "thấy rõ khi dữ liệu đã cũ hoặc không đồng bộ được"
+      ],
+      "audience": [
+        "project-manager"
+      ],
+      "status": "draft",
+      "requires": [
+        "pm-portfolio-digest"
+      ]
+    },
+    {
+      "id": "pm-business-doc-standard",
+      "name": "Chuẩn tài liệu nghiệp vụ theo định hướng kinh doanh",
+      "name_en": "Business-document standard",
+      "plain": "Sổ định hướng của bộ phận kinh doanh, mẫu tài liệu 8 mục và bộ kiểm tra từ chối yêu cầu không có tiêu chí chấp nhận hoặc không truy được về định hướng hay ticket.",
+      "plain_en": "A log of what business development asked for, an 8-section template and a checker that refuses a requirement with no acceptance criterion or no trace to a direction or ticket.",
+      "jobs": [
+        "ghi lại định hướng của BD để không mất",
+        "viết tài liệu nghiệp vụ đồng nhất giữa các dự án",
+        "biết tài liệu đã đủ chuẩn trước khi đưa lên Backlog"
+      ],
+      "audience": [
+        "project-manager"
+      ],
+      "status": "draft",
+      "requires": [],
+      "skills": [
+        "pm-business-doc"
+      ]
+    },
+    {
+      "id": "pm-portfolio-digest",
+      "name": "Tổng quan danh mục dự án và đợt release",
+      "name_en": "Portfolio digest and release view",
+      "plain": "Một lệnh cho biết mỗi dự án đang ở đâu, ticket nào quá hạn hoặc im lặng, cái gì sẵn sàng release, kèm bằng chứng và độ mới của dữ liệu.",
+      "plain_en": "One command says where each project stands, which tickets are late or silent and what is ready to release, with the evidence and the age of the data.",
+      "jobs": [
+        "biết tình hình các dự án mà không phải mở từng ticket",
+        "biết ticket nào cần chú ý trước, và vì sao",
+        "chuẩn bị một đợt release: cái gì sẵn sàng, cái gì còn chạy, cái gì rủi ro"
+      ],
+      "audience": [
+        "project-manager"
+      ],
+      "status": "draft",
+      "requires": [
+        "pm-workflow"
+      ]
+    },
+    {
+      "id": "pm-workflow",
+      "name": "Quy trình ticket do PM khai báo",
+      "name_en": "Ticket workflow declared by the PM",
+      "plain": "PM nói với agent ticket đi qua những bước nào, mỗi trạng thái nghĩa là gì, ở lại mỗi bước bao nhiêu ngày là bình thường và khi nào dự án đỏ. Agent đề xuất, PM duyệt, lưu thành phiên bản đánh số.",
+      "plain_en": "The PM tells the agent what each ticket status means and how long a stage may take; the agent proposes, the PM approves, and it is saved as a numbered version.",
+      "jobs": [
+        "nói cho công cụ biết trạng thái Backlog của nhóm nghĩa là gì (dev xong, đã lên STG, sẵn sàng lên PROD)",
+        "đặt số ngày bình thường ở mỗi bước và ngưỡng xanh, vàng, đỏ theo phần trăm",
+        "xem lại và so sánh các phiên bản quy trình đã lưu"
+      ],
+      "audience": [
+        "project-manager"
+      ],
+      "status": "draft",
+      "requires": []
+    },
+    {
+      "id": "util-doc-code-sync",
+      "name": "Viết và kiểm tài liệu từ code",
+      "plain": "Một kỹ năng viết và kiểm tra tài liệu tính năng dựa trên code đã thực sự đọc, trong bất kỳ kho nào: khảo sát cả kho, viết một tài liệu, hoặc soát tài liệu đã cũ chưa.",
+      "plain_en": "A skill that writes and checks feature documents from code it has really read, in any repository: survey the whole repository, write one document, or check whether an old one has drifted.",
+      "jobs": [
+        "lập tài liệu cho một kho gần như chưa có tài liệu",
+        "viết tài liệu cho một tính năng từ code thật",
+        "kiểm tra tài liệu có lệch so với code không"
+      ],
+      "audience": [
+        "developer",
+        "writer",
+        "project-manager"
+      ],
+      "status": "draft",
+      "requires": [],
+      "skills": [
+        "util-doc-code-sync"
       ]
     }
   ]
