@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.7.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.6.0...v0.7.0) (2026-12-23)
+
+
+### Features
+
+* **brain:** PM preset carries the code-to-doc and decision skills ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **engine:** one command gives a project manager the skills, tools and progress log ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **engine:** one command sets a project manager up with the skills, tools and progress log ([1d285f7](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/1d285f7c4c8ca8f91eace2b4d1eed9898ec1ebb2))
+* **machine:** mg machine — một lệnh kiểm và sửa cho mọi thiết bị; derived/work/ bỏ qua toàn kho; sửa hook refresh đầu phiên ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** a planned release date is not a delay, and the shared Backlog server is read-only ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** announce the groups of tickets that will turn late on the same day, for any project ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** compare the vault with the whole list of open tickets after each sync ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** health.minLive, small projects are never red from the percentage alone ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** old tickets nobody started no longer water down the health, and are counted apart ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** page the flagged tickets of a project, drop generic options, skill gaps ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** pm_ticket reads the history of one ticket, Backlog or GitHub issue ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** preset project-manager — digest, release, agent tools, business-doc standard ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** read, count and list the tickets that waited so long that health leaves them out ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** refresh reads the late tickets from Backlog and writes what the log missed ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** workflow declared by the PM, stage limits and percentage health ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **progress:** several folders per project, and the live projects first in the start summary ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **progress:** the omp question at the end of a turn reaches only a session that changed something ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+
+
+### Bug Fixes
+
+* **pm:** pm_ticket answers carry no command hint; skill reads deciding tickets live ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** propose says what the health would become, attention paging, skill matches the tools ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **pm:** the business document check takes out comments until none is left ([91f1c7e](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/91f1c7efe7a45d88d79fae99eea51273b5a055bd))
+* **progress:** a progress line covers its own minute, so a recorded change is not asked for again ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **timeline:** bulk updates name their tickets again; status read live as fallback; sync --rescan ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+
 ## [0.6.0](https://github.com/HiepLeHoaiNghia/MemoryGrid/compare/v0.5.0...v0.6.0) (2026-12-19)
 
 
