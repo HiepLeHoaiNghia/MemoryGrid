@@ -26,7 +26,7 @@ jobs:
       # The Release PR, the tag and the release are made by a GitHub App (repository secrets RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY), not by the job token. A pull request opened with the job token starts no workflow, so the checks that main requires would never report on it and it could not be merged without bypassing the rule.
       # actions/create-github-app-token v3.4.0, pinned by commit; the token it makes lives for the job and is revoked at its end.
       - id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
         with:
           client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
