@@ -110,7 +110,9 @@ export function verifyBusinessDoc(text, { root, project = null } = {}) {
   const warnings = [];
   const err = (rule, message) => errors.push({ rule, message });
   const { fm, rest: withComments } = frontmatter(String(text ?? ''));
-  const rest = withComments.replace(/<!--[\s\S]*?-->/g, ''); // the template's own guidance comment is not content, and must not count as an unfilled placeholder
+  // plan-exempt — one-line fix of a CodeQL alert. The template's own guidance comment is not content, and must not count as an unfilled placeholder; until none is left, because taking one out can put another together.
+  let rest = withComments;
+  for (let before = null; before !== rest;) { before = rest; rest = rest.replace(/<!--[\s\S]*?-->/g, ''); }
   if (!fm) {
     err('frontmatter', 'no frontmatter block (---) at the top');
     return { ok: false, errors, warnings };

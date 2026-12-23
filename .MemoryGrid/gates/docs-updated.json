@@ -1,0 +1,10 @@
+{
+  "ticket": "public promotion of develop to main, sync 81d77b7604f5",
+  "updated": [
+    "README.md",
+    "docs/readme/README.vi.md",
+    "docs/reference.md",
+    "docs/progress-log.md"
+  ],
+  "note": "The documents are part of the synced diff. Each source change went through its own pull request in the source repository. Written 2026-12-23 by the agent that ran the sync."
+}
