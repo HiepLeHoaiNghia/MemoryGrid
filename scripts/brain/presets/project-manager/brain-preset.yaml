@@ -1,0 +1,13 @@
+# plan: plans/261219-pm-preset/plan.md (Phase 5): the preset of a project manager who runs several projects. Nothing in it names a project, a company or a
+# workflow: projects and status names are declared by the person who uses it. What is specific to one team lives in a preset of that team that extends this one.
+id: project-manager
+name: Quản lý nhiều dự án (PM)
+# plan-exempt — two features added to this preset, plans/261223-pm-preset-skills/plan.md
+description: Tổng quan danh mục dự án, đợt release, tự cập nhật theo ticket, trợ lý cân nhắc phương án, chuẩn tài liệu nghiệp vụ, đọc code ra tài liệu và ghi nhận quyết định. Dự án và trạng thái do người dùng khai báo.
+features:
+  - pm-portfolio-digest
+  - pm-auto-refresh
+  - pm-advisor
+  - pm-business-doc-standard
+  - pm-workflow
+  - util-doc-code-sync

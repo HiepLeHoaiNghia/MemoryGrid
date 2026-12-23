@@ -44,9 +44,10 @@ Requires **Node.js 22.16 or newer** on macOS or Linux (Windows is untested). The
 ```bash
 npm install -g memorygrid
 memorygrid setup            # shows what it would do
-memorygrid setup --apply    # makes ~/memorygrid-notes, connects the memory server to Claude Code and adds two hooks, for the agents whose command is on your PATH
+memorygrid setup --apply    # makes ~/memorygrid-notes, connects the memory server to Claude Code, adds three hooks and links the skills, for the agents whose command is on your PATH
 ```
 
+Options: `--agent-write` lets your agent record notes and progress lines (else it only previews), `--preset project-manager` adds the skills and tools of a person who runs projects, `--light` suits a small laptop or quota (a short tool list, no usage log).
 Then ask your agent to search your notes. Measured in a clean `node:22.16.0-slim` container (no git, no pnpm): the install took 1.17 s and the first search 0.07 s. Search by words works at once; search by meaning is optional and `memorygrid memory vectors` walks you through it. No notes yet? `memorygrid memory sample --use` writes a made-up bakery vault to try it on. Each host, a shared service for a large vault, and working on the code from a clone: [Install in detail](docs/reference.md#install-in-detail).
 
 ### Upgrade
@@ -56,14 +57,14 @@ npm ls -g memorygrid                 # the version you have
 npm install -g memorygrid@latest
 ```
 
-The connection and the two hooks hold the path of the installed folder, which npm replaces in place, so they keep working. If you changed Node version since `setup` (for example with nvm), they still point at the copy installed under the old Node: run `memorygrid setup --remove --apply`, then `memorygrid setup --apply`. Your notes and the index are not touched. What changed in each version: the [releases](https://github.com/HiepLeHoaiNghia/MemoryGrid/releases).
+The connection, the hooks and the skill links hold the path of the installed folder, which npm replaces in place, so they keep working. If you changed Node version since `setup` (for example with nvm), they still point at the copy installed under the old Node: run `memorygrid setup --remove --apply`, then `memorygrid setup --apply`. Your notes and the index are not touched. What changed in each version: the [releases](https://github.com/HiepLeHoaiNghia/MemoryGrid/releases).
 
 The desktop app does not update itself yet; it has a **Check for updates** button, and the steps to upgrade are in [the desktop app section](docs/reference.md#the-desktop-app).
 
 ### Uninstall
 
 ```bash
-memorygrid setup --remove --apply    # takes out the hooks and the connection; never touches your notes
+memorygrid setup --remove --apply    # takes out the hooks, the skill links and the connection; never touches your notes
 npm uninstall -g memorygrid
 ```
 

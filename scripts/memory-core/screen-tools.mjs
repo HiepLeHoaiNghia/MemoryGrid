@@ -330,7 +330,7 @@ function runMg(argv, { mgPath, env, cwd, timeoutMs, maxBytes, nodePath }) {
     child.stdout.on('data', (d) => { out += d; if (out.length > maxBytes) { child.kill('SIGKILL'); finish({ error: `mg printed more than ${maxBytes} bytes` }); } });
     child.stderr.on('data', (d) => { if (err.length < 4000) err += d; });
     child.on('error', (e) => finish({ error: String(e.message) }));
-    child.on('close', (code) => finish(code === 0 ? { out } : { error: (err.split('\n').filter((l) => l.trim() && !/ExperimentalWarning|--trace-warnings/.test(l))[0] ?? `mg exited with ${code}`).slice(0, 400) }));
+    child.on('close', (code) => finish(code === 0 ? { out } : { out, error: (err.split('\n').filter((l) => l.trim() && !/ExperimentalWarning|--trace-warnings/.test(l))[0] ?? `mg exited with ${code}`).slice(0, 400) }));
   });
 }
 
@@ -385,15 +385,31 @@ function writeEntry(name, value) {
   }
 }
 
-/** `handle` of a server, plus the screen tools: they appear in `tools/list` and `tools/call` answers them. Every other message goes through unchanged. */
-export const withScreens = (handleFn, opts = {}) => async (backend, msg) => {
+// plan-exempt — plans/261223-public-pm-ready/plan.md (Phase 4): the short list, for a small machine or a small quota. What is left out still runs as a command (`mg ...`).
+export const LIGHT_TOOLS = new Set(['memory_search', 'memory_get', 'memory_capture', 'memory_kg_add', 'memory_kg_query', 'mg_progress', 'mg_progress_add']);
+
+/** Runs `mg <argv>` for a tool set that lives elsewhere (scripts/pm/mcp-tools.mjs): resolves with { stdout }, rejects with the error line and with what was printed (a check that finds problems prints them and exits 1). A refresh of tickets can take minutes. */
+export async function runMgCommand(argv, { env = process.env, cwd = process.cwd(), timeoutMs = 900_000, mgPath = MG_PATH } = {}) {
+  const r = await runMg(argv, { mgPath, env, cwd, timeoutMs, maxBytes: 64 * MAX_OUTPUT_BYTES, nodePath: process.execPath });
+  if (r.error) throw Object.assign(new Error(r.error), { stdout: r.out ?? '' });
+  return { stdout: r.out };
+}
+
+/**
+ * `handle` of a server, plus the screen tools: they appear in `tools/list` and `tools/call` answers them. Every other message goes through unchanged.
+ * `light` lists only LIGHT_TOOLS. `more` is a further tool set, { defs, has(name), call(name, args) }, listed whole in both cases.
+ */
+export const withScreens = (handleFn, { light = false, more = null, ...opts } = {}) => async (backend, msg) => {
   if (msg?.id !== undefined && msg.method === 'tools/list') {
     const base = await handleFn(backend, msg);
-    if (base?.result?.tools) return { ...base, result: { ...base.result, tools: [...base.result.tools, ...SCREEN_TOOL_DEFS] } };
-    return base;
+    if (!base?.result?.tools) return base;
+    const all = [...base.result.tools, ...SCREEN_TOOL_DEFS];
+    return { ...base, result: { ...base.result, tools: [...(light ? all.filter((t) => LIGHT_TOOLS.has(t.name)) : all), ...(more?.defs ?? [])] } };
   }
-  if (msg?.id !== undefined && msg.method === 'tools/call' && SCREEN_TOOL_NAMES.has(msg.params?.name)) {
-    return { jsonrpc: '2.0', id: msg.id, result: await callScreenTool(msg.params.name, msg.params.arguments ?? {}, opts) };
+  if (msg?.id !== undefined && msg.method === 'tools/call') {
+    const { name, arguments: args = {} } = msg.params ?? {};
+    if (more?.has(name)) return { jsonrpc: '2.0', id: msg.id, result: await more.call(name, args) };
+    if (SCREEN_TOOL_NAMES.has(name)) return { jsonrpc: '2.0', id: msg.id, result: await callScreenTool(name, args, opts) };
   }
   return handleFn(backend, msg);
 };

@@ -153,7 +153,7 @@ test('T173: watch names a folder; list, show and brief then say that files chang
     fs.writeFileSync(path.join(dir, 'act1.txt'), 'x\n');
     fs.writeFileSync(path.join(dir, 'act2.txt'), 'x\n');
     f.run(['add', 'phim', 'note', 'started'], extra);
-    for (const n of ['act1.txt', 'act2.txt']) fs.utimesSync(path.join(dir, n), new Date(), new Date(Date.now() + 5000));
+    for (const n of ['act1.txt', 'act2.txt']) fs.utimesSync(path.join(dir, n), new Date(), new Date(Date.now() + 90_000)); // past the minute of the line, which counts as recorded
     assert.equal(fs.existsSync(path.join(dir, '.git')), false, 'a folder with no git');
     assert.match(f.run(['watch', 'phim', dir], extra).stdout, /watching .*kich-ban for phim/);
     const listed = f.json(['list'], extra).projects[0];
@@ -426,5 +426,20 @@ test('T302 g: writing to a vault refuses a name that looks like a project of ANO
     assert.equal(fs.existsSync(path.join(b, 'progress')), false, 'the refusal wrote nothing in the vault');
     assert.equal(f.run(['add', 'trip-planner', 'note', 'on purpose', '--root', b, '--new']).status, 0, '--new says it is a different project');
     assert.equal(f.run(['add', 'phim', 'note', 'an unrelated name', '--root', b]).status, 0, 'an unrelated name is not stopped');
+  } finally { done(f); }
+});
+
+test('watch --remove in a vault that does not hold the folder is refused and names the vault that does', () => {
+  const f = fixture();
+  try {
+    const [a, b, work] = ['a', 'b', 'game'].map((n) => path.join(f.root, n));
+    for (const d of [a, b, work]) fs.mkdirSync(d);
+    f.vaults(`vaults:\n  - name: one\n    path: ${a}\n    mode: read-write\n  - name: two\n    path: ${b}\n    mode: read-write\n`);
+    assert.equal(f.run(['watch', 'game', work, '--root', a]).status, 0);
+    const wrong = f.run(['watch', 'game', '--remove', '--root', b]);
+    assert.notEqual(wrong.status, 0, 'nothing was removed, so it is not a success');
+    assert.match(wrong.stderr, /"one"/);
+    assert.match(f.run(['watch', 'game', '--remove', '--root', a]).stdout, /not watched any more/);
+    assert.match(f.run(['watch', 'game', '--remove', '--root', b]).stdout, /was not watched/, 'watched nowhere: an answer, not an error');
   } finally { done(f); }
 });

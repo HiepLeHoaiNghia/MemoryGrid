@@ -1,8 +1,9 @@
 // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 12, threshold T16; Phase 11b, threshold T17). living-docs-exempt — see the plan.
 //
-// `mg memory hook add|remove|status <host> [--kind=recall|usage]`: put one of two hooks into an agent host, and take it out again.
+// `mg memory hook add|remove|status <host> [--kind=recall|usage|progress]`: put one of three hooks into an agent host, and take it out again.
 //   recall (default)  recall-hook.mjs: before each prompt, remind the agent of notes that share the words of the question.
 //   usage             usage-hook.mjs: append one line to the skill usage log whenever the agent uses a skill (see skill-usage.mjs for what is written and what counts).
+//   progress          progress-hook.mjs: a new session starts with the progress brief, and a turn that ends with unrecorded changes is asked once for a line (plans/261223-public-pm-ready/plan.md, Phase 1).
 // Per host:
 //   claude-code  handlers under `hooks.<Event>` in settings.json (code.claude.com/docs/en/hooks: a command hook gets the event JSON on stdin; on UserPromptSubmit its plain stdout
 //                is added to the context; the handler's `timeout` is in seconds and a hook that reaches it is cancelled, its output discarded, the work goes on; read 2026-12-04).
@@ -22,7 +23,7 @@ export const HOST_NAMES = ['claude-code', 'omp'];
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HANDLER_TIMEOUT_SECONDS = 5;
 
-/** The two hooks: what runs, how to recognise it in a settings file, where each host keeps it. */
+/** The hooks: what runs, how to recognise it in a settings file, where each host keeps it. */
 const KINDS = {
   recall: {
     script: 'recall-hook.mjs',
@@ -42,8 +43,19 @@ const KINDS = {
     ompMark: 'mg memory hook add omp --kind=usage',
     ompRemove: 'mg memory hook remove omp --kind=usage',
   },
+  progress: {
+    script: 'progress-hook.mjs',
+    marker: 'memory-core/progress-hook.mjs',
+    stateKey: (host) => `${host}-progress`,
+    claude: [{ event: 'SessionStart', matcher: 'startup|clear' }, { event: 'Stop' }],
+    ompFile: 'memorygrid-progress.js',
+    ompMark: 'mg memory hook add omp --kind=progress',
+    ompRemove: 'mg memory hook remove omp --kind=progress',
+  },
 };
 export const KIND_NAMES = Object.keys(KINDS);
+const LABELS = { recall: 'recall hook', usage: 'skill usage log hook', progress: 'progress log hook' };
+export const hookLabel = (kindName) => LABELS[kindName];
 export const HOOK_SCRIPT = path.join(HERE, KINDS.recall.script);
 export const USAGE_SCRIPT = path.join(HERE, KINDS.usage.script);
 
@@ -156,7 +168,7 @@ function claudePlan({ kind, action, file, buf, nodePath, hookPath, state }) {
   // remove
   if (found.length === 0) return { installed: false, text, next: text, changed: false, note: 'not installed: nothing to remove' };
   const current = buf === null ? null : sha(buf);
-  if (state && state.file === file && state.wrote_sha256 === current) {
+  if (state && state.file === file && state.wrote_sha256 === current && !state.edited) {
     // Nobody changed the file since add: put back exactly what was there.
     return { installed: true, text, next: state.original === null ? null : fs.readFileSync(state.backup, 'utf8'), changed: true, restore: true };
   }
@@ -225,8 +237,68 @@ export default function (pi) {
 `;
 }
 
-function ompPlan({ kind, action, file, buf, nodePath, hookPath, state }) {
-  const wanted = kind === KINDS.usage ? ompUsageModule(hookPath) : ompModule(nodePath, hookPath);
+/** The omp module of the progress kind: the brief before the first prompt of the process, and one question when the main session is about to stop. The decisions are progress-hook.mjs's, the same as for Claude Code. */
+export function ompProgressModule(nodePath, hookPath) {
+  return `// Written by "${KINDS.progress.ompMark}" (MemoryGrid). Remove it with "${KINDS.progress.ompRemove}".
+// Before the first prompt it hands the agent your progress brief; when the session is about to stop with files changed and no new line, it asks once for a line.
+// It calls no model, and never delays or fails a session: any error, or no answer within a few seconds, means nothing is said.
+import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+
+const NODE = ${JSON.stringify(nodePath)};
+const SCRIPT = ${JSON.stringify(hookPath)};
+const WAIT_MS = 3500;
+const SESSION = randomUUID();
+let briefed = false;
+
+const ask = (payload) => new Promise((resolve) => {
+  const child = execFile(NODE, [SCRIPT], { timeout: WAIT_MS, windowsHide: true }, (error, stdout) => resolve(error ? '' : String(stdout).trim()));
+  child.stdin.on('error', () => resolve(''));
+  child.stdin.end(JSON.stringify({ session_id: SESSION, ...payload }));
+});
+const isSub = (ctx) => ctx?.agent?.kind === 'sub';
+
+export default function (pi) {
+  pi.on('before_agent_start', async (event, ctx) => {
+    try {
+      if (briefed || isSub(ctx) || event?.reason === 'revive') return;
+      briefed = true;
+      const text = await ask({ hook_event_name: 'SessionStart', source: 'startup', cwd: ctx?.cwd ?? process.cwd() });
+      if (text) return { message: { customType: 'memorygrid-progress', content: text, display: true } };
+    } catch {
+      return;
+    }
+  });
+  pi.on('session_stop', async (_event, ctx) => {
+    try {
+      if (isSub(ctx) || !pi.getActiveTools().some((name) => /mg_progress_add$/.test(name))) return;
+      const answer = await ask({ hook_event_name: 'Stop', cwd: ctx?.cwd ?? process.cwd() });
+      if (answer) return { continue: true, additionalContext: JSON.parse(answer).reason };
+    } catch {
+      return;
+    }
+  });
+}
+`;
+}
+
+const OMP_MODULE = {
+  recall: ompModule,
+  usage: (_nodePath, hookPath) => ompUsageModule(hookPath),
+  progress: ompProgressModule,
+};
+
+/** Why the progress hook must not be added: a MemoryGrid checkout already installed its own, and two of them would say everything twice. Null when nothing covers it. */
+function coveredBy({ host, kindName, buf, agentDir, env, home }) {
+  if (kindName !== 'progress') return null;
+  if (host === 'claude-code') return /work-hook\.mjs[^\n]*--brief/.test(buf?.toString('utf8') ?? '') ? 'the hook of a MemoryGrid checkout (work-hook.mjs --brief) already gives the progress brief: nothing to add' : null;
+  const agent = agentDir || env.PI_CODING_AGENT_DIR || path.join(home, '.omp', 'agent');
+  const theirs = [path.join(home, '.omp', 'extensions'), path.join(agent, 'extensions')].map((d) => path.join(d, 'memorygrid-progress-nudge.ts')).find((f) => fs.existsSync(f));
+  return theirs ? `the extension of a MemoryGrid checkout (${theirs}) already does this: nothing to add` : null;
+}
+
+function ompPlan({ kind, kindName, action, file, buf, nodePath, hookPath, state }) {
+  const wanted = OMP_MODULE[kindName](nodePath, hookPath);
   const text = buf === null ? null : buf.toString('utf8');
   const isOurs = text !== null && text.includes(`Written by "${kind.ompMark}"`);
   if (action === 'status') return { installed: isOurs, command: isOurs ? 'a hook module in omp\'s hooks/pre folder' : null, text, next: text, changed: false };
@@ -249,14 +321,16 @@ function ompPlan({ kind, action, file, buf, nodePath, hookPath, state }) {
 export function runHook({ host, action, kind: kindName = 'recall', apply = false, env = process.env, home = os.homedir(), nodePath = process.execPath, hookPath, settings, agentDir }) {
   if (!HOST_NAMES.includes(host)) throw new Error(`the hooks are for ${HOST_NAMES.join(' and ')}, not "${host}"`);
   if (!Object.hasOwn(KINDS, kindName)) throw new Error(`--kind must be one of: ${KIND_NAMES.join(', ')}`);
-  if (!['add', 'remove', 'status'].includes(action)) throw new Error('usage: mg memory hook add|remove|status <host> [--kind=recall|usage] [--apply]');
+  if (!['add', 'remove', 'status'].includes(action)) throw new Error(`usage: mg memory hook add|remove|status <host> [--kind=${KIND_NAMES.join('|')}] [--apply]`);
   const kind = KINDS[kindName];
   const script = hookPath ?? path.join(HERE, kind.script);
   const key = kind.stateKey(host);
   const file = host === 'claude-code' ? claudeFile({ settings, env, home }) : ompFile({ kind, agentDir, env, home });
   const buf = read(file);
   const state = loadState(key, env, home);
-  const plan = (host === 'claude-code' ? claudePlan : ompPlan)({ kind, action, file, buf, nodePath, hookPath: script, state });
+  const covered = action === 'add' ? coveredBy({ host, kindName, buf, agentDir, env, home }) : null;
+  const now = buf?.toString('utf8') ?? null;
+  const plan = covered ? { installed: true, text: now, next: now, changed: false, note: covered } : (host === 'claude-code' ? claudePlan : ompPlan)({ kind, kindName, action, file, buf, nodePath, hookPath: script, state });
   const notes = [];
   if (plan.note) notes.push(plan.note);
   const scriptThere = fs.existsSync(script);
@@ -274,7 +348,8 @@ export function runHook({ host, action, kind: kindName = 'recall', apply = false
     }
     fs.mkdirSync(path.dirname(file), { recursive: true });
     write(file, plan.next, buf === null ? 0o644 : fs.statSync(file).mode & 0o777);
-    const keepBackup = updating ? { backup: state.backup, original: state.original } : { backup: result.backup, original: buf === null ? null : sha(buf) };
+    // The person changed the file between the first add and this update: the copy no longer holds what is theirs, so `remove` must take out only this hook and never put the copy back.
+    const keepBackup = updating ? { backup: state.backup, original: state.original, edited: Boolean(state.edited) || state.wrote_sha256 !== (buf === null ? null : sha(buf)) } : { backup: result.backup, original: buf === null ? null : sha(buf) };
     fs.mkdirSync(stateDir(env, home), { recursive: true });
     fs.writeFileSync(stateFile(key, env, home), `${JSON.stringify({ file, ...keepBackup, wrote_sha256: sha(Buffer.from(plan.next)), installed_at: new Date().toISOString() }, null, 2)}\n`, { mode: 0o600 });
   } else {
@@ -294,7 +369,7 @@ function write(file, text, mode) {
 
 /** The result as a person reads it. */
 export function hookLines(r) {
-  const what = r.kind === 'usage' ? 'skill usage log hook' : 'recall hook';
+  const what = hookLabel(r.kind);
   const head = r.action === 'status'
     ? `${r.host}: the ${what} is ${r.installed ? 'installed' : 'not installed'} (${r.file}${r.exists ? '' : ', which does not exist yet'})`
     : r.changed

@@ -52,21 +52,22 @@ test('a preview changes nothing and says what --apply would do', () => {
     assert.match(r.stdout, /would connect the memory server to Claude Code/);
     assert.match(r.stdout, /would add the recall hook of claude-code/);
     assert.match(r.stdout, /would add the skill usage log hook of claude-code/);
-    assert.match(r.stdout, /preview: nothing was changed\. Add --apply to do the 4 step\(s\) marked "would"\./);
+    assert.match(r.stdout, /would add the progress log hook of claude-code/);
+    assert.match(r.stdout, /preview: nothing was changed\. Add --apply to do the 5 step\(s\) marked "would"\./);
   } finally { w.clean(); }
 });
 
-test('--apply makes the notes folder, connects the server, adds both hooks; a second run changes nothing', () => {
+test('--apply makes the notes folder, connects the server, adds the hooks; a second run changes nothing', () => {
   const w = world();
   try {
     const r = w.run([...common(w), '--apply']);
     assert.equal(r.status, 0, r.stderr);
     assert.ok(fs.existsSync(path.join(w.home, '.config', 'memorygrid', 'vaults.yaml')), 'the vaults file');
     assert.ok(fs.existsSync(w.vault), 'the notes folder');
-    assert.ok(hasHooks(w.settings), 'both hooks are in the settings file');
+    assert.ok(hasHooks(w.settings), 'the hooks are in the settings file');
     const add = w.calls().find((c) => c.startsWith('mcp add'));
-    assert.match(add, /^mcp add --transport stdio mg-memory -- .+node.* .+serve\.mjs$/);
-    assert.match(r.stdout, /4 step\(s\) done\./);
+    assert.match(add, /^mcp add --scope user --transport stdio mg-memory -- .+node.* .+serve\.mjs$/);
+    assert.match(r.stdout, /5 step\(s\) done\./);
     const state = [sha(w.settings), sha(path.join(w.home, '.config', 'memorygrid', 'vaults.yaml')), w.calls().length];
     const again = w.run([...common(w), '--apply']);
     assert.equal(again.status, 0, again.stderr);
@@ -110,7 +111,7 @@ test('a vaults file that exists is kept and --vault is said not to have been use
     assert.equal(sha(path.join(w.home, '.config', 'memorygrid', 'vaults.yaml')), before);
     assert.equal(fs.existsSync(w.vault), false);
     assert.match(r.stdout, /notes folder: already set .*; --vault .* was not used, because a vaults file exists/);
-    assert.match(r.stdout, /3 step\(s\) done\./);
+    assert.match(r.stdout, /4 step\(s\) done\./);
   } finally { w.clean(); }
 });
 
@@ -149,7 +150,7 @@ test('omp: the hooks are added in its folder and the line to type inside omp is 
     const args = ['--host=omp', `--vault=${w.vault}`, `--agent-dir=${w.agent}`];
     const r = w.run([...args, '--apply']);
     assert.equal(r.status, 0, r.stderr);
-    assert.deepEqual(fs.readdirSync(path.join(w.agent, 'hooks', 'pre')).sort(), ['memorygrid-recall.js', 'memorygrid-skill-usage.js']);
+    assert.deepEqual(fs.readdirSync(path.join(w.agent, 'hooks', 'pre')).sort(), ['memorygrid-progress.js', 'memorygrid-recall.js', 'memorygrid-skill-usage.js']);
     assert.match(r.stdout, /omp: \/mcp add mg-memory -- .*serve\.mjs {3}<- type this inside omp/);
     assert.equal(w.calls().length, 0, 'claude was not asked anything');
     const off = w.run(['--remove', '--apply', '--host=omp', `--agent-dir=${w.agent}`]);
@@ -167,11 +168,11 @@ test('hosts: auto is the hosts found on PATH, all is both, a wrong name is refus
     assert.throws(() => chooseHosts('cursor', {}), /--host must be one of: claude-code, omp, all, auto \(not "cursor"\)/);
     assert.equal(onPath('claude', w.env()), true);
     assert.equal(onPath('claude', { PATH: '/nonexistent' }), false);
-    assert.match(w.run(['--remove', '--vault=/x', '--host=claude-code']).stderr, /--vault belongs to the first run, not to --remove/);
+    assert.match(w.run(['--remove', '--vault=/x', '--host=claude-code']).stderr, /belong to the first run, not to --remove/);
     const j = JSON.parse(w.run([...common(w), '--json']).stdout);
     assert.equal(j.apply, false);
     assert.deepEqual(j.hosts, ['claude-code']);
-    assert.equal(j.steps.filter((s) => s.do).length, 4);
+    assert.equal(j.steps.filter((s) => s.do).length, 5);
   } finally { w.clean(); }
 });
 
@@ -183,6 +184,27 @@ test('the real Claude Code settings file is never touched by these runs', () => 
     w.run([...common(w), '--apply']);
     w.run(['--remove', '--apply', '--host=claude-code', `--settings=${w.settings}`]);
     assert.equal(sha(real), before);
+  } finally { w.clean(); }
+});
+
+// plan-exempt — plans/261223-public-pm-ready/plan.md (Phase 4)
+test('--light connects with the short tool list and leaves the usage log out; --agent-write turns the switch on only with --apply', () => {
+  const w = world();
+  try {
+    w.run([...common(w), '--apply']);
+    assert.ok(fs.readFileSync(w.settings, 'utf8').includes('usage-hook.mjs'), 'a normal setup first');
+    fs.rmSync(w.state); // not connected any more, so the second run connects again; the hooks of the first run are still there
+    fs.rmSync(w.log);
+    const flag = path.join(w.home, '.config', 'memorygrid', 'agent-write');
+    const args = [...common(w), '--light', '--agent-write'];
+    w.run(args);
+    assert.equal(fs.existsSync(flag), false, 'a preview does not let agents write');
+    const r = w.run([...args, '--apply']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(w.calls().find((c) => c.startsWith('mcp add')), /serve\.mjs --tools light$/);
+    assert.ok(!fs.readFileSync(w.settings, 'utf8').includes('usage-hook.mjs'));
+    assert.ok(fs.readFileSync(w.settings, 'utf8').includes('progress-hook.mjs'));
+    assert.equal(fs.readFileSync(flag, 'utf8').trim(), 'on');
   } finally { w.clean(); }
 });
 

@@ -45,20 +45,20 @@ export const shellQuote = (arg) => (/^[A-Za-z0-9_\/.:=@%+,-]+$/.test(arg) ? arg 
  * @param {{ host: string, transport?: 'stdio' | 'http', url?: string, showToken?: boolean, env?: object, home?: string, nodePath?: string, nodeVersion?: string, serverPath?: string }} opts
  * @returns {{ host: string, transport: string, verified: boolean, source: string, lines: string[], apply: {cmd: string, args: string[]} | null, warnings: string[] }}
  */
-export function connectPlan({ host, transport = 'stdio', url, showToken = false, env = process.env, home, nodePath = process.execPath, nodeVersion = process.versions.node, serverPath = SERVER_PATH } = {}) {
+export function connectPlan({ host, transport = 'stdio', url, showToken = false, light = false, env = process.env, home, nodePath = process.execPath, nodeVersion = process.versions.node, serverPath = SERVER_PATH } = {}) {
   const info = HOSTS[host];
   if (!info) throw new Error(`unknown host "${host}". Known: ${Object.keys(HOSTS).join(', ')}`);
   if (!['stdio', 'http'].includes(transport)) throw new Error(`transport must be stdio or http, got "${transport}"`);
-  return transport === 'http' ? httpPlan({ host, info, url, showToken, env, home }) : stdioPlan({ host, info, env, nodePath, nodeVersion, serverPath });
+  return transport === 'http' ? httpPlan({ host, info, url, showToken, env, home }) : stdioPlan({ host, info, env, nodePath, nodeVersion, serverPath, light });
 }
 
-function stdioPlan({ host, info, env, nodePath, nodeVersion, serverPath }) {
+function stdioPlan({ host, info, env, nodePath, nodeVersion, serverPath, light }) {
   const warnings = [];
   if (nodeTooOld(nodeVersion)) warnings.push(`this Node is ${nodeVersion}; the engine needs ${MIN_NODE_TEXT} or newer (older builds have no node:sqlite, or no FTS5 in it). The host will start the server with the Node written below: install a newer Node first.`);
   // Without a vaults file or MG_MEMORY_VAULT the server treats the folder the host starts it in as the vault, and a host starts it in the project, not in the notes.
   if (!env.MG_MEMORY_VAULT && !fs.existsSync(configFile(env))) warnings.push(`no vaults file (${configFile(env)}) and no MG_MEMORY_VAULT: the server would treat the folder your agent is started in as your notes. Run \`mg memory init --into <your notes folder>\` first.`);
   const lines = [`Connect ${info.title} to the memory server (it starts one per session; no port, no token)`];
-  const command = [nodePath, serverPath];
+  const command = [nodePath, serverPath, ...(light ? ['--tools', 'light'] : [])]; // plan-exempt — plans/261223-public-pm-ready/plan.md (Phase 4)
   if (host === 'claude-code') {
     lines.push('', `claude mcp add --transport stdio ${SERVER_NAME} -- ${command.map(shellQuote).join(' ')}`, '', 'Add `--scope user` (before the name) to have it in every project, not just this one.');
     return { host, transport: 'stdio', verified: true, source: info.source, lines, apply: { cmd: 'claude', args: ['mcp', 'add', '--transport', 'stdio', SERVER_NAME, '--', ...command] }, warnings };
@@ -67,7 +67,7 @@ function stdioPlan({ host, info, env, nodePath, nodeVersion, serverPath }) {
     lines.push('', 'Inside omp, type:', '', `/mcp add ${SERVER_NAME} -- ${command.map(shellQuote).join(' ')}`);
     return { host, transport: 'stdio', verified: true, source: info.source, lines, apply: null, warnings };
   }
-  const block = { mcpServers: { [SERVER_NAME]: { command: nodePath, args: [serverPath] } } };
+  const block = { mcpServers: { [SERVER_NAME]: { command: nodePath, args: command.slice(1) } } };
   lines.push('', `Not checked against ${info.title}'s own documentation: the file name and the exact keys may differ. This is the common shape:`, '', JSON.stringify(block, null, 2));
   return { host, transport: 'stdio', verified: false, source: info.source, lines, apply: null, warnings };
 }

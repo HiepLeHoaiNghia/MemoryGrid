@@ -14,6 +14,7 @@
 
 import './quiet-sqlite-warning.mjs'; // plan 261212-engine-oss-launch (Phase 6): first, so it is in place before node:sqlite loads when the server is started directly
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import readline from 'node:readline';
@@ -25,7 +26,7 @@ import { resolveToken } from './auth-token.mjs';
 import { checkBeforeCapture } from './capture-guard.mjs';
 import { isMainModule } from './is-main.mjs';
 import { describeMatches } from './search-match.mjs';
-import { withScreens } from './screen-tools.mjs'; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 49, T137): read-only tools for the screens; memory contract v1 (the eleven tools above) does not change
+import { runMgCommand, withScreens } from './screen-tools.mjs'; // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 49, T137): read-only tools for the screens; memory contract v1 (the eleven tools above) does not change
 import { NOTE_TYPES } from './notes.mjs';
 import { keptSkillNames, buildInstructions } from './instructions.mjs'; // plan-exempt — plans/261218-jit-pointer/plan.md (Phase 1)
 // (the folder the learn-tool skill writes to, `../agent-config/learned-vault.mjs`, is imported in main(): a copy of memory-core alone must still start; plans/261218-jit-pointer/plan.md, Phase 1)
@@ -382,15 +383,34 @@ export function gateWhileBuilding(state, inner) {
 }
 
 export { isMainModule }; // the check itself is in is-main.mjs (see the reason there)
+// plan-exempt — plans/261223-public-pm-ready/plan.md (Phase 3): the project-manager tools are listed only when the person loaded a preset that holds them, so nobody else pays for their descriptions.
+/** { defs, has, call } of the project-manager tools, or null when the preset is not loaded, or this is a copy of memory-core alone. */
+export async function pmToolSet(env = process.env, home = env.HOME || os.homedir()) {
+  try {
+    const [{ loadCatalog }, { readState }, { resolveBrain }, { PM_TOOLS, callPmTool, isPmTool }] = await Promise.all([import('../brain/catalog.mjs'), import('../brain/state.mjs'), import('../brain/resolver.mjs'), import('../pm/mcp-tools.mjs')]);
+    const state = readState(home);
+    if (state.presets.length + state.features.length === 0) return null;
+    const catalog = loadCatalog({ home, env });
+    const brain = resolveBrain({ features: catalog.features, presets: catalog.presets, loaded: state.presets, enable: state.features });
+    if (!brain.order.includes('pm-advisor')) return null;
+    return { defs: PM_TOOLS, has: isPmTool, call: (name, args) => callPmTool(name, args, { runMg: (argv) => runMgCommand(argv, { env }), env }) };
+  } catch (e) {
+    if (e.code !== 'ERR_MODULE_NOT_FOUND') process.stderr.write(`mg-memory: the project-manager tools are not listed: ${e.message}\n`);
+    return null;
+  }
+}
+
 /** Starts the server on the command line's terms. `serve.mjs` calls it after checking the Node version; running this file directly does the same. */
 export async function main() {
-  const { values: a } = parseArgs({ options: { transport: { type: 'string' }, port: { type: 'string' }, 'reindex-interval': { type: 'string' }, help: { type: 'boolean' } } });
+  const { values: a } = parseArgs({ options: { transport: { type: 'string' }, port: { type: 'string' }, 'reindex-interval': { type: 'string' }, tools: { type: 'string' }, help: { type: 'boolean' } } });
   if (a.help) {
-    console.log('usage: node scripts/memory-core/serve.mjs [--transport stdio|http] [--port 43818] [--reindex-interval 60]\nenvironment: MG_MEMORY_VAULT, MG_MEMORY_EMBED_MODEL, MG_MEMORY_DATA, MG_MEMORY_HTTP_PORT, MG_MEMORY_EXTRA_HOST_PORTS (comma list of extra loopback ports a Host header may name, for an ssh forward), MG_MEMORY_REFRESH_MS (stdio: least time between two index refreshes, default 5000; 0 refreshes before every search), MG_MEMORY_AUTH, MG_MEMORY_TOKEN, MG_MEMORY_TOKEN_FILE (http: the access token)');
+    console.log('usage: node scripts/memory-core/serve.mjs [--transport stdio|http] [--port 43818] [--reindex-interval 60] [--tools all|light]\nenvironment: MG_MEMORY_VAULT, MG_MEMORY_EMBED_MODEL, MG_MEMORY_DATA, MG_MEMORY_HTTP_PORT, MG_MEMORY_EXTRA_HOST_PORTS (comma list of extra loopback ports a Host header may name, for an ssh forward), MG_MEMORY_REFRESH_MS (stdio: least time between two index refreshes, default 5000; 0 refreshes before every search), MG_MEMORY_AUTH, MG_MEMORY_TOKEN, MG_MEMORY_TOKEN_FILE (http: the access token)');
     process.exit(0);
   }
   const transport = a.transport || process.env.MG_MEMORY_TRANSPORT || 'stdio';
   if (!['stdio', 'http'].includes(transport)) { console.error(`unknown transport: ${transport}`); process.exit(2); }
+  const toolList = a.tools ?? 'all';
+  if (!['all', 'light'].includes(toolList)) { console.error(`--tools must be all or light, got "${toolList}"`); process.exit(2); }
   let backend;
   try {
     backend = await openFromEnv(process.env);
@@ -409,6 +429,7 @@ export async function main() {
     const vault = resolveVault ? resolveVault({ env: process.env }) : undefined;
     return keptSkillNames(vault ? path.join(vault, 'skills-learned') : undefined);
   };
+  const screens = withScreens(handle, { notice: UNTRUSTED_NOTICE, light: toolList === 'light', more: await pmToolSet() });
 
   if (transport === 'http') {
     // One shared process for every agent session. It owns the index, so sessions cannot fight over it, and it keeps the
@@ -434,7 +455,7 @@ export async function main() {
       console.error(e.message);
       process.exit(2);
     }
-    const server = createHttpServer({ handle: gateWhileBuilding(state, withScreens(handle, { notice: UNTRUSTED_NOTICE })), backend, info, extraHostPorts, token: auth.token });
+    const server = createHttpServer({ handle: gateWhileBuilding(state, screens), backend, info, extraHostPorts, token: auth.token });
     const rebuild = () => buildIndex(backend, state, (m) => process.stderr.write(`${m}\n`));
     server.listen(port, '127.0.0.1', () => {
       process.stderr.write(`${JSON.stringify({ listening: `http://127.0.0.1:${server.address().port}/mcp` })}\n`);
@@ -446,7 +467,7 @@ export async function main() {
     process.on('SIGINT', stop);
   } else {
     backend.reindex(); // a stdio session is one client, which waits for the answer anyway
-    const run = withFreshness(withScreens(handle, { notice: UNTRUSTED_NOTICE }), createFreshness(backend, { minIntervalMs: Number(process.env.MG_MEMORY_REFRESH_MS ?? 5000) }));
+    const run = withFreshness(screens, createFreshness(backend, { minIntervalMs: Number(process.env.MG_MEMORY_REFRESH_MS ?? 5000) }));
     const rl = readline.createInterface({ input: process.stdin });
     const send = (m) => process.stdout.write(`${JSON.stringify(m)}\n`);
     rl.on('line', async (line) => {
@@ -464,4 +485,5 @@ export async function main() {
   }
 }
 
-if (isMainModule(import.meta.url, process.argv[1])) await main();
+// Not awaited: main() loads modules that import this one, and they would wait for this file to finish while it waits for them.
+if (isMainModule(import.meta.url, process.argv[1])) main();

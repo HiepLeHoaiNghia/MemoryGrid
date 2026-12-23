@@ -33,16 +33,19 @@ function lastEvalOf(feature) {
 
 /**
  * The core features of an engine. An engine has no feature.yaml files (docs/ is not shipped), so its core comes from `scripts/memory-core/engine-features.json`, which `mg features notes --write`
- * writes from the declarations of the repository the engine is built from. Used only when the folder holds no core declaration of its own. Returns { features, problems }.
+ * writes from the declarations of the repository the engine is built from. Used only when the folder holds no core declaration of its own. The same file holds, under `extra`, the features of the
+ * presets the engine ships (plan-exempt — plans/261223-public-pm-ready/plan.md, Phase 3): they are off until the preset is loaded. Returns { features, problems }.
  */
 export function engineCoreFeatures(root) {
   const file = path.join(root, 'scripts', 'memory-core', 'engine-features.json');
   if (!fs.existsSync(file)) return { features: [], problems: [] };
   try {
-    const features = engineFeatures(file).features.map((f) => ({
-      id: f.id, name: f.name, name_en: f.name_en, plain: f.plain, plain_en: f.plain_en, layer: 'core', audience: f.audience ?? [], jobs: f.jobs ?? [], jobs_en: f.jobs_en, requires: f.requires ?? [], // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 52, 52b2)
-      provides: { tools: [], commands: [], hooks: [], skills: [] }, files: [], implementation: 'node', status: f.status ?? 'draft', scope: 'core', dir: null, base: root, file: null, unmanaged: false,
-    }));
+    const list = engineFeatures(file);
+    const declared = (layer, scope) => (f) => ({
+      id: f.id, name: f.name, name_en: f.name_en, plain: f.plain, plain_en: f.plain_en, layer, audience: f.audience ?? [], jobs: f.jobs ?? [], jobs_en: f.jobs_en, requires: f.requires ?? [], // plan-exempt — plans/ms-261204-engine-app/plan.md (Phase 52, 52b2)
+      provides: { tools: [], commands: [], hooks: [], skills: f.skills ?? [] }, files: [], implementation: 'node', status: f.status ?? 'draft', scope, dir: null, base: root, file: null, unmanaged: false,
+    });
+    const features = [...list.features.map(declared('core', 'core')), ...(list.extra ?? []).map(declared('extra', 'preset'))];
     return { features, problems: [] };
   } catch (err) {
     return { features: [], problems: [{ path: file, error: String(err.message) }] };

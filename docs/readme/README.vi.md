@@ -43,8 +43,16 @@ Cần **Node.js 22.16 trở lên** trên macOS hoặc Linux (Windows chưa đư�
 ```bash
 npm install -g memorygrid
 memorygrid setup            # cho xem nó sẽ làm gì
-memorygrid setup --apply    # tạo ~/memorygrid-notes, nối server bộ nhớ vào Claude Code và thêm hai hook, cho các agent có lệnh nằm trong PATH
+memorygrid setup --apply    # tạo ~/memorygrid-notes, nối server bộ nhớ vào Claude Code, thêm ba hook và gắn các skill, cho các agent có lệnh nằm trong PATH
 ```
+
+Thêm vào dòng đó thứ bạn cần:
+
+| Tùy chọn | Thêm gì |
+| --- | --- |
+| `--agent-write` | cho agent ghi ghi chú và dòng tiến độ (không có thì agent chỉ xem trước) |
+| `--preset project-manager` | cho người quản lý dự án: skill và công cụ xem tình hình dự án, đợt release, tài liệu nghiệp vụ đọc từ code hoặc viết theo chuẩn |
+| `--light` | cho máy yếu hoặc quota nhỏ: danh sách công cụ ngắn, không ghi nhật ký dùng skill |
 
 Đo trong một container `node:22.16.0-slim` sạch (không git, không pnpm): cài mất 1,17 giây và lần tìm đầu tiên 0,07 giây. Muốn sửa mã thì clone repo này rồi chạy `pnpm install --frozen-lockfile` và `pnpm run install:mg`. Các bước chi tiết cho từng host nằm trong [README tiếng Anh](../../README.md#install-in-detail).
 

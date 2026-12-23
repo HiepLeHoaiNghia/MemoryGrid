@@ -3,7 +3,7 @@
 // The state is one small file, `<home>/.config/memorygrid/brain.yaml`: the brain presets that are loaded and the single features switched on by id. A change (add or remove presets) is a
 // command in the sense of the Command pattern: it is planned first (nothing is written), applied only on request, and every applied change keeps a snapshot of what it replaced in
 // `<home>/.config/memorygrid/brain-journal/`, so `undo` puts back exactly the bytes that were there. Nothing outside that folder is read or written here.
-// What this does NOT do: install the hooks, skills and commands that a feature names. `notInstalled` says so in every plan.
+// What this does NOT do: install the hooks, skills and commands that a feature names (`mg brain` links the skills, through skill-links.mjs). `notInstalled` says so in every plan.
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';

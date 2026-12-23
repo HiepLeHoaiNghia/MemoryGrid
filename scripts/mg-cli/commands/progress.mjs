@@ -5,7 +5,7 @@
 // mg progress list [--stale-days N] [--vault <name>] [--root <folder>] [--json]
 // mg progress import <plan.md> --project <project> [--root <folder>] [--json]
 // mg progress brief [--stale-days N] [--folder <dir>] [--root <folder>]   (plan-exempt — plans/261209-omp-progress-brief/plan.md, Phase 1, T241: --folder puts the project of that folder first)
-// mg progress sync [--force] [--root <folder>] [--json]
+// mg progress sync [--force] [--push] [--root <folder>] [--json]   (plan-exempt — plans/261223-public-pm-ready/plan.md, Phase 4: --push)
 //
 // One line per update of a long-running project in progress/<project>.md of a vault (scripts/memory-core/progress.mjs). Writing needs no worktree, no commit and no pull request.
 // Where it writes: --root, MG_PROGRESS_ROOT, else the first read-write vault of vaults.yaml, else the install folder when it is a MemoryGrid repository. Where it reads: the same override, else
@@ -14,11 +14,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { readVaultConfig } from '../../memory-core/vault-config.mjs';
-import { addProgress, showProject, listProjects, importPlan, briefText, syncProgress, lookRoots, watchProject, unwatchProject, resolveProject, projectForNewLine, watchedProjects, knownProjects, similarProject, checkProject, nudgeFor, nudgeText, conflictWarning, DEFAULT_PROJECT, DEFAULT_STALE_DAYS, STATUSES } from '../../memory-core/progress.mjs';
+import { addProgress, showProject, listProjects, importPlan, briefText, syncProgress, pushProgress, lookRoots, watchProject, unwatchProject, readWatch, resolveProject, projectForNewLine, watchedProjects, knownProjects, similarProject, checkProject, nudgeFor, nudgeText, conflictWarning, DEFAULT_PROJECT, DEFAULT_STALE_DAYS, STATUSES } from '../../memory-core/progress.mjs';
 import { agentWriteOn } from '../../memory-core/agent-write.mjs'; // plan-exempt — plans/261210-nudge-switch/plan.md (Phase 1, T290): the switch "agents may write"
 import { INSTALL_ROOT, vaultRoot } from '../lib/target-root.mjs';
 
-const OPTIONS = { json: { type: 'boolean' }, root: { type: 'string' }, vault: { type: 'string' }, 'stale-days': { type: 'string' }, metric: { type: 'string', multiple: true }, project: { type: 'string' }, force: { type: 'boolean' }, remove: { type: 'boolean' }, new: { type: 'boolean' }, folder: { type: 'string' } };
+const OPTIONS = { json: { type: 'boolean' }, root: { type: 'string' }, vault: { type: 'string' }, 'stale-days': { type: 'string' }, metric: { type: 'string', multiple: true }, project: { type: 'string' }, force: { type: 'boolean' }, push: { type: 'boolean' }, remove: { type: 'boolean' }, new: { type: 'boolean' }, folder: { type: 'string' } };
 const parse = (rest) => parseArgs({ args: rest, allowPositionals: true, options: OPTIONS });
 
 const staleDaysOf = (raw) => {
@@ -36,9 +36,20 @@ const say = (values, object, lines) => console.log(values.json ? JSON.stringify(
 
 // plan-exempt — plans/261209-progress-auto/plan.md (Phase 1, T173): a watched project can have no line yet, and says how many files changed since the last line
 const changedText = (r) => (r.activity?.changed > 0 ? `\n  ${r.activity.changed}${r.activity.partial ? '+' : ''} file${r.activity.changed === 1 ? '' : 's'} changed since ${r.last ? 'the last line' : 'you began watching'} (newest ${r.activity.newest}): write what they mean with mg progress add` : '');
+const goneText = (r) => (r.activity_note ? `\n  ${r.activity_note}` : '');
 const describeRow = (r) => (r.last
-  ? `${r.project}: ${r.last.status}, last update ${r.last.at} (${r.age_days} day${r.age_days === 1 ? '' : 's'} ago)${r.stale ? `, STALE (no update for more than ${r.stale_days} days)` : ''}\n  ${r.last.text}${r.last.metrics.length ? `  [${r.last.metrics.join(' ')}]` : ''}${changedText(r)}`
-  : `${r.project}: nothing recorded yet${changedText(r)}`);
+  ? `${r.project}: ${r.last.status}, last update ${r.last.at} (${r.age_days} day${r.age_days === 1 ? '' : 's'} ago)${r.stale ? `, STALE (no update for more than ${r.stale_days} days)` : ''}\n  ${r.last.text}${r.last.metrics.length ? `  [${r.last.metrics.join(' ')}]` : ''}${changedText(r)}${goneText(r)}`
+  : `${r.project}: nothing recorded yet${changedText(r)}${goneText(r)}`);
+
+const lastLines = (e) => String(e.stderr || e.message).trim().split('\n').slice(-3).join(' | ');
+const tryPush = (root, opts) => {
+  try {
+    return pushProgress(root, opts);
+  } catch (e) {
+    return { pushed: false, reason: `the push was refused or failed (the lines are saved and committed): ${lastLines(e)}` };
+  }
+};
+const pushText = (p) => (p.pushed ? `pushed ${p.commits} commit(s)` : `not pushed: ${p.reason}`);
 
 /**
  * After a line is added: when the vault asked for it (`progress_commit: hourly`), commit progress/ if an hour has passed. A refusal of the repository's hooks is reported, the line stays.
@@ -51,11 +62,13 @@ function maybeSync(root) {
   const target = real(root);
   const vault = cfg?.vaults.find((v) => real(v.path) === target);
   if (!vault || vault.progressCommit !== 'hourly') return null;
+  let done;
   try {
-    return syncProgress(root);
+    done = syncProgress(root);
   } catch (e) {
-    return { committed: false, reason: `the commit was refused or failed (the line is saved): ${String(e.stderr || e.message).trim().split('\n').slice(-3).join(' | ')}` };
+    return { committed: false, reason: `the commit was refused or failed (the line is saved): ${lastLines(e)}` };
   }
+  return vault.progressPush === 'daily' ? { ...done, push: tryPush(root) } : done;
 }
 
 // plan-exempt — plans/261209-progress-route/plan.md (Phase 1, T191 and T192): `add <status> "<text>"` takes the project from the working folder; `--new` says a name that looks like another really is a different project
@@ -86,7 +99,7 @@ const add = (rest) => {
   const root = writeRootOf(values);
   const r = addProgress(root, { project, status, text, metrics: values.metric ?? [], known: knownProjects([...roots, ...everyVault(), { name: null, root }]), allowNew: Boolean(values.new) }); // plan-exempt — plans/261210-progress-screen/plan.md (Phase 3, T302 g)
   const sync = maybeSync(root);
-  say(values, { ...r, root, ...(from === 'default' ? { from } : {}), ...(sync ? { sync } : {}) }, [`${r.created ? 'started' : 'added to'} ${path.join(root, r.path)}`, r.line, ...(from === 'default' ? [`no project was given and nothing is watched, so this line went to the default project "${DEFAULT_PROJECT}"`] : []), ...(sync ? [sync.committed ? `committed progress/ (${sync.files} file)` : `not committed: ${sync.reason}`] : [])]);
+  say(values, { ...r, root, ...(from === 'default' ? { from } : {}), ...(sync ? { sync } : {}) }, [`${r.created ? 'started' : 'added to'} ${path.join(root, r.path)}`, r.line, ...(from === 'default' ? [`no project was given and nothing is watched, so this line went to the default project "${DEFAULT_PROJECT}"`] : []), ...(sync ? [sync.committed ? `committed progress/ (${sync.files} file)` : `not committed: ${sync.reason}`] : []), ...(sync?.push ? [pushText(sync.push)] : [])]);
 };
 
 const show = (rest) => {
@@ -148,23 +161,30 @@ const brief = (rest) => {
 
 const sync = (rest) => {
   const { values } = parse(rest);
-  const r = syncProgress(writeRootOf(values), { force: Boolean(values.force) });
-  say(values, r, [r.committed ? `committed progress/ (${r.files} file${r.files === 1 ? '' : 's'}); nothing was pushed` : `nothing committed: ${r.reason}`]);
+  const root = writeRootOf(values);
+  const r = syncProgress(root, { force: Boolean(values.force) });
+  const push = values.push ? tryPush(root, { force: true }) : null;
+  say(values, { ...r, ...(push ? { push } : {}) }, [r.committed ? `committed progress/ (${r.files} file${r.files === 1 ? '' : 's'})${push ? '' : '; nothing was pushed'}` : `nothing committed: ${r.reason}`, ...(push ? [pushText(push)] : [])]);
 };
 
 // plan-exempt — plans/261209-progress-auto/plan.md (Phase 1, T170): name the folder a project works in, or stop watching it
+// A project can have several: each call adds one, and --remove takes out the folder given, or all of them when none is given.
 const watch = (rest) => {
   const { values, positionals } = parse(rest);
   const root = writeRootOf(values);
+  const [project, folder] = positionals;
   if (values.remove) {
-    if (positionals.length !== 1) throw new Error('usage: mg progress watch <project> --remove');
-    const r = unwatchProject(root, positionals[0]);
-    say(values, r, [r.removed ? `${r.project} is not watched any more` : `${r.project} was not watched`]);
+    if (positionals.length !== 1 && positionals.length !== 2) throw new Error('usage: mg progress watch <project> [<folder>] --remove');
+    const r = unwatchProject(root, project, { folder });
+    // list and the app show the folders of every vault, so "nothing to remove here" must not read as "not watched any more"
+    const held = everyVault().filter((v) => Object.hasOwn(readWatch(v.root), project)).map((v) => `the vault "${v.name}" (--root "${v.root}")`).join(', ');
+    if (!r.removed && held) throw new Error(`${project} is not watched in ${root}, but in ${held}`);
+    say(values, r, [!r.removed ? `${r.project} was not watched` : r.folders.length ? `${r.project} is still watched in ${r.folders.join(', ')}` : held ? `${r.project} is not watched any more in ${root}, but still in ${held}` : `${r.project} is not watched any more`]);
     return;
   }
-  if (positionals.length !== 2) throw new Error('usage: mg progress watch <project> <folder> [--remove]');
-  const r = watchProject(root, positionals[0], positionals[1]);
-  say(values, r, [`watching ${r.folder} for ${r.project}; mg progress list tells you when files changed with no new line`]);
+  if (positionals.length !== 2) throw new Error('usage: mg progress watch <project> <folder> | watch <project> [<folder>] --remove');
+  const r = watchProject(root, project, folder);
+  say(values, r, [`watching ${r.folders.join(', ')} for ${r.project}; mg progress list tells you when files changed with no new line`]);
 };
 
 const COMMANDS = { add, show, list, import: importCmd, brief, sync, watch, where, nudge };

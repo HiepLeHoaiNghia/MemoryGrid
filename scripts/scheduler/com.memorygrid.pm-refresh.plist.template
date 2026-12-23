@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- plan: plans/261219-pm-preset/plan.md (Phase 2). Installed by nothing on its own: a person who wants a timer on top of the hooks runs
+     scripts/scheduler/install-launchd.sh pm-refresh. Every 30 minutes it asks Backlog for what changed (when reachable) and rebuilds derived/pm/.
+     living-docs-exempt — scheduler template. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.memorygrid.pm-refresh</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__MEMORYGRID_ROOT__/scripts/pm/run-refresh.sh</string>
+    <string>--if-stale</string>
+    <string>25m</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>1800</integer>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>StandardOutPath</key>
+  <string>__LOG_DIR__/pm-refresh.stdout.log</string>
+  <key>StandardErrorPath</key>
+  <string>__LOG_DIR__/pm-refresh.stderr.log</string>
+</dict>
+</plist>

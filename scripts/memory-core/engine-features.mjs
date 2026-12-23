@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'engine-features.json');
 
-/** `{ count, features: [{ id, name, plain, plain_en, requires }] }`; an error that says what is wrong when the file is missing or not what it should be. */
+/** `{ count, features: [{ id, name, plain, plain_en, requires }] }`, and `extra` when the file has it (the features of the presets the engine ships, not counted); an error that says what is wrong when the file is missing or not what it should be. */
 export function engineFeatures(file = FILE) {
   let raw;
   try {
@@ -25,5 +25,5 @@ export function engineFeatures(file = FILE) {
   if (!data || !Array.isArray(data.features) || data.features.some((f) => typeof f?.id !== 'string' || typeof f?.plain_en !== 'string')) {
     throw new Error(`${path.basename(file)} does not hold a list of features with an id and a sentence each`);
   }
-  return { count: data.features.length, features: data.features };
+  return { count: data.features.length, features: data.features, ...(data.extra ? { extra: data.extra } : {}) };
 }
