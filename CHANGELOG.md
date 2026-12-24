@@ -5,10 +5,9 @@
 
 ### Features
 
-* **brain:** PM preset carries the code-to-doc and decision skills ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
+* **brain:** PM preset carries the code-to-doc skill ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
 * **engine:** one command gives a project manager the skills, tools and progress log ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
 * **engine:** one command sets a project manager up with the skills, tools and progress log ([1d285f7](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/1d285f7c4c8ca8f91eace2b4d1eed9898ec1ebb2))
-* **machine:** mg machine — một lệnh kiểm và sửa cho mọi thiết bị; derived/work/ bỏ qua toàn kho; sửa hook refresh đầu phiên ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
 * **pm:** a planned release date is not a delay, and the shared Backlog server is read-only ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
 * **pm:** announce the groups of tickets that will turn late on the same day, for any project ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
 * **pm:** compare the vault with the whole list of open tickets after each sync ([c2ecd66](https://github.com/HiepLeHoaiNghia/MemoryGrid/commit/c2ecd66c6f31d5e4501432df0e7811245b6c382d))
